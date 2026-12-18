@@ -1,0 +1,26 @@
+# JACOBIN · Une variante par ligne
+[Accueil]
+Bienvenue, Amber ! Je suis Jacobin. Tu cherches quelque chose ?
+Oh, salut ! Entre, j’ai justement fini de ranger les chaussons.
+Bienvenue à la boutique ! Fais comme chez toi. Enfin, laisse-moi le comptoir.
+
+[Gagner des pièces]
+Derrière le sapin, prends à gauche pour le foot et à droite pour le basket. Demande le ballon au joueur ! Trois pièces par but, une à trois par panier.
+Pour gagner des pièces, explore les alentours du sapin. Les activités du village te rapporteront de quoi remplir ta tirelire !
+Va te balader sur la place. Les activités du village, c’est le meilleur moyen de gagner des pièces. Et de te réchauffer les pieds !
+
+[Cabines]
+Tu vois les deux rideaux rouges à côté du comptoir ? Appuie sur E devant l’un d’eux. Tu pourras essayer tes achats et tourner sur toi-même.
+Direction les cabines, juste à côté ! Avec E, tu retrouves toute ta garde-robe, même ta première paire de baskets.
+
+[Acheter]
+Approche-toi d’un mannequin et appuie sur E pour acheter sa tenue. Un prix rouge ? Il te manque des pièces. Les flèches changent la collection du rayon.
+Devant un mannequin, les flèches gauche et droite changent de collection. Quand le prix est blanc, appuie sur E pour acheter et porter l’article !
+
+[Boutique]
+C’est ma boutique ! Les accessoires à gauche en entrant, les chaussures au centre et les cocons à droite. Cinq collections par rayon, de quoi trouver ton bonheur !
+Bienvenue chez Jacobin ! Sept mannequins par rayon, cinq collections chacun. Et oui, on vend vraiment des sandales avec des chaussettes.
+
+[Au revoir Jacobin]
+À bientôt, Amber ! Attention aux plaques de verglas.
+À la prochaine ! Et couvre-toi bien.

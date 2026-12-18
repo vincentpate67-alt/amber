@@ -1,0 +1,70 @@
+'use strict';
+// Durées en secondes, distances en mètres. Jamais de coordonnées de téléportation.
+function AmberStat(warn){
+ const key='amber-stat-v1', data={
+   time:0,distance:0,jump:0,dash:0,earned:0,spent:0,V:0,P:0,C:0,
+   footTries:0,footWins:0,footCoins:0,footBest:0,steals:0,
+   basketTries:0,basketWins:0,basketCoins:0,basketBest:0,dunks:0,swishes:0,threes:0
+ };
+ let session=0,dirty=false,delay=0,loaded=false,notified=false;
+ try{
+   const old=JSON.parse(localStorage.getItem(key));
+   if(old&&typeof old==='object'){
+     for(const k of Object.keys(data))if(Number.isFinite(old[k])&&old[k]>=0)data[k]=old[k];
+     loaded=true;
+   }
+ }catch{}
+ function flush(){
+   if(!dirty)return;
+   try{localStorage.setItem(key,JSON.stringify(data));dirty=false}
+   catch{if(!notified){notified=true;warn('Les statistiques restent en mémoire pour cette session.')}} 
+ }
+ function init(coins,owned){
+   if(loaded)return;
+   // Reconstitue le minimum connu sur les anciennes sauvegardes.
+   for(const id of owned){
+     const item=AmberCatalogue.byId[id];
+     if(item?.price>0){data[item.cat]++;data.spent+=item.price}
+   }
+   data.earned=coins+data.spent;loaded=dirty=true;flush();
+ }
+ function erase(){
+   for(const k of Object.keys(data))data[k]=0;
+   session=delay=0;loaded=dirty=true;notified=false;
+   flush();
+   return !dirty;
+ }
+ function tick(dt){
+   session+=dt;data.time+=dt;delay+=dt;dirty=true;
+   if(delay>=5){delay=0;flush()}
+ }
+ function count(k,n=1){data[k]+=n;dirty=true}
+ function paid(cat,n){count(cat);count('spent',n);flush()}
+ function score(game,coins,streak,dunk,swish,points){
+   count(game+'Wins');count(game+'Coins',coins);
+   data[game+'Best']=Math.max(streak,data[game+'Best']);
+   if(dunk)count('dunks');
+   if(swish)count('swishes');
+   if(game==='basket'&&points===3)count('threes');
+ }
+ const num=n=>Math.floor(n).toLocaleString('fr-FR');
+ const time=t=>num(t/3600)+' h '+String(Math.floor(t/60)%60).padStart(2,'0')+' min '+String(Math.floor(t)%60).padStart(2,'0')+' s';
+ const pct=k=>data[k+'Tries']?Math.round(100*data[k+'Wins']/data[k+'Tries'])+' %':'—';
+ function sheet(i){
+   const d=data;
+   switch(i){
+     case 0:return ['Carnet de voyage','Temps de jeu',time(d.time),[
+       ['Session en cours',time(session)],['Distance à pied',d.distance<1000?num(d.distance)+' m':(d.distance/1000).toFixed(2).replace('.',',')+' km'],
+       ['Sauts',num(d.jump)],['Dashs',num(d.dash)],['Pièces gagnées',num(d.earned)],['Pièces dépensées',num(d.spent)]]];
+     case 1:return ['Vestiaire','Achats',num(d.V+d.P+d.C),[
+       ['Visage et tête',num(d.V)],['Paires de chaussures',num(d.P)],['Cocons',num(d.C)],['Pièces dépensées',num(d.spent)]]];
+     case 2:return ['Football','Buts',num(d.footWins),[
+       ['Frappes',num(d.footTries)],['Réussite',pct('foot')],['Meilleure série',num(d.footBest)],['Interceptions',num(d.steals)],['Pièces gagnées',num(d.footCoins)]]];
+     case 3:return ['Basket','Paniers',num(d.basketWins),[
+       ['Tirs',num(d.basketTries)],['Réussite',pct('basket')],['Meilleure série',num(d.basketBest)],['Dunks',num(d.dunks)],['Trois points',num(d.threes)],['Sans toucher le cercle',num(d.swishes)],['Pièces gagnées',num(d.basketCoins)]]];
+   }
+ }
+ window.addEventListener('pagehide',flush);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+ return {init,erase,tick,count,score,paid,flush,sheet};
+}

@@ -1,0 +1,26 @@
+# INTERFACE DES CADEAUX
+# Change le texte à droite du signe =. Garde {numero} et {nombre} pour les chiffres.
+# Les phrases prononcées par Porto se trouvent dans Porto.txt.
+
+Titre = La roue des cadeaux
+Question des prénoms = Qui participe ?
+Question des quantités = Qui a combien de cadeaux ?
+Étape des prénoms = 1 / 2   ·   Les prénoms
+Étape des cadeaux = 2 / 2   ·   Les cadeaux
+Nombre de personnes = Participants
+Nombre de cadeaux = À ouvrir
+Aide des prénoms = Ajoute un prénom par personne.
+Règle de la roue = Chaque cadeau vaut une part sur la roue.
+Champ du prénom = Prénom {numero}
+Prénom absent = Il manque le prénom n° {numero}.
+Envoi de la liste = Envoyer à Porto
+Retour = Retour
+Passage à la roue = Voir la roue
+Lancement = Lancer la roue
+Modification des cadeaux = Modifier les cadeaux
+Rotation = Ça tourne…
+Arrêt = Et voilà !
+Écouter Porto = Clique pour écouter Porto
+Fin de la distribution = Tous les cadeaux sont ouverts !
+Total au singulier = {nombre} cadeau
+Total au pluriel = {nombre} cadeaux

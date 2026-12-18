@@ -1,0 +1,99 @@
+/* Cabine et étiquettes en volume */
+#shopFade{position:fixed;inset:0;pointer-events:all;background:#241628;z-index:90}
+#shopHint,.wardSymbols{position:fixed;width:1px;height:1px;left:-10px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#fitting{position:fixed;inset:0;z-index:38;background:linear-gradient(90deg,transparent 36%,#25183231 93%);--dark:#493149;--pink:#e94961;--lav:#916588;--blue:#278a96}
+body.dressing :is(#playUI,#touchUI,#pauseBtn,#handset){visibility:hidden}
+#fitting button{cursor:pointer;line-height:1;font-family:var(--ui);font-weight:400;color:var(--dark);padding:0;gap:.22em;border:0;outline-offset:3px}
+#fitting button:focus-visible{outline:3px solid #fff8ac}
+#fitting button:not(:disabled):hover{filter:brightness(1.055)}
+#fitting button:not(:disabled):active{transform:translateY(2px)}
+#fitting svg{width:1em;height:1em}
+#closet{
+ --u:min(1.133dvh, .741vw, 11.56px);
+ position:absolute;right:5.7vw;top:50%;translate:0 -50%;
+ width:calc(50 * var(--u));padding:calc(1.46 * var(--u));border:3px solid #502738;border-radius:calc(3.43 * var(--u));
+ background:linear-gradient(#ff8780,#f25c67 19%,#cd3656 82%,#aa3051);
+ box-shadow:inset 0 3px #ffd0af,inset 0 -4px #f86a74,0 4px #8f3046,0 7px #44253c,0 12px 20px #2b122c45;
+ font-size:calc(3.04 * var(--u));animation:cartridgeIn .314s cubic-bezier(.16,.76,.35,1.08) both}
+@keyframes cartridgeIn{from{opacity:0;transform:translateX(46px) scale(.93)}to{opacity:1;transform:none}}
+.closetTitle,#wardTabs,#wardDone,.wardTools,#wardPages,#description{display:flex;align-items:center}
+.closetTitle{padding:0 .24em .43em .26em;gap:.349em;color:#fff4d9;text-shadow:0 .092em #a02b4e}
+.closetTitle>svg{font-size:1.55em;filter:drop-shadow(0 2px #ad3254)}
+.closetTitle h2{color:#fff7d9;margin:0;font:normal 1.48em/1 var(--ui);letter-spacing:.01em;text-shadow:0 .079em #b52a4d}
+#wardCount{margin-left:auto;background:#ac304d;border-radius:1em;padding:.064em .419em .114em;color:#fff3cb;font-variant-numeric:tabular-nums;box-shadow:inset 0 2px #942338,0 2px #ffa18d}
+#closet #closetClose{font-size:1.25em;line-height:.96;aspect-ratio:1/1;width:1.153em;border-radius:50%;background:#ffe0b9;box-shadow:inset 0 2px #fffbee,0 3px #a4334c;color:#b73951}
+#wardTabs{gap:.106em;align-items:flex-end;justify-content:center}
+#wardTabs button{flex:1;background:#ffb4a1;font-size:.971em;height:1.756em;box-shadow:inset 0 3px #ffd9bf,inset 0 -4px #df787b;
+ padding-inline:.143em;border-radius:.62em .62em 0 0;color:#7e3a52}
+#wardTabs button:nth-child(2){flex:1.397}
+#wardTabs button.chosen{height:2.022em;color:#433047;background:#fffae9;box-shadow:inset 0 3px #fff,0 4px #fffae9;z-index:1}
+#wardTabs .chosen svg{color:#e24960}
+.wardShelf{position:relative;background:#fffae9;padding:.278em .43em .18em;box-shadow:inset 0 -3px #efcfaf}
+.wardTools{justify-content:space-between;margin-bottom:.278em;padding:0 .049em}
+.wardTools button{font-size:.886em;height:1.44em;color:#714453!important}
+#wardSort:before{content:'';display:block;width:.825em;height:.675em;background:linear-gradient(#8c6261 0 21%,transparent 21% 37%,#8c6261 37% 59%,transparent 59% 75%,#8c6261 75%);clip-path:polygon(0 0,100% 0,100% 30%,74% 30%,74% 67%,48% 67%,48% 100%,0 100%)}
+#wardOnly svg{font-size:.78em;color:#b18a79}
+#wardOnly.on{background:#ffde72;border-radius:.57em;padding-inline:.373em}
+#wardOnly.on svg{color:#e98925}
+#closetItems{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:.224em;
+ padding:.259em;border-radius:.552em;aspect-ratio:1.939;background-color:#eccbac;
+ background-image:linear-gradient(45deg,#f3d9bd 25%,transparent 25%,transparent 75%,#f3d9bd 75%),linear-gradient(45deg,#f3d9bd 25%,transparent 25%,transparent 75%,#f3d9bd 75%);
+ background-position:0 0,.375em .375em;background-size:.75em .75em;box-shadow:inset 0 .11em .13em #925b5247}
+#closetItems button{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;font-size:1em;
+ background:linear-gradient(160deg,#fffdfa 0 54%,#fff3de 54%);border-radius:.469em;border:2px solid #fffcea;box-shadow:0 .115em #bf9278,0 .16em .18em #784f5244;
+ transition:transform .138s,filter .116s}
+#closetItems button:hover{transform:translateY(-.1em)}
+#closetItems button.chosen{z-index:1;background:linear-gradient(145deg,#fffad1,#ffe496);border-color:#fff8e0;
+ box-shadow:0 0 0 .127em #d7742e,0 .16em #ba672a,0 .24em .27em #ba703c5e;animation:tryOn .243s ease}
+#closetItems canvas{position:absolute;height:94%;width:94%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #79454845)}
+#closetItems button:before{content:'';position:absolute;left:.191em;bottom:.22em;width:.366em;height:.366em;rotate:45deg;border:1px solid #694459;background:var(--tone);z-index:1}
+#closetItems button.loved:after{content:'';position:absolute;top:.09em;right:.091em;width:.738em;height:.738em;
+ background:#ff8c35;clip-path:polygon(40% 0,60% 0,67% 30%,100% 30%,100% 45%,77% 66%,85% 100%,62% 100%,50% 85%,38% 100%,15% 100%,23% 66%,0 45%,0 30%,33% 30%)}
+@keyframes tryOn{50%{transform:scale(1.068)}}
+#wardEmpty{position:absolute;top:53%;width:94%;translate:0 -50%;font-size:1em;line-height:1.19;text-align:center;color:#714351}
+#wardPages{height:1.301em;justify-content:space-between;margin-top:.174em}
+#wardPages button{font-size:.852em;width:2em;height:1.43em;color:#9e4b54}
+#wardPages button:disabled{opacity:.24;cursor:default}
+#wardNext svg{rotate:180deg}
+#wardDots{display:flex}
+#wardDots button{width:1.194em;height:1.1em}
+#wardDots button:after{content:'';width:.491em;height:.491em;background:#d9af96;border-radius:50%}
+#wardDots button.on:after{width:.677em;height:.677em;background:#ec5668;box-shadow:inset 0 2px #b92b52}
+#description{height:2.247em;border-radius:0 0 .62em .62em;padding:0 .35em .1em;background:#ffebcf;gap:.295em;
+ box-shadow:inset 0 2px #ffe0ad,inset 0 -3px #dca078,0 3px #9f2d4d;color:#50253f}
+#wardRarity{display:inline-flex;align-items:center;gap:.286em;padding:.1em .376em .17em;
+ color:var(--tone);font-size:.793em;background:#51334c;border-radius:.351em;flex-shrink:0}
+#wardInfo{font-size:1.012em;font-weight:400;line-height:.897;min-width:0;text-wrap:balance}
+#description #wardFav{font-size:1.402em;flex:none;margin-left:auto;color:#b79282;filter:drop-shadow(0 1px #845757)}
+#description #wardFav.on{color:#ffb722;filter:drop-shadow(0 2px #c96835)}
+#wardDone{gap:.276em;margin:.458em 0 .044em}
+#wardDone button,#turnAmber button{height:1.78em;font-size:1.02em;border:2px solid #723455;border-radius:.667em;
+ background:linear-gradient(#fff9e2,#ffebc5);box-shadow:inset 0 2px #fff,inset 0 -3px #f0bf99,0 .091em #8f2847;flex:1}
+#wardDone #wardWear{flex:1.698;background:linear-gradient(#ffe97a,#ffc546);box-shadow:inset 0 2px #fff8bd,inset 0 -3px #f19131,0 .091em #8f2847}
+#turnAmber{position:absolute;bottom:4.5%;left:27.3%;translate:-50% 0;display:flex;align-items:center;gap:.478em;padding:.16em .219em .242em;background:#4a253fce;border-radius:1em;
+ font-size:clamp(17px,3.257dvh,30px)}
+#turnAmber button{font:700 .838em/1 system-ui;height:1.836em;min-width:2.066em}
+@media(max-aspect-ratio:1/1){
+ #closet{--u:min(1.83vw,.764dvh);top:auto;bottom:1.7dvh;right:50%;translate:50% 0;font-size:calc(3.01 * var(--u))}
+ #turnAmber{left:50%;bottom:52%;font-size:2.412dvh}
+}
+@media(max-height:500px) and (min-aspect-ratio:1/1){
+ #closet{--u:min(1.367dvh,.868vw);right:3.3vw}
+ #turnAmber{bottom:2%;font-size:14px}
+}
+#secretOptions{display:grid;place-items:center;gap:6px;color:#ffdea3}
+#secretOptions button{font-size:21px;padding:.26em .63em;border-radius:8px;background:#523953;color:#ffdf98}
+#secretOptions #resetUnlock{color:#ebc98799;font-size:22px;background:none;padding:0 .6em}
+#resetUnlock svg{width:18px;height:18px}
+#secretOptions #resetUnlock:hover{color:#ffdd73;transform:scale(1.14)}
+#resetConfirm{background:#432437;padding:12px;border-radius:10px}
+#resetConfirm>div{display:flex;gap:10px;justify-content:center;margin-top:8px}
+#secretOptions #resetYes{background:#bc3047;color:white}
+@media(prefers-reduced-motion:reduce){#closet,#closetItems button.chosen{animation:none}}
+#conversation.seller #answers{width:min(640px,91vw,77dvh)}
+#conversation.seller #answers button{font-size:clamp(15px,min(3.06dvh,4vw),30px)}
+
+body #conversation.seller:not(.amberLine) .namePatch{--tag:#207069;--tagTop:#44947c;--tagEdge:#134447}
+#conversation.seller:not(.amberLine) .cap{display:none}
+#conversation.seller:not(.amberLine) .badgeStar{display:block;color:#ffdd6e}
+body.dressing #phoneTop{visibility:hidden}

@@ -1,0 +1,23 @@
+# ABOUBAKAR
+[Accueil]
+Hé, Amber ! On se fait quelques tirs ? J’ai mis mes gants invisibles.
+Ah, enfin quelqu’un de ma taille ! Enfin… en sautant.
+Regarde, dix jongles ! T’es arrivée sur le seul que j’ai raté.
+[Prêter le ballon]
+Tiens, prends-le avec E. Je file dans les cages. Attends que je sois prêt pour poser le ballon avec Tab !
+À toi ! Appuie sur E et laisse-moi rejoindre mon but. Avec Tab tu poses le ballon.
+[Rendre le ballon]
+Merci ! J’ai de la neige jusque dans les chaussettes, ça tombe bien.
+On remet ça quand tu veux. La prochaine fois, c’est moi qui tire !
+[Le joueur]
+Moi c’est Aboubakar, gardien de ce terrain. Et du goûter de Kevin, mais il le sait pas encore.
+Aboubakar ! Le numéro 67. J’ai choisi le seul maillot qui allait avec mes chaussettes.
+[Règles]
+Pose la balle avec Tab, pousse-la du pied ou reprends-la avec E. Vise au clic droit, charge au gauche et relâche pour frapper. Passe le milieu et je te fonce dessus !
+Je défends la cage marquée d’une étoile. Tu peux me sauter par-dessus ou me tacler avec un dash accroupi. Si tu rates, tu peux refrapper. Si je l’attrape, je te le renvoie au centre.
+[Récompenses]
+Trois pièces par but. Une lucarne, un lob, un tour complet… les multiplicateurs se combinent ! Sans visée, tu doubles la mise !
+Trois pièces par but. Dans ma surface, c’est ×1,5. Et sans visée, encore ×2. Il faudra d’abord me passer !
+[Quitter le joueur]
+À plus ! Fais gaffe au verglas devant la boutique.
+Si tu croises Kevin, dis-lui que je sais aussi marquer avec les mains !

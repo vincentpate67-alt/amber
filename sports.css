@@ -1,0 +1,33 @@
+#sportRun{display:flex;align-items:center;gap:7px;line-height:1;font-size:21px;padding:4px 11px 5px 7px;background:#30203ce3;color:#ffefcd;border:2px solid #fff4e4;border-radius:8px;box-shadow:0 3px #301c3c;transform-origin:left center}
+#sportRun svg{width:18px;height:22px;filter:drop-shadow(0 1px #96394e);animation:lick .41s ease-in-out infinite alternate;transform-origin:50% 90%}
+#sportRun.rainbow svg{animation:hues 1.8s linear infinite}
+#sportRun.pop{animation:runPop .32s ease-out}
+@keyframes lick{to{transform:scale(.94,1.12) rotate(4deg)}}
+@keyframes hues{to{filter:hue-rotate(360deg)}}
+#runSlot{opacity:var(--shown);transform-origin:left top;transform:translateY(calc((var(--shown) - 1)*16px)) scale(calc(.83 + var(--shown)*.17))}
+@keyframes runPop{45%{transform:scale(1.13) rotate(-2deg)}}
+#sportWin,#sportE,#sportPower{position:fixed;z-index:5;pointer-events:none}
+#sportWin{left:50%;text-align:center;transform:translateX(-50%);color:#fff4d9}
+#sportWin{top:14%;width:80%;text-shadow:2px 3px #381b49,-2px 1px #381b49,0 -2px #381b49;line-height:1.04}
+#sportTitle{font-size:clamp(29px,5.5vh,54px);color:#ffdc6b}
+#sportTricks{font-size:clamp(18px,3.4vh,30px)}
+#sportWin.pop{animation:cheer 2.24s ease both}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,35px) scale(.57)}13%{opacity:1;transform:translate(-50%,0) scale(1.09)}24%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-24px)}}
+#sportPower{line-height:0;will-change:transform,opacity;transform-origin:50% 91%;left:0;top:0;--stroke:clamp(4px,.77dvh,7px)}
+#sportPower svg{height:auto;width:100%;overflow:visible;fill:none;shape-rendering:geometricPrecision}
+#sportPower path{vector-effect:non-scaling-stroke;stroke-width:var(--stroke);stroke-linecap:round}
+#sportPower .meterBase{stroke:#302443da;stroke-width:calc(var(--stroke) + 3px)}
+#sportPower .meterGlass{stroke:#fffbed55}
+#sportPower.full #sportFill{filter:drop-shadow(0 0 3px #ff5b53)}
+#sportE{transform:translate(-50%,-100%);width:38px;height:38px;color:#332141;background:#fff2c9;border:3px solid #412443;box-shadow:0 4px #a76443,inset 0 -3px #ffcd79;font-size:29px;line-height:1;padding:0;border-radius:7px;pointer-events:auto;animation:takeIn .26s ease}
+@keyframes takeIn{from{opacity:0;transform:translate(-50%,-65%) scale(.56)}}
+#touchUI #sportUse{bottom:195px;right:80px}
+#touchUI #sportDrop{bottom:267px;right:26px;display:none}
+.sporting #touchUI #sportDrop{display:grid}
+.talking #sportWin,.talking #sportPower,.phone-open #sportPower{display:none}
+
+.namePatch svg:is(.ballFoot,.ballBasket),#conversation:is([data-sport="basket"],[data-sport="foot"]) .namePatch .cap{display:none}
+#conversation[data-sport="basket"]:not(.amberLine) .ballBasket,#conversation[data-sport="foot"]:not(.amberLine) .ballFoot{display:block}
+#conversation[data-sport="basket"]:not(.amberLine) #balloon{--tag:#325988;--tagTop:#588fbe;--tagEdge:#233b65}
+#conversation[data-sport="foot"]:not(.amberLine) #balloon{--tag:#128066;--tagTop:#32a582;--tagEdge:#124d42}
+@media (max-width:560px){#sportWin{top:18%}}

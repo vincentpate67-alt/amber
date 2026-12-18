@@ -1,0 +1,64 @@
+# PORTO
+# Une variante par ligne. Dans chaque annonce, {prenom} prend le nom tiré au sort.
+
+[Accueil]
+Salut les jeunes !
+OUAIS OUAIS OUAIS c'est un porto tout nouveau qui arrive
+Salut, tu veux quoi toi ?
+Salut mec, ça dis quoi le sang?
+Wesh ça va?
+Yo
+
+[Présentation]
+Oui, moi c’est Porto, le Père Noël.
+Oui, moi c'est Lord Porto en personne starfoullah j'te jure
+Porto, le Père Noël ! On me reconnaît à mon gros crane de 200km
+Moi, c’est Porto de chez Guzz production
+
+[Tenue]
+C’est culotté de la part de quelqu’un qui se balade en couverture.
+FTG t'es moche
+Pardon ? mashallah c pas gentil
+La dernière fois qu’on m’a dit ça, c’était un miroir. Je l’ai goumé.
+Très bien. La prochaine fois, j'te 1v1 ez
+
+[Sac]
+J’avais un cadeau pour toi. Mais enfaite t'es trop moche pour l'avoir
+Le gros paquet rouge ? De la drogue
+J'te dis pas bouhhh tu va faire quoi wesh
+
+[Téléphone]
+C'est Arthur mais il répond pas ce iench
+tkt
+c'est le respect mais vsy j'arrive pas à le joindre relou
+
+[Blague]
+nan flemme
+SKIBIDIIIIIIIII
+TRACTOPELLE ahahhahahh mdr zebi
+
+[Au revoir]
+À la prochaine, le gosse !
+Bonne glisse, Amber !
+C'EST CIAOO
+hop la salut
+
+[Liste des participants]
+Combien de personnes participent ? Donne-moi les prénoms zebi
+
+[Un seul participant]
+Un seul prénom ? Très bien ! Combien de cadeaux pour cette personne ?
+
+[Plusieurs participants]
+OK, très bien ! Et qui a combien de cadeaux ?
+
+[Annonce du gagnant]
+Bravo, {prenom} ! À toi d’ouvrir un cadeau !
+{prenom}, ce paquet est pour toi !
+C’est au tour de {prenom} en sahhhh
+
+[Après un tirage]
+Oui, est-ce que tu veux continuer ou t’arrêter là ?
+
+[Après le dernier cadeau]
+Tous les cadeaux sont ouverts ! Tu veux continuer avec une nouvelle liste ou t’arrêter là ?

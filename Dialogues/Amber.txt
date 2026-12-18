@@ -1,0 +1,67 @@
+# AMBER
+# Ce que dit Amber quand tu choisis une réponse. Une variante par ligne.
+
+[Présentation]
+Dis, t’es qui, toi ?
+
+[Cadeau]
+On ouvre les cadeaux, Porto ?
+
+[Tenue]
+T’es vraiment mal habillé, Porto !
+
+[Sac]
+Y a quoi dans ces paquets ?
+
+[Téléphone]
+À qui tu envoies tous ces messages ?
+
+[Blague]
+Tu connais une blague ?
+
+[Au revoir]
+À plus, Porto !
+Au revoir, Père Noël !
+Bonne tournée, Porto !
+Salut Porto, je file !
+
+# À la boutique
+[Gagner des pièces]
+Dis, Jacobin, comment je remplis ma tirelire ?
+Je fais comment pour gagner des pièces ?
+
+[Cabines]
+Où est-ce que je peux essayer tout ça ?
+Je peux voir si ça me va ?
+
+[Acheter]
+J’ai repéré un truc. Je l’achète comment ?
+Comment je fais pour acheter mes vêtements ?
+
+[Boutique]
+C’est quoi, ici ?
+C’est toi qui tiens la boutique ?
+
+[Au revoir Jacobin]
+À bientôt, Jacobin !
+Merci pour tes conseils, à plus !
+
+# Sur les terrains
+[Prêter le ballon]
+À mon tour ! Tu me passes le ballon ?
+Je peux essayer ? Je te promets de te le rendre. Enfin, si je le retrouve.
+[Rendre le ballon]
+J’arrête pour aujourd’hui. Tiens, je te le rends !
+Pause biberon ! Merci pour la partie !
+[Le joueur]
+Dis, tu t’appelles comment ?
+C’est toi la star du village ?
+[Règles]
+Tu m’expliques comment on joue ?
+Je vise comment avec mes petites mains ?
+[Récompenses]
+Je peux gagner combien de pièces ici ?
+Ça rapporte de quoi changer de baskets ?
+[Quitter le joueur]
+Bon, je te laisse. À plus !
+À tout à l’heure, champion !

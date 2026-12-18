@@ -1,0 +1,53 @@
+# CHOIX DE DIALOGUE
+# Le texte sur les boutons au-dessus d’Amber. Une ligne par bouton.
+# Pour changer ce qu’elle dit ensuite, ouvre Amber.txt.
+
+[Présentation]
+T’es qui ?
+
+[Cadeau]
+Cadeau ?
+
+[Tenue]
+T’es mal habillé !
+
+[Sac]
+Et les cadeaux ?
+
+[Téléphone]
+Tu écris à qui ?
+
+[Blague]
+Une blague ?
+
+[Au revoir]
+Au revoir !
+
+[Continuer]
+Continuer
+
+[Quitter]
+Quitter
+
+[Gagner des pièces]
+Gagner des pièces ?
+
+[Cabines]
+Où essayer ?
+
+[Acheter]
+Comment acheter ?
+
+[Boutique]
+C’est quoi, ici ?
+
+[Prêter le ballon]
+Tu me le prêtes ?
+[Rendre le ballon]
+J’arrête
+[Le joueur]
+T’es qui ?
+[Règles]
+Comment jouer ?
+[Récompenses]
+Je gagne quoi ?

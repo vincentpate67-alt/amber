@@ -1,0 +1,124 @@
+'use strict';
+// On double-click, the browser cannot fetch arbitrary text files via file://.
+// Publish a single static data script only after checking every source file.
+const fs=require('node:fs'),path=require('node:path');
+const rubriques={
+ playSport:"Prêter le ballon", endSport:"Rendre le ballon", sportWho:"Le joueur",
+ sportBye:"Quitter le joueur", rules:"Règles", winnings:"Récompenses",
+ hello: "Accueil",
+ coins: "Gagner des pièces", tryOn: "Cabines", buy: "Acheter", store: "Boutique", shopBye: "Au revoir Jacobin",
+ who: "Présentation",
+ gift: "Cadeau",
+ rude: "Tenue",
+ sack: "Sac",
+ phone: "Téléphone",
+ joke: "Blague",
+ bye: "Au revoir",
+ again: "Continuer",
+ quit: "Quitter",
+ names: "Liste des participants",
+ single: "Un seul participant",
+ multiple: "Plusieurs participants",
+ winner: "Annonce du gagnant",
+ more: "Après un tirage",
+ done: "Après le dernier cadeau"
+};
+const interfaceRoue={
+ title: "Titre",
+ names: "Question des prénoms",
+ amounts: "Question des quantités",
+ step1: "Étape des prénoms",
+ step2: "Étape des cadeaux",
+ guests: "Nombre de personnes",
+ toOpen: "Nombre de cadeaux",
+ addName: "Aide des prénoms",
+ rule: "Règle de la roue",
+ field: "Champ du prénom",
+ missing: "Prénom absent",
+ submit: "Envoi de la liste",
+ back: "Retour",
+ next: "Passage à la roue",
+ launch: "Lancement",
+ edit: "Modification des cadeaux",
+ spinning: "Rotation",
+ stop: "Arrêt",
+ listen: "Écouter Porto",
+ empty: "Fin de la distribution",
+ one: "Total au singulier",
+ many: "Total au pluriel"
+};
+const sport=['playSport','endSport','sportWho','rules','winnings'];
+const sources={
+ "Aboubakar":["hello",...sport,"sportBye"],
+ "Kevin Garnett":["hello",...sport,"sportBye"],
+ "Jacobin": ["hello","coins","tryOn","buy","store","shopBye"],
+ "Amber": [...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
+ "Porto": ["hello","who","rude","sack","phone","joke","bye","names","single","multiple","winner","more","done"],
+ "Choix": [...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
+};
+function lire(fichier){
+ const file=path.join(__dirname,'Dialogues',fichier+'.txt');
+ const contenu=fs.readFileSync(file,'utf8');
+ if(contenu.includes('\uFFFD'))throw Error(fichier+'.txt doit être enregistré en UTF-8.');
+ return contenu.split(/\r?\n|\r/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#'));
+}
+function extraire(fichier,cles){
+ const champs=new Map();
+ let section;
+ for(const ligne of lire(fichier)){
+   const titre=ligne.match(/^\[(.+)\]$/);
+   if(titre){
+     const nom=titre[1].trim().normalize('NFC');
+     if(champs.has(nom))throw Error(fichier+'.txt — rubrique en double '+ligne);
+     section=[];champs.set(nom,section);
+   }else{
+     if(!section)throw Error(fichier+'.txt — phrase sans rubrique');
+     section.push(ligne);
+   }
+ }
+ const result={};
+ for(const cle of cles){
+   const titre=rubriques[cle],lignes=champs.get(titre);
+   if(!lignes?.length)throw Error(fichier+'.txt — rubrique absente ou vide ['+titre+']');
+   if(fichier==='Choix'&&lignes.length!==1)throw Error('Choix.txt — un seul bouton sous ['+titre+']');
+   result[cle]=fichier==='Choix'?lignes[0]:lignes;
+   champs.delete(titre);
+ }
+ if(champs.size)throw Error(fichier+'.txt — rubrique inconnue ['+champs.keys().next().value+']');
+ return result;
+}
+function lireInterface(){
+ const champs=new Map();
+ for(const ligne of lire('Cadeaux')){
+   const pos=ligne.indexOf('='),nom=ligne.slice(0,pos).trim().normalize('NFC');
+   if(pos<1||champs.has(nom))throw Error('Cadeaux.txt — ligne incorrecte ou en double '+ligne);
+   champs.set(nom,ligne.slice(pos+1).trim());
+ }
+ const result={};
+ for(const [cle,nom] of Object.entries(interfaceRoue)){
+   if(!champs.get(nom))throw Error('Cadeaux.txt — texte absent ou vide pour '+nom);
+   result[cle]=champs.get(nom);
+ }
+ return result;
+}
+try{
+ const textes={};
+ for(const [nom,cles] of Object.entries(sources))textes[nom]=extraire(nom,cles);
+ textes.Cadeaux=lireInterface();
+ const fichier=path.join(__dirname,'repliques.js');
+ const entete='// Fichier automatique. Pour écrire les dialogues, ouvre le dossier Dialogues.\n';
+ const contenu=entete+'const AmberDialogues='+JSON.stringify(textes,null,1)+';\n';
+ let ancien='';
+ if(fs.existsSync(fichier)){
+   if(!fs.lstatSync(fichier).isFile())throw Error('Chemin inattendu pour repliques.js');
+   ancien=fs.readFileSync(fichier,'utf8');
+   if(!ancien.startsWith(entete))throw Error('Fichier repliques.js non reconnu.');
+ }
+ if(ancien!==contenu){
+   const brouillon=fichier+'.'+process.pid+'.tmp';
+   fs.writeFileSync(brouillon,contenu,{flag:'wx'});
+   fs.renameSync(brouillon,fichier);
+ }
+}catch(e){
+ console.error('AMBER — '+e.message);process.exitCode=1;
+}
