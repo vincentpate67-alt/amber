@@ -148,7 +148,7 @@ function AmberJacobin(T,scene,kit,audio,fx,room){
    n.z=-10.447;n.action='idle';n.mood='calm';n.x=target=-4;n.face=walk=flinch=nod=sway=swaySpeed=tilt=0;pause=1.44;root.position.set(n.x,0,n.z)}
  function tick(p,t,dt,chat){
    nod=max(0,nod-dt*1.31);
-   const d=distance(p),near=d<4.64||chat.active||nod>0||stunned>0;
+   const d=distance(p),near=d<4.64||welcome>0||chat.active||nod>0||stunned>0;
    const lower=x=>max(0,x-dt);
    gap=lower(gap);stunned=lower(stunned);n.guard=lower(n.guard);
    irritated=lower(irritated);goodMood=lower(goodMood);
@@ -250,6 +250,10 @@ function AmberJacobin(T,scene,kit,audio,fx,room){
    return true;
  }
  reset();
- return {seller:true,n,model:{root,head,hands,phone,locks},reset,tick,distance,reachable,thanks(){nod=1;goodMood=2.35;irritated=0},finish(){pause=1.704},
+ function greet(){
+   if(stunned||irritated||n.guard)return;
+   activity=nod=0;delay=3.1;welcome=1.32;goodMood=2.2;
+ }
+ return {seller:true,n,greet,model:{root,head,hands,phone,locks},reset,tick,distance,reachable,thanks(){nod=1;goodMood=2.35;irritated=0},finish(){pause=1.704},
    headTop:()=>head.localToWorld(top.set(0,.595,0)),bounce(){flinch=1;irritated=1.56;audio.fx('back')},impact};
 }

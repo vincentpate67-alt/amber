@@ -12,16 +12,17 @@ function AmberCourts(T,scene,physics,kit){
  const {batch,box,cone,solid,bulbs,unlit,line,round,cube,ball,circleGeo,matte,lamp,glow,fir,rocks,snow,wood,red,amber}=kit;
  const {sin,cos,PI,abs,sqrt}=Math,{ground}=SnowMotion;
  const rail=(a,b,r,col)=>{rod(a,b,r,col);physics.beam(a,b,r)};
- const snowbank=0xe3e7ff,navy=0x253259,light=0xfff8d7,orange=0xff6a38,blue=0x176076;
+ const snowbank=0xe3e7ff,navy=0x253259,light=0xfff8d7,orange=0xff6a38,turf=0x478f4c;
  let seed=23;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const coat=batch(),rod=(a,b,r,c)=>line(solid,a,b,r,c,7);
  // A flat continuation below the old snow mesh and distant glades.
  coat.add(cube,0,-.55,-80,184,1,88,snowbank);
  for(let i=0;i<35;i++){
    const x=i*3.1-52;
-   fir(x,-79-rand()*5,5+rand()*7,-.58);
+   const setback=abs(abs(x)-19)<10?4.6:0;
+   fir(x,-79-rand()*5-setback,5+rand()*7,-.58);
    fir(x+2,-88,7+rand()*9,-.72,false,1);
-   rocks(x,-79,1.3+rand()*3.4,-.14);
+   rocks(x,-79-setback,1.3+rand()*3.4,-.14);
  }
  for(let s of [-1,1]){
    for(let i=0;i<16;i++){
@@ -145,7 +146,7 @@ function AmberCourts(T,scene,physics,kit){
      for(let k=1;k<=8;k++){
        const t=k/8,now=[x-dx+dx*t,1.25-.37*sin(PI*t),Z-dz+dz*t];
        line(solid,prev,now,.021,navy,4);
-       if(k%2){bulbs.add(round,now[0],now[1]-.02,now[2],.067,.106,.067,amber);glow(now[0],now[1],now[2],.6,0xff9836,.3)}
+       if(k%2){bulbs.add(ball,now[0],now[1]-.02,now[2],.067,.106,.067,amber);glow(now[0],now[1],now[2],.6,0xff9836,.3)}
        prev=now;
      }
    }
@@ -163,15 +164,16 @@ function AmberCourts(T,scene,physics,kit){
        stroke(u+r*cos(a),v+r*sin(a),u+r*cos(b),v+r*sin(b));
      }
    }
-   stripe(0,0,2*w+2.7,2*d+2.38,B?navy:0x478f4c,.009);
+   stripe(0,0,2*w+2.7,2*d+2.38,B?navy:turf,.009);
+   AmberHiver.pitch(T,scene,field,z,B);
    if(B){
-     stripe(0,0,2*w,2*d,blue,.018);curve(0,0,1.83);
+     curve(0,0,1.83);
      for(let i=0;i<17;i++){
        const t=abs(i-8)/8;
        stripe(0,(i-8)*.126,2*(.079+(1-t)**3),.128,amber,.044);
      }
    }else{
-     for(let i=0;i<12;i++)stripe((i-5.5)*2.5,0,2.503,d*2,i%2?0x76b453:0x63a14b,.018);
+
      curve(0,0,2.94);coat.add(circleGeo,x,.042,z,.177,.01,.177,light);
    }
    stripe(0,0,.115,d*2);
@@ -248,7 +250,7 @@ function AmberCourts(T,scene,physics,kit){
       box(bx,.773,bz+.231*s,3.69,.122,.415,0xc57954);
       box(bx,1.31+s*.164,bz-.42,3.69,.271,.13,0xa85443);
    }
-   physics.add(bx,bz,1.84,.5,-.4,.81,0,false,'bench');
+   physics.add(bx,bz,1.84,.5,-.4,.834,PI,false,'bench').sideline=true;
    const color=B?navy:0x08745c;
    solid.add(cone(9,1),bx+1.21,.37,bz+1.07,.38,1.14,.36,color,0,0,PI/2);
    for(let k of [-1,1])box(bx+1.21+k*.303,.39,bz+1.07,.104,.68,.674,0xe88444);

@@ -9,11 +9,22 @@
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  scene.add(camera);
+ // Les fichiers locaux peuvent partager une origine selon le navigateur.
+ // Copie unique de la progression déjà jouée, sans toucher aux anciennes clés.
+ try{
+   const existing=localStorage.getItem('amber-boutique-v1')||localStorage.getItem('amber-stat-v1');
+   const oldKeys=existing?['amber-boutique-v1','amber-stat-v1','place-etoile-v1','amber-camera-v2']:
+     ['amber-v2-boutique','amber-v2-stat','amber-v2-options','amber-v2-camera'];
+   ['boutique','stat','options','camera'].forEach((kind,i)=>{
+     const next='amber-village-'+kind,old=localStorage.getItem(oldKeys[i]);
+     if(old!=null&&localStorage.getItem(next)==null)localStorage.setItem(next,old);
+   });
+ }catch{}
  const config={volume:54,foley:84,ambience:58,mute:false,effects:true,voice:46,music:61,sens:8,fov:66,quality:'auto',fps:false};
- try{const saved=JSON.parse(localStorage.getItem('place-etoile-v1'));for(let k in config)if(typeof saved?.[k]===typeof config[k])config[k]=saved[k]}catch{}
+ try{const saved=JSON.parse(localStorage.getItem('amber-village-options'));for(let k in config)if(typeof saved?.[k]===typeof config[k])config[k]=saved[k]}catch{}
  if(!localStorageFlag())config.effects=true;
- function localStorageFlag(){try{return localStorage.getItem('amber-camera-v2')==='1'}catch{return false}}
- const save=()=>{try{localStorage.setItem('amber-camera-v2','1');localStorage.setItem('place-etoile-v1',JSON.stringify(config))}catch{}};
+ function localStorageFlag(){try{return localStorage.getItem('amber-village-camera')==='1'}catch{return false}}
+ const save=()=>{try{localStorage.setItem('amber-village-camera','1');localStorage.setItem('amber-village-options',JSON.stringify(config))}catch{}};
  const plaza=M.world(),room=M.world(true),village=SnowVillage(T,scene,plaza,renderer);
  let physics=plaza;
  const outside=new T.Group(),inside=new T.Group(),skyFog=scene.fog;
@@ -22,15 +33,49 @@
  const wardrobe=AmberCouture(T),decor=AmberBoutiqueDecor(T,wardrobe,outside,plaza,inside,room);
  let player=M.player();
  const avatar=SnowBaby(T,scene,camera,wardrobe),fx=SnowFX(T,scene,camera),audio=SnowSounds(config);
+ const benches=AmberBancs(T,plaza,outside,camera,avatar,audio);
+ const neige=AmberNeige(T,outside,plaza,camera,avatar,village,fx,audio);
+ const robins=AmberRobins(T,outside,village.perches,fx,audio);
  let quality=1,autoPixels=905,frames=0,elapsed=0,slowTime=0,fastTime=0,skipPerf=1;
  let mode='title',origin='title',page='',fps=false,clock=1.92,last=performance.now(),accum=0,mouseDown=false,orbit=false;
  let yaw=0,pitch=-.015,zoom=5.1,travel=6.7,focus=2.1,first=0,kick=0,pan=0,lagX=0,lagZ=0,thump=0;
  let lastX=0,lastY=0,lastZ=0,roll=0,runTime=0,lockGrace=0;
  const down=new Set(),pending={},held=new Set(),touch={x:0,z:0};
  let noteID,pressAt=null,awaitingFocus=false,phoneShown=0,openingArrow=false,freeMouse=false;
+ // Le retardateur peut déclencher le salut pendant une pose.
+ let waveStart=-10,answer=null;
+ function wave(){
+   if(neige.active||clock-waveStart<1.6||phone.active||sports.active||shop.busy||!player.grounded||player.punch||player.slide||mouseDown)return;
+   waveStart=clock;player.idle=0;answer=null;
+   let closest=6.4;
+   for(const npc of villagers){
+     const d=npc.distance(player),n=npc.n;
+     if(d>=closest||Math.abs(n.y-player.y)>2.2)continue;
+     const dx=n.x-player.x,dz=n.z-player.z;
+     if(d>1&&!npc.seller&&physics.cameraDistance(player.x,player.y+1.55,player.z,dx/d,(n.y-player.y+.17)/d,dz/d,d)<d-.56)continue;
+     closest=d;answer=npc;
+   }
+   audio.fx('hello');
+ }
+ function greeting(){
+   const p=player;
+   if(!p.grounded||p.dash||p.punch||p.slide||mouseDown||phone.active||chat.active||shop.busy||sports.active){
+     waveStart=-10;answer=null;
+   }
+   const u=clock-waveStart;
+   p.hi=u<1.42?u:0;
+   if(answer&&u>.265){
+     if(villagers.includes(answer)&&answer.distance(p)<7.5)answer.greet?.();
+     answer=null;
+   }
+ }
+ function restoreHUD(){document.body.classList.remove('postcard')}
  const cancelPress=()=>{player.sportPower=0;pressAt=null;mouseDown=false;held.delete('hit');pending.cancel=true;pending.hit=false};
  function beginHit(){
     if(mode!=='play'||phone.active||chat.active||shop.busy||pressAt!==null)return;
+    if(photo.active){photo.shoot();return}
+    if(neige.active)return;
+    if(benches.active){benches.sip(player);return}
     pending.cancel=false;pressAt=performance.now();mouseDown=true;
  }
  function endHit(){
@@ -41,8 +86,20 @@
  const toast=(s,life=2400)=>{clearTimeout(noteID);$('notice').hidden=false;$('notice').textContent=s;noteID=setTimeout(()=>$('notice').hidden=true,life)};
  const music=Aboubatify(config,toast),playerHUD=AmberPlayerHUD(music),fieldHUD=AmberFieldHUD(i=>audio.fx('coinTick',i));
  const stat=AmberStat(toast);
+ const album=AmberAlbum();
+ let atelier=null;
+ const photo=AmberClic(canvas,album,audio,{
+   allowed:()=>mode==='play'&&!sports.active&&!shop.busy&&!chat.active,
+   first:()=>fps,view,wave,returnToAlbum:openPhone,ready:()=>phone.amount<.01,
+   start(){
+     neige.cancel();cancelPress();orbit=false;
+     if(phone.active)phone.close();
+     else{canvas.focus({preventScroll:true});lock()}
+   },
+   end(){cancelPress();orbit=false;canvas.focus({preventScroll:true})}
+ });
  const phone=AmberPhone(T,scene,camera,avatar,music,config,{
-   stat,coins:()=>player.coins,
+   stat,album,photoAvailable:()=>!sports.active,openLens:photo.enter,coins:()=>player.coins,
    sfx:k=>audio.fx(k),open:openPhone,
    change:key=>{if(key==='quality')resize();showOpts();save()},
    closed:()=>{
@@ -55,7 +112,7 @@
  });
  const porto=PortoWalk(T,outside,plaza,fx,audio),jacobin=AmberJacobin(T,inside,wardrobe,audio,fx,room);
  const sports=AmberSports(T,outside,plaza,camera,fx,audio,stat,avatar,{
-   streak:fieldHUD.streak,cancel:cancelPress,earn:n=>emit('coin',n),kick:n=>{thump=n}
+   board:village.cretes.announce,streak:fieldHUD.streak,cancel:cancelPress,earn:n=>emit('coin',n),kick:n=>{thump=n}
  });
  let villagers=[porto,...sports.players];
  function chooseNPC(p){
@@ -84,7 +141,11 @@
    }
  });
  function area(indoor){
-   if(indoor)decor.build();
+   neige.clear();
+   if(indoor){
+     decor.build();
+     if(!atelier)atelier=AmberMercerie(T,inside,album,audio);
+   }
    outside.visible=!indoor;inside.visible=indoor;
    physics=indoor?room:plaza;scene.fog=indoor?null:skyFog;
    if(indoor)sports.finish();
@@ -99,7 +160,12 @@
  }
  function interact(){
    if(mode!=='play'||phone.active||phone.amount>.06||chat.active||shop.busy)return false;
-   return sports.take(player)||shop.action(player)||askPorto();
+   if(neige.active||photo.active)return true;
+   if(benches.active)return benches.use(player);
+   const used=sports.take(player)||shop.action(player)||askPorto()||(!sports.active&&!pressAt&&benches.use(player));
+   if(benches.active){clear();cancelPress()}
+   if(used)restoreHUD();
+   return used;
  }
  const viewStore=AmberVitrine(T,wardrobe,scene,camera,renderer);
  const shop=AmberBoutique(T,decor,avatar,camera,audio,viewStore,{
@@ -130,17 +196,21 @@
  });
  function openPhone(){
    if(mode!=='play'||phone.active||chat.active||shop.busy)return;
+   const page=photo.active?'album':'home';
+   if(photo.active)photo.exit();
+   restoreHUD();neige.cancel();
    freeMouse=false;phoneShown=performance.now();cancelPress();orbit=false;cameraPointer=null;
    canvas.focus({preventScroll:true});
    if(document.pointerLockElement===canvas)document.exitPointerLock();
-   audio.start();phone.show();
+   audio.start();phone.show(page);
  }
  function resize(){
     quality=config.quality==='auto'?1:Number(config.quality);
-    const w=innerWidth,h=innerHeight,ratio=w/h;
+    const w=max(1,innerWidth),h=max(1,innerHeight),ratio=w/h;
     const target=config.quality==='auto'?autoPixels:[495,790,1350][quality];
     const scale=min(window.devicePixelRatio||1,target/min(h,w*1.1),Math.sqrt(2350000/(w*h)));
-    renderer.setSize(max(1,Math.round(w*scale)),max(1,Math.round(h*scale)),false);
+    const width=max(1,Math.round(w*scale)),height=max(1,Math.round(h*scale));
+    if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false);
     camera.aspect=ratio;camera.updateProjectionMatrix();skipPerf=1.6;
  }
  function icon(id,key){$(id).querySelector('use').setAttribute('href','#'+key)}
@@ -170,10 +240,12 @@
  document.addEventListener('fullscreenchange',()=>{icon('screen',document.fullscreenElement?'small':'full');$('screen').setAttribute('aria-label',document.fullscreenElement?'Quitter le plein écran':'Plein écran');resize()});
  const touchMode=()=>document.body.classList.contains('touch');
  function clear(){
+   neige.cancel();
    openingArrow=false;down.clear();held.clear();for(const k in pending)delete pending[k];
    pressAt=null;mouseDown=orbit=false;touch.x=touch.z=0;$('nub').style.transform='';
  }
  function setMode(m){
+   photo.exit();restoreHUD();answer=null;waveStart=-10;player.hi=0;
    mode=m;document.body.dataset.mode=m;freeMouse=false;
    $('dialog').hidden=m!=='pause';$('notice').hidden=true;
    clear();accum=0;last=performance.now();skipPerf=1;
@@ -222,6 +294,7 @@
    setMode('title');
  }
  function reset(title=false){
+   benches.end(player);neige.clear(true);
    sports.finish();stat.flush();area(false);decor.highlight(null,0);fieldHUD.reset();for(const npc of villagers)npc.reset();chat.reset();
    player=M.player();player.indoor=false;shop.reset(player);stat.init(player.coins,shop.owned);player.face=player.goal=title?0:PI;
    yaw=0;pitch=title?-.015:.122;travel=title?6.65:5.1;first=0;fps=false;
@@ -243,6 +316,7 @@
  function turn(dx,dy,k=1){
    if(mode!=='play'||phone.active||chat.active||shop.busy||Math.abs(dx)>800||Math.abs(dy)>600)return;
    if(sports.active&&orbit)k*=.59;
+   if(photo.active)k/=photo.zoom;
    yaw+=dx*.000295*config.sens*k;
    pitch=clamp(pitch+dy*.000246*config.sens*k,fps?-1.49:-.96,fps?1.49:1.16);
    pan=clamp(pan+dx*.00029,-.041,.041);
@@ -252,16 +326,17 @@
       if(mode!=='play'||phone.active||chat.active||shop.busy)document.exitPointerLock();
       awaitingFocus=false;return;
    }
-   if(mode==='play'&&!freeMouse&&!chat.active&&!shop.busy&&!phone.active&&!awaitingFocus&&performance.now()>lockGrace)openPhone();
+   if(mode==='play'&&!freeMouse&&!chat.active&&!shop.busy&&!phone.active&&!awaitingFocus&&(photo.active||performance.now()>lockGrace))openPhone();
  });
  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas||orbit)turn(e.movementX,e.movementY)});
  canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0||mode!=='play'||phone.active||chat.active||shop.busy||document.pointerLockElement===canvas)return;
-   if(shop.hit(e.clientX,e.clientY)){e.preventDefault();e.stopImmediatePropagation()}
+   if(!photo.active&&shop.hit(e.clientX,e.clientY)){e.preventDefault();e.stopImmediatePropagation()}
  },{capture:true});
  canvas.addEventListener('mousedown',e=>{
    if(mode!=='play'||phone.active||chat.active||shop.busy||touchMode())return;
    if(e.button===0){
+     if(photo.active){photo.shoot();return}
      if(!document.pointerLockElement){const wasFree=freeMouse;freeMouse=false;lock();if(wasFree||awaitingFocus){awaitingFocus=false;if(!sports.active)return}}
      beginHit();
    }
@@ -271,6 +346,7 @@
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{
    e.preventDefault();if(mode!=='play'||!e.deltaY||phone.active||chat.active||shop.busy)return;
+   if(photo.active){photo.lens(-Math.sign(e.deltaY));return}
    if(fps){if(e.deltaY>0){view();zoom=3.25}return}
    zoom=clamp(zoom+Math.sign(e.deltaY)*.63,2.4,8.35);if(zoom===2.4&&e.deltaY<0)view();
  },{passive:false});
@@ -306,15 +382,38 @@
      return;
    }
    if(mode==='play'){
+     if(album.large){
+       if(!e.repeat&&['Escape','Backspace','Space','Enter'].includes(k))album.hide();
+       e.preventDefault();return;
+     }
+     if(!phone.active&&!chat.active&&!shop.busy&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+       if(photo.active&&['KeyH','KeyE','KeyB','KeyV','Equal','Minus','NumpadAdd','NumpadSubtract','Escape','Backspace','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','NumpadEnter'].includes(k)){
+         if(!e.repeat)photo.key(k);
+         e.preventDefault();return;
+       }
+       if(k==='KeyP'){e.preventDefault();if(!e.repeat&&!photo.active)photo.enter();return}
+     }
      if(debugCoin(e,k)){e.preventDefault();return}
      if(shop.busy){
-       if(!e.altKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(!e.repeat||k.startsWith('Arrow'))shop.key(k)}
+       if(!e.altKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(!e.repeat||k.startsWith('Arrow'))shop.key(k,e.shiftKey)}
        return;
      }
      if(chat.active&&chat.gifts.key(e,k))return;
      if(chat.active&&k!=='KeyM'&&k!=='KeyF'){
        if(e.metaKey||e.altKey||e.ctrlKey)return;
        e.preventDefault();if(!e.repeat)chat.key(k,e.key);return;
+     }
+     if(k==='KeyB'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!phone.active&&!sports.active){
+       e.preventDefault();
+       if(!e.repeat&&!mouseDown&&!benches.active&&phone.amount<.08&&neige.start(player)){
+         answer=null;waveStart=-10;
+       }
+       return;
+     }
+     if(k==='KeyH'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!phone.active){
+       e.preventDefault();if(e.repeat)return;
+       if(!sports.active)document.body.classList.toggle('postcard');
+       return;
      }
      if(k==='Tab'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
        e.preventDefault();if(e.repeat)return;
@@ -350,10 +449,12 @@
    if(bindings[k])pending[bindings[k]]=true;
    down.add(k);
  });
- window.addEventListener('keyup',e=>{const code=inputCode(e);down.delete(code);if(code==='ArrowUp')openingArrow=false;if(code==='KeyE')endHit()});
+ window.addEventListener('keyup',e=>{const code=inputCode(e);down.delete(code);
+    if(code==='KeyB'&&neige.active)neige.release(player,yaw,pitch);
+    if(code==='ArrowUp')openingArrow=false;if(code==='KeyE')endHit()});
  window.addEventListener('blur',()=>{clear();cancelPress();awaitingFocus=true});
  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){clear();cancelPress();audio.suspend()}
+    if(document.hidden){clear();cancelPress();stat.flush();audio.suspend()}
     else if(mode==='play'||!config.mute)audio.start();
     last=performance.now();
  });
@@ -435,7 +536,9 @@
    if(k==='jump'&&v==='saut')helpTakeoff(player);
    if(k==='hit'||k==='slam')for(const npc of villagers)npc.impact(player,k==='slam');
    const hit=fx.event(k,v,player,physics);
-   audio.fx(k,v,player);if(hit)audio.fx('contact',hit,player);
+   audio.fx(k,v,player);if(hit)audio.fx('contact',hit.kind,player);
+   const parcel=hit||(k==='land'||k==='slam'?player.object:null);
+   if(parcel?.kind==='gift')village.parcels.ring(parcel,clock,fx,audio);
    if(k==='slam'){kick=.255;thump=1}
    if(k==='jump')kick=-.057;
    if(k==='land')kick=clamp(v*.088,0,.135);
@@ -455,6 +558,7 @@
    input.cancelAttack=!!pending.cancel;input.phone=phone.active;
    for(const k in pending)pending[k]=false;
    lastX=player.x;lastY=player.y;lastZ=player.z;
+   if(benches.tick(player,input,dt))return;
    const dunk=sports.before(player,input,dt,yaw,pitch,orbit||touchMode()&&mouseDown,phone.active);
    if(!dunk){
      M.tick(player,input,physics,dt,emit);bounceOnHead(player,lastY);
@@ -465,22 +569,24 @@
  function frameCam(dt,title,p,t){
    const moves=config.effects,fxLevel=+moves;
    const a=title?sin(t*.19)*.026:yaw;
-   first=damp(first,fps?1:0,22,dt);if(Math.abs(first-(+fps))<.001)first=+fps;
+   const eye=+fps;
+   first=damp(first,eye,22,dt);if(Math.abs(first-eye)<.001)first=eye;
    kick=damp(kick,0,13,dt);pan=damp(pan,0,12,dt);thump=damp(thump,0,11,dt);
    const ratio=camera.aspect, portrait=clamp((1.1-ratio)/.55,0,1);
    const introMix=title?0:clamp(runTime/.31,0,1);
    const easing=introMix*introMix*(3-2*introMix);
    const pitchAngle=(-.019+sin(t*.37)*.003)*(1-easing)+pitch*easing;
    const norm=clamp((p.speed-5)*.084,0,1);
-   const targetFov=title?61+portrait*7:config.fov+first*6-sports.aiming*(sports.state?.B?6-10*first:6)+fxLevel*(norm*6.8+(p.dash?8:0)+thump*4);
+   const baseFov=title?61+portrait*7:config.fov+first*6-sports.aiming*(sports.state?.B?6-10*first:6)+fxLevel*(norm*6.8+(p.dash?8:0)+thump*4);
+   const targetFov=photo.active?360/PI*Math.atan(Math.tan(baseFov*PI/360)/photo.zoom):baseFov;
    camera.fov=title?targetFov:chat.active?targetFov:damp(camera.fov,targetFov,p.dash?23:9,dt);
    camera.updateProjectionMatrix();
-   const h=p.y+(title?2.16+portrait*1.02:1.85-.43*p.low-.29*p.sit);
+   const h=p.y+(title?2.16+portrait*.64:1.85-.43*p.low-.29*p.sit);
    focus=damp(focus,h,first>.5?45:p.grounded?21:15,dt);
    focus=clamp(focus,h-.42,h+.53);
    let cy=focus+(p.y+1.34-p.low*.32-p.sit*.25-focus)*first;
    cy+=fxLevel*(sin(p.stride*2)*p.walk*(p.grounded?.021:0)*first-kick*(.7+first*.22));
-   let dist=(6.45+portrait*.76)*(1-easing)+(zoom+norm*.47*fxLevel)*(1-first)*easing;
+   const dist=(6.45+portrait*.76)*(1-easing)+(zoom+norm*.47*fxLevel)*(1-first)*easing;
    const gap=title?0:.048*fxLevel*(1-first);
    lagX=damp(lagX,p.vx*gap,7.8,dt);lagZ=damp(lagZ,p.vz*gap,7.8,dt);
    const dirX=sin(a)*cos(pitchAngle),dirY=-sin(pitchAngle),dirZ=-cos(a)*cos(pitchAngle);
@@ -495,21 +601,26 @@
    p.listening=music.playing&&!title;
    p.listenLevel=p.listening?music.levels[0]:0;
    sports.updateCam(camera,p,dt,first,!title&&!phone.active&&!chat.active,config.effects);
+   neige.frame(camera,dt,first,!title&&!p.indoor&&!chat.active&&!shop.busy&&!sports.active&&!phone.active);
    if(!title){chat.frame(p);shop.frame(p)}
    const external=chat.active||shop.fitting,fp=first>.6&&!external;
    p.converse=external&&!chat.leaving;p.reply=chat.amber;p.voice=chat.syllable;p.topic=chat.kind;p.choosing=chat.choosing;
    const bodyVisible=external?hypot(camera.position.x-p.x,camera.position.z-p.z)>.94:travel>1.02;
-   sports.posture(p);
+   sports.posture(p);neige.prepare(p,yaw);photo.pose(p,yaw);
    avatar.animate(p,t,dt,fp,PI-a,title,bodyVisible);
    phone.update(p,t,dt,!title&&fp);
    avatar.finishPose(p,t,dt,phone.amount,fp,title);
+   benches.pose(p,t,fp,phone.amount);
+   neige.pose(p,dt,t,a,pitch,fp,villagers,document.body.classList.contains('postcard'));
    if(!title){
-     const enable=!phone.active&&phone.amount<.06&&!chat.active&&!shop.busy;
+     const enable=!photo.active&&!neige.active&&!phone.active&&phone.amount<.06&&!chat.active&&!shop.busy&&!document.body.classList.contains('postcard');
      const shopping=shop.marker(p,enable);
      chooseNPC(p);
      const catching=sports.draw(p,t,dt,fp,phone.amount>.08,enable);
-     chat.marker(p,enable&&!shopping&&!catching);
-     $('sportUse').hidden=!(enable&&(catching||chat.partner.reachable(p)));
+     const nearNpc=!benches.active&&chat.partner.reachable(p);
+     const onBench=benches.marker(p,enable&&!nearNpc&&!shopping&&!catching&&!sports.active,dt,t);
+     chat.marker(p,enable&&!shopping&&!catching&&!benches.active);
+     $('sportUse').hidden=!(enable&&(onBench||benches.active||catching||nearNpc));
      decor.highlight(shop.target,t);shop.present(dt,t);
    }
    
@@ -560,14 +671,25 @@
      }else {
        player.idle=1.8;player.clock=clock;player.face=.114*sin(clock*.81);player.goal=player.face;
      }
+     if(!title){
+       greeting();
+       photo.tick(player,now,dt);
+     }
      for(const npc of villagers)npc.tick(player,clock,dt,chat,yaw,title);
      if(title)frameCam(dt,true,player,clock);else drawPlayer(dt);
-     if(player.indoor)decor.tick(dt);else village.tick(clock,camera,player,quality);
+     if(player.indoor){decor.tick(dt);atelier.update(clock,dt,player,decor.saleAge)}else{
+       if(player.smash||player.slide||player.dash||sports.active)neige.cancel();
+       neige.update(player,clock,dt,villagers,!chat.active&&!shop.busy&&!sports.active,fps);
+       village.tick(clock,camera,player,quality);
+       village.cretes.update(clock,camera.position,player,stat,sports.state);
+       robins.update(player,clock,dt,!title&&!chat.active&&!shop.busy,yaw,camera.position);
+     }
      fx.tick(dt,player,fps&&!shop.fitting,clock,music.playing&&!title,phone.active);
    }
    playerHUD.tick(mode==='play',now);
    audio.tick(player,mode==='pause',yaw,fps,title);
    renderer.render(scene,camera);
+   if(photo.active)photo.afterRender();
    if(mode!=='pause')performanceMeter(raw);
    requestAnimationFrame(frame);
  }

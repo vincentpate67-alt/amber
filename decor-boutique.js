@@ -486,5 +486,5 @@ function AmberBoutiqueDecor(T,kit,outside,plaza,inside,room){
    }
  }
  function maxDrop(f){return Math.max(.002,Math.min(1,f))}
- return {angle,entry,exit,stands,booths,pages,shelves,page,build,tick,highlight,sale,drape};
+ return {get saleAge(){return saleAge},angle,entry,exit,stands,booths,pages,shelves,page,build,tick,highlight,sale,drape};
 }

@@ -1,7 +1,7 @@
 'use strict';
 // Durées en secondes, distances en mètres. Jamais de coordonnées de téléportation.
 function AmberStat(warn){
- const key='amber-stat-v1', data={
+ const key='amber-village-stat', data={
    time:0,distance:0,jump:0,dash:0,earned:0,spent:0,V:0,P:0,C:0,
    footTries:0,footWins:0,footCoins:0,footBest:0,steals:0,
    basketTries:0,basketWins:0,basketCoins:0,basketBest:0,dunks:0,swishes:0,threes:0
@@ -66,5 +66,5 @@ function AmberStat(warn){
  }
  window.addEventListener('pagehide',flush);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
- return {init,erase,tick,count,score,paid,flush,sheet};
+ return {init,erase,tick,count,score,paid,flush,sheet,value:key=>Math.floor(data[key]||0)};
 }

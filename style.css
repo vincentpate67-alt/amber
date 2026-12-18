@@ -105,7 +105,7 @@ output{color:#ffdb78}
  h1{font-size:34px}
  .tips{font-size:17px}
 }
-@media(max-width:545px){#start{bottom:14%}.tips{padding:6px;font-size:16px;gap:5px}.tips kbd{font-size:16px}#dashbar{font-size:19px}.track{width:58px}.binds div{gap:4px}}
+@media(max-width:545px){#start{bottom:clamp(72px,10.5dvh,116px)}.tips{padding:6px;font-size:16px;gap:5px}.tips kbd{font-size:16px}#dashbar{font-size:19px}.track{width:58px}.binds div{gap:4px}}
 @media(prefers-reduced-motion:reduce){.shine{animation:none}}
 
 /* AMBER — title animation, mica-like case and physical keys */
@@ -181,7 +181,7 @@ body.inside-shop.talking #songHUD,body.dressing #songHUD{display:none}
 }
 @media(max-width:540px){#songHUD{gap:7px;font-size:20px}#songArt{width:36px;height:36px}#songRow{font-size:16px}}
 @media(max-width:890px){#wordmark{width:min(59vw,50vh)}#handset{--cw:min(47vw,39dvh,328px)}}
-@media(max-width:540px){#handset{--cw:min(69vw,35dvh);right:10px;--gap:15px}#wordmark{width:69vw;top:36%}body.phone-open #stick{width:80px;height:80px;bottom:14px;left:7px}}
+@media(max-width:540px){#handset{--cw:min(69vw,35dvh);right:10px;--gap:15px}#wordmark{width:min(69vw,51dvh);top:36%}body.phone-open #stick{width:80px;height:80px;bottom:14px;left:7px}}
 @media(max-height:500px){#handset{--cw:min(35vw,48dvh)}}
 @media(prefers-reduced-motion:reduce){#handset,body.phone-open #handset:not(.in-hand){transition-duration:.12s}}
 body.fx-off .twinkle,body.fx-off .powder{animation:none}
@@ -198,3 +198,20 @@ body.fx-off .twinkle,body.fx-off .powder{animation:none}
  100%{opacity:0;transform:translate(calc(var(--dx) * 0.15),-468%) rotate(17deg) scale(.77)}
 }
 body.fx-off .singing>.melody{display:none}
+
+/* Vue sans interface. Le téléphone et les interactions rétablissent les repères. */
+body.postcard[data-mode="play"] :is(header,#handset,#cornerHUD,#playUI,#speakKey,#shopHint,#notice,#touchUI){
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+body.postcard[data-mode="play"] :is(header,#handset,#touchUI) *{pointer-events:none!important}
+
+/* L'accueil reste lisible sur une fenêtre basse ou tournée à la verticale. */
+@media(max-height:520px), (max-width:545px) and (max-height:649px) {
+  #start{bottom:max(var(--edge),4.8dvh)}
+  #play{min-width:138px;font-size:29px;padding:5px 22px 8px}
+}
+@media(max-width:545px) and (max-height:649px) {
+  #corners .secondary{font-size:0;gap:0;min-width:44px;min-height:44px;padding:8px}
+  #corners .secondary svg{width:22px;height:22px}
+  #wordmark{top:35%;width:min(66vw,48dvh)}
+}

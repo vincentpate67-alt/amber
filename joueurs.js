@@ -220,6 +220,11 @@ function AmberAthlete(T,parent,field,audio,fx,world){
    const cuff=part(pose,cyl,B?skin:gold,0,0,0,.145,.074,.142);
    sides.push({s,leg,knee,shoe,upper,lower,hand,shoulder,elbow,cuff});
  }
+ // Keep each joint separate so that brows, knees and shoes still move.
+ AmberAtelier.rigid(head);
+ for(const {leg,knee,shoe} of sides){
+   AmberAtelier.rigid(leg);AmberAtelier.rigid(knee);AmberAtelier.rigid(shoe);
+ }
  function bone(a,b,c){
    a.position.lerpVectors(b,c,.5);vec.subVectors(c,b);a.scale.y=vec.length()+.045;
    a.quaternion.setFromUnitVectors(up,vec.normalize());
@@ -245,11 +250,13 @@ function AmberAthlete(T,parent,field,audio,fx,world){
    vec.set(cos(a)*sin(b),cos(b),sin(a)*sin(b));
    let color;
    if(B){
-     color=min(abs(vec.x),abs(vec.y),abs(abs(vec.z)-.48-.34*vec.x*vec.x))<.045?'#432136':'#ff751b';
+     const seam=min(abs(vec.x),abs(vec.y),abs(abs(vec.z)-.48-.34*vec.x*vec.x));
+     const pebble=(x*3+y*7+(y%3)*2)%11;
+     color=seam<.043?'#412332':seam<.068?'#c64c19':pebble===0?'#d95d1c':pebble===1?'#ff9336':'#ff751b';
    }else{
      let m=-1,next=-1;
      for(const v of vertices){const d=vec.dot(v);if(d>m){next=m;m=d}else next=max(next,d)}
-     color=m>.942?'#231d30':m-next<.013?'#bcb6ca':'#fff7df';
+     color=m>.955?'#302840':m>.942?'#201b2d':m>.935?'#e7b85c':m-next<.015?'#ada9be':m-next<.026?'#e6d9cd':'#fff7df';
    }
    A(x,y,1,1,color);
  }
@@ -259,7 +266,7 @@ function AmberAthlete(T,parent,field,audio,fx,world){
  let targetX,targetZ,mode,limit,next=0,hurt=0,guard=0,shock=0,mood='',force=0,phase=0,faceDir=0,offX=0,offZ=0,stagger=0;
  const schedule=B?['dribble','shot','stretch','spin','bench','phone','miss','wipe','shot','spin']:['juggle','shot','balance','stretch','phone','laces','miss','sleep','shot','juggle'];
  const ankle=new T.Vector3(),legRotation=new T.Quaternion(),flat=new T.Quaternion();
- const crown=new T.Vector3(),localBall=new T.Vector3(),targetHand=new T.Vector3();
+ const practiceTarget=new T.Vector3(),crown=new T.Vector3(),localBall=new T.Vector3(),targetHand=new T.Vector3();
  function action(k,time){mode=k;n.age=0;limit=time}
  function reset(){
    Object.assign(n,{x:X+(B?2:-.23),z:Z+5,face:0,y:.047,walk:0,sitting:0,react:0,dive:0,jump:0,ready:false});
@@ -317,9 +324,12 @@ function AmberAthlete(T,parent,field,audio,fx,world){
  }
  function tick(p,t,dt,chat,yaw,title){
    const S=n.session,dialog=chat.active&&chat.partner===api;
-   const near=distance(p)<3.35&&p.grounded&&!title;
+   if(dialog||S||hurt||guard||title)n.hello=0;
+   n.hello=max(0,(n.hello||0)-dt);
+   const greeting=sin(n.hello*PI/1.53)**2;
+   const near=n.hello>0||distance(p)<3.35&&p.grounded&&!title;
    const offered=S?.state==='offer',playing=S&&!offered;
-   const show=distance(p)<68&&!p.indoor;
+   const show=(!!S||dialog||distance(p)<68)&&!p.indoor;
    root.visible=show;ball.visible=spot.visible=show;
    if(!show)return;
    n.age+=dt;
@@ -381,7 +391,7 @@ function AmberAthlete(T,parent,field,audio,fx,world){
    head.position.z=.01*lying;
    head.rotation.set((act==='phone'?.37:rest*.345+sin(t*3)*(.035-.025*lying))+(dialog?chat.syllable*.095:0)+(shoot?-.23:0)+(juggle?.22:0)+stagger*.18,
      sin(t*1.9)*(.088-.067*lying)+(miss?.52*sin(t*6):0),.046*sin(t*2)*(1-lying)+rest*.23+hurt*.42);
-   expression(sad?'ouch':dialog&&chat.portoSpeaking&&chat.syllable>.35?'talk':sleep||blink?'sleep':cheer?'happy':oops||miss?'shock':ready?'ready':'smirk');
+   expression(sad?'ouch':dialog&&chat.portoSpeaking&&chat.syllable>.35?'talk':sleep||blink?'sleep':cheer||greeting>.27?'happy':oops||miss?'shock':ready?'ready':'smirk');
    phone.visible=act==='phone';dream.visible=sleep;
    dream.position.set(0,-lying*1.12+.34*seated,-lying*1.14-sitBack);
    if(sleep)dream.children.forEach((a,i)=>{
@@ -409,7 +419,7 @@ function AmberAthlete(T,parent,field,audio,fx,world){
      }
      if(throwing>0){
        const u=sin(throwing*PI),sign=n.x>X?1:-1;
-       vec.lerp(new T.Vector3(X+sign*(B?AmberPark.rim:field.w),B?AmberPark.height:1.04,Z),u);
+       vec.lerp(practiceTarget.set(X+sign*(B?AmberPark.rim:field.w),B?AmberPark.height:1.04,Z),u);
        vec.y+=sin(u*PI)*(B?3.14:1.11);
      }
      vec.y=max(.042+R,vec.y);ball.position.lerp(vec,1-Math.exp(-dt*(shoot?39:19)));
@@ -472,6 +482,11 @@ function AmberAthlete(T,parent,field,audio,fx,world){
      else if(shoot&&B)h.set(.161+s*.293,1.72+.463*sin(throwing*PI),.669);
      else if(!playing&&!sleep&&!juggle&&!spin&&!miss&&!shoot&&act!=='balance'&&act!=='phone'&&(act!=='walk'||B)&&localBall.x*s>0)
        h.set(s*.826,.98,.46);
+     if(greeting&&!j){
+       h.x+=(-.795+.122*sin(t*16)-h.x)*greeting;
+       h.y+=(1.763+.062*cos(t*16)-h.y)*greeting;
+       h.z+=(.427-h.z)*greeting;
+     }
      hand.position.lerp(h,catching?min(1,.38+S.age*6):1-Math.exp(-dt*16));
      elbow.lerpVectors(shoulder,hand.position,.5);
      elbow.x+=s*.091;elbow.z-=.121;elbow.y-=.107;
@@ -479,7 +494,10 @@ function AmberAthlete(T,parent,field,audio,fx,world){
      cuff.position.lerpVectors(shoulder,elbow,.91);cuff.quaternion.copy(upper.quaternion);
    }
  }
- const api={name:field.name,field,n,ball,spot,reset,tick,reachable,distance,headTop,bounce,impact,tackle,react,move,
+ function greet(){
+   if(!guard&&!hurt&&!n.session&&mode!=='sleep'&&mode!=='bench')n.hello=1.53;
+ }
+ const api={name:field.name,field,n,ball,spot,reset,tick,greet,reachable,distance,headTop,bounce,impact,tackle,react,move,
    finish(){action('wait',1)},get label(){return n.session&&n.session.state!=='offer'?'endSport':'playSport'}};
  return api;
 }

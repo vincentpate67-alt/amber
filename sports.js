@@ -22,7 +22,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    }else{
      const at=(i,j)=>[A+k*(1.9-.54*j/10),crossbar*j/10,Z-mouth+2*mouth*i/22];
      for(let i=0;i<=22;i++){
-       wire([A,crossbar,at(i,0)[2]],at(i,10),0,.24);
+       wire([A,crossbar,at(i,0)[2]],at(i,10),0,0);
        for(let j=0;j<=10;j++){
          const w=sin(i*PI/22)*sin(j*PI/10);
          if(j<10)wire(at(i,j),at(i,j+1),w,sin(i*PI/22)*sin((j+1)*PI/10));
@@ -37,11 +37,28 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
      }
    }
    const geo=new T.BufferGeometry(),attr=new T.Float32BufferAttribute(pos,3);
-   geo.setAttribute('position',attr);
+   attr.setUsage(T.DynamicDrawUsage);geo.setAttribute('position',attr);
+   geo.computeBoundingSphere();geo.boundingSphere.radius+=1.3;
    const mesh=new T.LineSegments(geo,new T.LineBasicMaterial({color:0xfffce9,transparent:true,opacity:B?1:.86}));outside.add(mesh);
-   nets.push({B,k,A,attr,pos,ties,v:0,dx:0});
+   nets.push({B,k,A,attr,pos,ties,v:0,dx:0,weights:new Float32Array(ties.length),sx:0,sz:0});
  }
  for(const k of [-1,1]){net(true,k);net(false,k)}
+ // Only the cords deform. The scoring plane and ball stay on their physical path.
+ function moveNet(B,side,b,strength){
+   const g=nets.find(n=>n.B===B&&n.k===side);
+   if(!g)return;
+   g.v=strength;
+   if(B){
+     g.sx=clamp(.05*b.vx+.17*(b.x-g.A),-.51,.51);
+     g.sz=clamp(.05*b.vz+.17*(b.z-Z),-.42,.42);
+   }else{
+     // The pocket forms behind the impact, with a much smaller pull on distant knots.
+     for(let j=0;j<g.ties.length;j++){
+       const dy=g.pos[j*3+1]-b.y,dz=g.pos[j*3+2]-b.z;
+       g.weights[j]=Math.sqrt(Math.max(0,g.ties[j]))*(.21+1.09*Math.exp(-.81*(dy*dy+dz*dz)));
+     }
+   }
+ }
  // One narrow, camera-facing ribbon follows the physical parabola. Soft gaps and
  // a tapered tail show the initial direction without drawing the landing point.
  const steps=80,guideGeo=new T.BufferGeometry(),strip=[],uv=[];
@@ -261,9 +278,10 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    const amount=Math.round(points*tricks.reduce((v,t)=>v*t[1],1));
    const clean=B&&!s.iron&&!s.board&&!s.dunk;
    stat.score(f.id,amount,s.run,s.dunk,clean,points);hooks.earn(amount);
+   hooks.board(B,B?(s.dunk?'DUNK !':clean?'FICELLE !':points===3?'3 POINTS !':'PANIER !'):tricks.some(t=>t[0]==='Lucarne')?'LUCARNE !':'BUUUUT !');
    s.reward=1.42;winTime=2.24;npc.react(B?'cheer':'oops',1.72);
-   const net=nets.find(g=>g.k===s.side&&g.B===B);
-   net.v=B?4:8.2;sound(s.dunk?'dunk':clean?'swish':'net');sound('score');
+   moveNet(B,s.side,b,B?(s.dunk?5.25:4):8.2);
+   sound(s.dunk?'dunk':clean?'swish':'net');sound('score');
    const label=B?(s.dunk?['Dunk !','À deux mains !','Dunk inversé !','Dunk éclair !'][s.variant]:clean?'Ficelle !':'Panier !'):'But !';
    $('sportTitle').textContent=label+'  +'+amount+' '+(amount===1?'pièce':'pièces');
    $('sportTricks').textContent=tricks.map(([name,v])=>name+' ×'+v.toLocaleString('fr-FR')).join('   ·   ');
@@ -540,7 +558,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
          b.vx-=m.nx*impulse;b.vy-=m.ny*impulse;b.vz-=m.nz*impulse;
          if(net){
            b.vx*=.71;b.vz*=.71;
-           if(along< -1.5)nets.find(g=>!g.B&&g.k===Math.sign(item.x-foot.x)).v=min(9,-along*.52);
+           if(along< -1.5)moveNet(false,Math.sign(item.x-foot.x),b,min(9,-along*.52));
          }
          if(along< -2&&(!net||!s.won))sound(net?'net':'board');
        }
@@ -555,11 +573,18 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
  function spring(dt){
    for(const g of nets){
      if(!g.v&&!g.dx)continue;
-     g.v+=(-47*g.dx-6.2*g.v)*dt;g.dx+=g.v*dt;
+     const steps=Math.max(1,Math.ceil(dt*120)),h=dt/steps;
+     for(let i=0;i<steps;i++){
+       g.v+=(-(g.B?73:55)*g.dx-7.7*g.v)*h;g.dx+=g.v*h;
+     }
      if(abs(g.dx)+abs(g.v)<.005)g.v=g.dx=0;
      for(let j=0;j<g.ties.length;j++){
-       const q=g.ties[j]*g.dx,i=j*3;
-       g.attr.setXYZ(j,g.pos[i]+q*(g.B?.38:g.k),g.pos[i+1]-(g.B?q*.69:0),g.pos[i+2]+q*.157);
+       const i=j*3;
+       if(g.B){
+         const q=g.ties[j]*g.dx;
+         const x=g.pos[i]-g.A,z=g.pos[i+2]-Z;
+         g.attr.setXYZ(j,g.pos[i]+q*(g.sx-.54*x),g.pos[i+1]-.72*q,g.pos[i+2]+q*(g.sz-.54*z));
+       }else g.attr.setXYZ(j,g.pos[i]+g.k*g.weights[j]*g.dx,g.pos[i+1],g.pos[i+2]);
      }
      g.attr.needsUpdate=true;
    }

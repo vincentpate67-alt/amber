@@ -22,15 +22,31 @@ function geometry(pos,colors,indices,normals){
  if(normals)g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));else g.computeVertexNormals();
  return g;
 }
-const v=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4(),nmat=new T.Matrix3(),euler=new T.Euler(),tint=new T.Color(),up=new T.Vector3(0,1,0);
+const scale=new T.Vector3(),v=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4(),nmat=new T.Matrix3(),euler=new T.Euler(),tint=new T.Color(),up=new T.Vector3(0,1,0);
 const cube=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(1,0),round=new T.DodecahedronGeometry(1),circleGeo=new T.CylinderGeometry(1,1,1,10), shapes=new Map();
 function cone(n=8,tip=0){const k=n+'_'+tip;if(!shapes.has(k))shapes.set(k,new T.CylinderGeometry(tip,1,1,n));return shapes.get(k)}
 // Batch immutable scenery into a few indexed draws with per-vertex colours.
+// Keep blocks small enough for Three's frustum test, without one mesh per prop.
+// Group by centre before baking, so a branch or roof is never cut in two.
+function sectors(size){
+ const cells=new Map();
+ function add(g,x,y,z,...rest){
+   const key=Math.floor(x/size+.5)*128+Math.floor(z/size+.5);
+   let cell=cells.get(key);
+   if(!cell){cell=batch();cells.set(key,cell)}
+   cell.add(g,x,y,z,...rest);
+ }
+ function finish(...args){
+   for(const cell of cells.values())cell.finish(...args);
+   cells.clear();
+ }
+ return {add,finish};
+}
 function batch(){
  const positions=[],colors=[],normals=[],indices=[];
  function add(g,x,y,z,sx,sy,sz,col,ry=0,rx=0,rz=0){
    if(typeof ry==='number')q.setFromEuler(euler.set(rx,ry,rz,'YXZ'));else q.copy(ry);
-   m.compose(v.set(x,y,z),q,new T.Vector3(sx,sy,sz));nmat.getNormalMatrix(m);tint.set(col);
+   m.compose(v.set(x,y,z),q,scale.set(sx,sy,sz));nmat.getNormalMatrix(m);tint.set(col);
    let pos=g.attributes.position,n=g.attributes.normal,off=positions.length/3,ix=g.index;
    for(let j=0;j<pos.count;j++){
      v.fromBufferAttribute(pos,j).applyMatrix4(m);positions.push(v.x,v.y,v.z);
@@ -46,7 +62,7 @@ function batch(){
  }
  return {add,finish};
 }
-const solid=batch(),unlit=batch(),far=batch(),bulbs=batch(),baubles=batch(),pineBatch=batch(),box=(...a)=>solid.add(cube,...a);
+const solid=sectors(23),unlit=batch(),far=sectors(42),bulbs=sectors(33),baubles=batch(),pineBatch=sectors(28),box=(...a)=>solid.add(cube,...a);
 const matte=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
 const lampMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
 function line(b,a,c,r,color,sides=6){
@@ -55,11 +71,15 @@ function line(b,a,c,r,color,sides=6){
  const rot=new T.Quaternion().setFromUnitVectors(up,new T.Vector3(X-x,Y-y,Z-z).normalize());
  b.add(cone(sides,1),(x+X)/2,(y+Y)/2,(z+Z)/2,r,len,r,color,rot);
 }
-const halos=[],puffs=[],snowmen=[];
+const halos=[],puffs=[],snowmen=[],hats=[],seats=[];
+function perch(x,y,z,angle){
+ const point=new T.Vector3(x,y,z);point.angle=angle;return point;
+}
 const glow=(x,y,z,s,c=0xffac49,a=.38)=>halos.push([x,y,z,s,c,a]);
 const red=0xdf334b,mint=0x26b09c,ivory=0xffefdd,wood=0x714451,snow=0xf6f5ff,amber=0xffdb72;
 const treeColors=[0x124b5c,0x186269,0x187272,0x1e8076,0x268c7d], ornaments=[0xff3c4c,0xf7b733,0x43d2d3,0xff6581,0xa27bff];
-const starColor=0xffdf55;
+const ornamentRing=new T.TorusGeometry(.92,.053,4,10);
+const bellMetal=0xffce68;
 function starGeometry(){
  const verts=[],colors=[];
  for(let i=0;i<10;i++){
@@ -84,10 +104,11 @@ function skyDome(){
    if(size>.965){a.fillRect(x-2,y,6,1);a.fillRect(x,y-3,1,7)}
  }
  const atlas=new T.CanvasTexture(c);atlas.magFilter=T.NearestFilter;atlas.minFilter=T.LinearFilter;atlas.wrapS=T.RepeatWrapping;
- const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,
+ // Draw the sky last in the opaque pass. Occluded pixels skip the sky shader.
+ const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:true,
    uniforms:{clock:time,stars:{value:atlas}},vertexShader:`
    varying vec3 ray;
-   void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}`,
    fragmentShader:`
    varying vec3 ray;
    uniform sampler2D stars;
@@ -117,6 +138,21 @@ function skyDome(){
      vec3 col=mix(lo,mid,smoothstep(-.05,.23,h));
      col=mix(col,vec3(.301,.265,.586),smoothstep(.07,.485,h));
      col=mix(col,vec3(.055,.058,.222),smoothstep(.35,.91,h));
+     // Two curtains of polar light, high above the warm part of the sunset.
+     if(h>.245 && h<.92){
+       float t=clock*.099;
+       float crease=sin(az*5.+t*.88+sin(az*3.-t)*1.12);
+       float h0=.498+.104*sin(az*2.+t*.44)+.054*crease+.014*sin(az*16.-t);
+       float y=h-h0;
+       float beams=.83+.096*sin(az*78.+crease*5.+t)+.07*sin(az*144.+t*1.22);
+       float a=smoothstep(-.012,.013,y)*(1.-smoothstep(.006,.219,y));
+       float b=smoothstep(-.017,.008,y+.054)*(1.-smoothstep(.001,.12,y+.054));
+       float fade=.66+.25*sin(az*3.-t*1.3)+.09*sin(az*7.+t*.82);
+       float energy=(.76+.24*sin(t*.71))*smoothstep(.245,.39,h)*(1.-smoothstep(.8,.92,h));
+       vec3 northern=mix(vec3(.113,.89,.828),vec3(.375,.36,.95),smoothstep(.0,.148,y));
+       col=mix(col,northern,fade*energy*beams*a*.49);
+       col+=vec3(.077,.059,.127)*b*fade*energy;
+     }
      float ld=length(d-normalize(vec3(-.59,.152,-1.)));
      col+=vec3(.27,.135,.022)*exp(-ld*4.);
      col=mix(col,vec3(1.,.932,.679),1.-smoothstep(.092,.094,ld));
@@ -130,7 +166,7 @@ function skyDome(){
      float dither=mod(dot(floor(gl_FragCoord.xy),vec2(1.,3.)),4.)*.003;
      gl_FragColor=vec4(col+dither,1.);
    }`});
- const sky=new T.Mesh(new T.SphereGeometry(160,48,24),material);sky.renderOrder=-999;sky.frustumCulled=false;scene.add(sky);return sky;
+ const sky=new T.Mesh(new T.SphereGeometry(160,48,24),material);sky.renderOrder=990;sky.frustumCulled=false;scene.add(sky);return sky;
 }
 const sky=skyDome();
 // Ground, the snow-packed circular lane and two concentric rows of stone edging.
@@ -154,7 +190,20 @@ function land(){
     c.multiplyScalar(.958+.053*rand());colors.push(c.r,c.g,c.b);
    if(i<N&&j<N){const n=j*(N+1)+i;ix.push(n,n+N+1,n+1,n+1,n+N+1,n+N+2)}
  }
- const terrain=new T.Mesh(geometry(pos,colors,ix),matte);terrain.receiveShadow=true;scene.add(terrain);
+ // Normals are shared at tile edges. Only the small triangle index is per tile.
+ const terrain=geometry(pos,colors,ix),size=34;
+ const snowMat=AmberHiver.snow(T,terrain,matte);
+ for(let j=0;j<N;j+=size)for(let i=0;i<N;i+=size){
+   const geo=new T.BufferGeometry(),indices=[],bounds=new T.Box3();
+   for(const attr of ['position','normal','color','uv'])geo.setAttribute(attr,terrain.attributes[attr]);
+   for(let z=j;z<=j+size;z++)for(let x=i;x<=i+size;x++){
+     const a=z*(N+1)+x;
+     bounds.expandByPoint(v.fromBufferAttribute(geo.attributes.position,a));
+     if(z<j+size&&x<i+size)indices.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2);
+   }
+   geo.setIndex(indices);geo.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
+   const patch=new T.Mesh(geo,snowMat);patch.receiveShadow=true;scene.add(patch);
+ }
  for(const r of [18.73,24.63]){
    const count=floor(TAU*r/1.05);
    for(let j=0;j<count;j++){
@@ -171,6 +220,7 @@ function land(){
  }
 }
 land();
+const crystals=AmberHiver.crystals(T,scene,time,resolution);
 
 // Branch rings use alternating deep and shallow tips. Snow rests on the outer lips.
 function frill(level,rad,y,ht,a){
@@ -215,7 +265,7 @@ function mainTree(){
      prev=[x,h,z];
      if(!(j%2)&&j<steps){
        const color=pick([0xffcf53,0xffef9d,0xfffdd6,0xffb837]);
-       bulbs.add(round,x,h,z,.112,.129,.112,color);
+       bulbs.add(ball,x,h,z,.112,.129,.112,color);
        glow(x+sin(a)*.1,h,z+cos(a)*.1,.86,0xffbb39,.57);
      }
    }
@@ -226,7 +276,13 @@ function mainTree(){
      const c=ornaments[(j+level*3)%ornaments.length];
      baubles.add(round,x,h,z,sz,sz*1.1,sz,c,a);
      baubles.add(circleGeo,x,h+sz,z,sz*.34,sz*.37,sz*.34,0xffc454);
-     baubles.add(ball,x-.32*sz,h+.49*sz,z+sz*.77,sz*.19,sz*.22,sz*.14,0xffedcd);
+     const {at}=local(x,z,a);
+     baubles.add(ball,...at(-.32*sz,h+.49*sz,sz*.77),sz*.19,sz*.22,sz*.14,0xffedcd,a);
+     line(baubles,at(0,h+sz,0),at(0,h+sz*1.59,-sz*.37),.023,bellMetal,4);
+     if((j+level)%3===0){
+       baubles.add(ornamentRing,x,h,z,sz,sz,sz,bellMetal,a,PI/2-.16);
+       for(const r of [-1,1])baubles.add(cube,...at(0,h+.018,sz*.935),sz*.117,sz*.65,sz*.061,ivory,a,0,r*.786);
+     }
    }
  }
  for(let j=0;j<90;j++){
@@ -234,14 +290,22 @@ function mainTree(){
     solid.add(ball,r*sin(a),.28,r*cos(a),.68,range(.27,.58),.68,0xe7eeff,a);
  }
 }
+const parcels=AmberParcels(T,scene);
 function gift(x,z,s,yaw,col,ribbon=0xffdb78){
  const y=ground(x,z)-.06;
- box(x,y+.48*s,z,s,.95*s,s,col,yaw);
+ const collider=physics.add(x,z,.525*s,.525*s,y-.4,y+s,yaw,false,'gift');
+ parcels.add(collider,y,s,col,ribbon);
  box(x,y+.905*s,z,1.065*s,.165*s,1.065*s,col,yaw);
  box(x,y+.505*s,z,.17*s,1.017*s,1.075*s,ribbon,yaw);
  box(x,y+.505*s,z,1.075*s,1.017*s,.17*s,ribbon,yaw);
- for(const side of [-1,1])solid.add(ball,x+side*.155*s*cos(yaw),y+1.078*s,z-side*.155*s*sin(yaw),.225*s,.105*s,.115*s,ribbon,yaw,0,side*.4);
- physics.add(x,z,.525*s,.525*s,y-.4,y+s,yaw,false,'gift');
+ // A folded edge under the lid and a little two-colour gift tag.
+ const {put}=local(x,z,yaw);
+ put(0,y+.804*s,0,1.02*s,.034*s,1.02*s,new T.Color(col).multiplyScalar(.64));
+ if(s>.98){
+   put(.15*s,y+.754*s,.519*s,.231*s,.143*s,.02*s,0xffe6c6,-.33);
+   put(.106*s,y+.768*s,.531*s,.027*s,.028*s,.008*s,0xb14d40);
+   put(.191*s,y+.739*s,.531*s,.074*s,.017*s,.008*s,0xb14d40,-.33);
+ }
 }
 mainTree();
 for(let j=0;j<22;j++){
@@ -252,12 +316,13 @@ for(let j=0;j<22;j++){
 function fir(x,z,h,y,collide=false,tone=0){
  const a=rand()*6.28,scale=h*.27,t=pick([0x245064,0x155367,0x206473,0x315579,0x246970]);
  const b=tone?far:pineBatch;
- b.add(cone(6,.57),x,y+.22*h,z,h*.055,h*.48,h*.055,0x533c53,a);
+ const sides=tone?6:8;
+ b.add(cone(tone?4:6,.57),x,y+.22*h,z,h*.055,h*.48,h*.055,0x533c53,a);
  for(let j=0;j<3;j++){
    const size=scale*(1-.225*j),start=y+(.155+.21*j)*h,
     hei=h*(.48-.02*j),rot=a+.48*j;
-   b.add(cone(8),x,start+hei*.5,z,size,hei,size,t,rot);
-   b.add(cone(8),x,start+hei*.60,z,size*.88,hei*.88,size*.88,tone?0xc0cef1:0xe9efff,rot);
+   b.add(cone(sides),x,start+hei*.5,z,size,hei,size,t,rot);
+   b.add(cone(sides),x,start+hei*.60,z,size*.88,hei*.88,size*.88,tone?0xc0cef1:0xe9efff,rot);
  }
  if(collide)physics.add(x,z,h*.118,0,y-.6,y+h*.91,0,true,'fir');
 }
@@ -320,6 +385,7 @@ function local(x,z,a){
  const S=sin(a),C=cos(a),at=(u,y,v)=>[x+u*C+v*S,y,z-u*S+v*C];
  return {at,put:(u,y,v,w,h,d,c,rot=0,b=solid)=>b.add(cube,...at(u,y,v),w,h,d,c,a,0,rot)};
 }
+const details=AmberChalets({solid,unlit,line,cone,ball,cube,snow,wood,red,ivory,amber,local});
 function shack(a,r,w,d,h,col,roofCol){
  const x=r*sin(a),z=r*cos(a),rot=a+PI,{put,at}=local(x,z,rot),
    y=ground(x,z)-.1, ridge=w*.44;
@@ -327,14 +393,14 @@ function shack(a,r,w,d,h,col,roofCol){
  put(0,y+.48*h-.8,0,w,h+1.68,d,col);
  put(0,y-.22,0,w+.18,1.05,d+.2,0x766084);
  for(const side of [-1,1])for(const end of [-1,1])put(side*(w*.5-.045),y+h*.5,end*(d*.5-.05),.28,h+.18,.28,trim);
- for(let j=0;j<5;j++)put(0,y+h+(j+.5)*ridge/5,0,w*(1-j/5),ridge/5+.05,d,col);
+ details.chalet(x,z,rot,w,d,y,h,ridge,roofCol,col);
  for(let s of [-1,1]){
     let tilt=-s*Math.atan2(ridge,w/2),wide=hypot(w*.5,ridge)+.88;
     put(s*w*.25,y+h+ridge*.5,0,wide,.34,d+1.26,roofCol,tilt);
     put(s*w*.25,y+h+ridge*.5+.234,0,wide+.22,.32,d+1.37,snow,tilt);
     for(let k=0;k<6;k++){
       const u=s*(k+.32)*w/10,v=d*.5+.66,Y=y+h+ridge*(1-2*abs(u)/w)-.18;
-      bulbs.add(round,...at(u,Y,v),.114,.144,.114,k%3===0?0xff8775:0xffe680);
+      bulbs.add(ball,...at(u,Y,v),.114,.144,.114,k%3===0?0xff8775:0xffe680);
       glow(...at(u,Y,v),.68,0xffaf45,.38);
     }
     const ex=s*w*.316,front=d*.5+.06;
@@ -392,10 +458,17 @@ function snowman(x,z,a){
  solid.add(circleGeo,x,y+2.49,z,.55,.09,.55,0x30293e,a,0,.1);
  solid.add(circleGeo,x,y+2.71,z,.375,.47,.375,0x34304b,a,0,.1);
  solid.add(circleGeo,x,y+2.578,z,.391,.091,.391,red,a,0,.1);
- physics.add(x,z,.644,0,y,y+2.86,0,true,'snowman');snowmen.push([x,y,z]);
+ details.snowman(at,put,y,a);
+ hats.push(perch(x-.06,y+2.996,z,a));
+ physics.add(x,z,.644,0,y,y+2.86,a,true,'snowman');snowmen.push([x,y,z]);
 }
 function bench(a,r){
- let x=r*sin(a),z=r*cos(a),y=ground(x,z),{put}=local(x,z,a);
+ const x=r*sin(a),z=r*cos(a),y=ground(x,z),{put,at}=local(x,z,a);
+ seats.push(perch(...at(-.68,y+1.545,.392),a+PI));
+ details.bench({
+   at:(u,h,v)=>at(u,y+h,v),
+   put:(u,h,...props)=>put(u,y+h,...props)
+ });
  for(let side of [-1,1]){
    put(side*1.24,y+.28,0,.18,.95,.79,0x473348);
    put(side*1.24,y+.86,.35,.139,1.38,.13,0x473348);
@@ -424,6 +497,7 @@ lamp(-7.23,16.43,-.44);
 snowman(-5.83,16.7,.32);snowman(-24.4,-9,1.16);snowman(11,-15,-.72);snowman(25,2,-1.45);
 gift(5.78,16.3,1.32,-.25,0xb72d56,0xffcc46);gift(4.95,17.1,.88,.25,0x149a97,ivory);
 gift(6.56,17.3,.73,.11,0xffbd3f,red);
+parcels.build();
 function cane(x,z,a,h){
  const {at}=local(x,z,a),y=ground(x,z)-.13;
  let prev=at(0,y,0);
@@ -464,7 +538,7 @@ for(let j=0;j<16;j++){
    }
    if(prev)line(solid,prev,[x,h,z],.026,0x46314b,4);
    prev=[x,h,z];
-   bulbs.add(round,x,h-.095,z,.088,.123,.088,k%3?0xffeb9a:0xff785c);
+   bulbs.add(ball,x,h-.095,z,.088,.123,.088,k%3?0xffeb9a:0xff785c);
    glow(x,h-.095,z,.89,0xffc653,.55);
  }
 }
@@ -477,15 +551,23 @@ for(let j=0;j<160;j++){
  }
  if(j%4===0)solid.add(round,x,y+.31,z,.092,.13,.092,0xe04454);
 }
+const cretes=AmberCretes(T,scene,{batch,far,cube,ball,line,cone,matte,lampMat,snow,wood,red,amber,unlit,round});
 AmberCourts(T,scene,physics,{batch,box,cone,solid,bulbs,unlit,line,round,cube,ball,circleGeo,matte,lamp,glow,fir,rocks,snow,wood,red,amber});
 far.finish(matte,false,false);
 solid.finish(matte);
 unlit.finish(lampMat,false,false);
 const ornamentsMesh=baubles.finish(matte,false,true);
 const christmas=new T.MeshBasicMaterial({vertexColors:true});
+const pulse=parcels.pulse;
+const pulseGLSL=`
+ float garland(vec3 p){
+   float band=abs((seconds-lastBell)*10.7-p.y+1.6);
+   return (1.-smoothstep(.0,2.1,band))*(1.-step(50.,dot(p.xz,p.xz)));
+ }
+`;
 christmas.onBeforeCompile=shader=>{
- shader.uniforms.seconds=time;
- shader.vertexShader='uniform float seconds; varying float flicker;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n flicker=0.93+0.22*sin(2.7*seconds+position.x*2.35+position.y*1.54+position.z);');
+ shader.uniforms.seconds=time;shader.uniforms.lastBell=pulse;
+ shader.vertexShader='uniform float seconds,lastBell; varying float flicker;\n'+pulseGLSL+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n flicker=0.93+1.95*garland(position)+0.22*sin(2.7*seconds+position.x*2.35+position.y*1.54+position.z);');
  shader.fragmentShader='varying float flicker;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=flicker;');
 };
 bulbs.finish(christmas,false,false);
@@ -504,11 +586,13 @@ const pts=(rows)=>{
  geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  geom.setAttribute('tint',new T.Float32BufferAttribute(tints,4));
  geom.setAttribute('diameter',new T.Float32BufferAttribute(size,1));
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{seconds:time,unit:resolution},
- vertexShader:`uniform float seconds,unit;attribute float diameter;attribute vec4 tint;varying vec4 light;
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{seconds:time,unit:resolution,lastBell:pulse},
+ vertexShader:`uniform float seconds,unit,lastBell;attribute float diameter;attribute vec4 tint;varying vec4 light;
+ ${pulseGLSL}
  void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;
- gl_PointSize=clamp(unit*diameter*projectionMatrix[1][1]*.5/-v.z,1.,480.);
- light=tint;light.a*=.89+.11*sin(seconds*2.7+position.y*1.55+position.z+position.x*2.35);
+ float flash=garland(position);
+ gl_PointSize=clamp(unit*diameter*(1.+.69*flash)*projectionMatrix[1][1]*.5/-v.z,1.,480.);
+ light=tint;light.a*=1.+flash*.92;light.a*=.89+.11*sin(seconds*2.7+position.y*1.55+position.z+position.x*2.35);
  light.a*=smoothstep(0.,1.4,-v.z);gl_Position.z-=.0058;}`,
  fragmentShader:`varying vec4 light;void main(){float v=length(gl_PointCoord-.5)*2.;float a=max(1.-v,0.);gl_FragColor=vec4(light.rgb,light.a*a*a);}`});
  const mesh=new T.Points(geom,mat);mesh.renderOrder=3;mesh.frustumCulled=false;scene.add(mesh);return mesh;
@@ -573,8 +657,12 @@ for(let i=0;i<13;i++){
 }
 function tick(t,camera,p,quality){
  time.value=t;resolution.value=renderer.domElement.height;
+ crystals.visible=quality>0;
+ parcels.tick(t,p);
  starMesh.rotation.y=atan2(camera.position.x,camera.position.z)+sin(t*.78)*.19;
- starMesh.rotation.z=.046*sin(t*1.52);
+ const beat=max(0,1-abs(t-pulse.value-1.38)*3.1);
+ starMesh.scale.setScalar(1.63+.131*beat*beat);
+ starMesh.rotation.z=.046*sin(t*1.52)+beat*.088;
  ornamentsMesh.rotation.y=sin(t*1.63)*.012;
  ornamentsMesh.position.y=.044*cos(t*1.47);starMesh.position.y=16.29+.111*sin(t*1.93);
  sky.position.copy(camera.position);
@@ -597,5 +685,6 @@ function tick(t,camera,p,quality){
   if(k%2)meteor.position.x+=17;
  }
 }
-return {tick,snowmen,starMesh,halos,ambient,sun};
+const perches=hats.map((hat,i)=>[hat,seats[[5,4,2,1][i]]]);
+return {tick,snowmen,starMesh,halos,ambient,sun,parcels,perches,cretes};
 };

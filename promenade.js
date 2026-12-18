@@ -268,5 +268,9 @@ function PortoWalk(T,scene,world,fx,audio){
    n.pitch=watch||dialog?clamp(atan2(n.y+.47-p.y,max(1.7,before)),-.37,dialog?.126:.25):pitch;
    model.animate(n,t,dt);
  }
- return {n,tick,reset,finish,impact,distance,reachable,model,headTop,bounce};
+ function greet(){
+   if(stunned||n.guard||backing||chair)return;
+   pause=1.56;stop=0;action('wave');
+ }
+ return {n,tick,reset,finish,impact,distance,reachable,model,headTop,bounce,greet};
 }

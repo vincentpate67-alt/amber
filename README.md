@@ -6,6 +6,14 @@ Explore la place de l’Étoile, retrouve Porto près du sapin et rends visite �
 
 Sur ordinateur, clique sur **Jouer**. Appuie sur **E** pour interagir et sur **Échap** pour ouvrir le téléphone. Tu y trouveras les commandes, les statistiques et les 14 morceaux d’Aboubatify. La progression reste dans ton navigateur.
 
+## Souvenirs du village
+
+Sur la neige, maintiens **B** puis relâche pour lancer une boule. Près d’un banc, appuie sur **E** pour t’asseoir et clique pour boire un chocolat chaud.
+
+Ouvre l’appareil avec **P** ou depuis **Album**. Utilise **← →** pour changer de cadre, **↑** pour poser, **↓** pour le retardateur et la molette pour zoomer. Clique ou appuie sur **Entrée** pour prendre une photo. **Échap** range l’appareil et te ramène dans l’album du téléphone.
+
+L’album conserve jusqu’à 12 photos dans ton navigateur. Feuillette-les avec les flèches, la molette ou les miniatures. Tu peux choisir un fond d’écran ou exporter un cliché en PNG.
+
 ## Modifier les dialogues
 
 Modifie les fichiers texte dans `Dialogues/` en conservant les titres entre crochets. À la racine du projet, lance `node relire-dialogues.cjs` avec Node.js. Publie ensuite les fichiers modifiés et le nouveau `repliques.js` sur la branche `main`.

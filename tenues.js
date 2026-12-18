@@ -700,6 +700,12 @@ function AmberCouture(T){
    }
    return templates.get(key).clone();
  }
+ const wornTemplates=new Map();
+ function wornPart(item,side){
+   const key=item.id+(item.cat==='P'?side:0);
+   if(!wornTemplates.has(key))wornTemplates.set(key,AmberAtelier.rigid(part(item,side),true));
+   return wornTemplates.get(key).clone();
+ }
  function bind(head,body,feet,cuffs=[]){
    const sleeves=sleeveKit(cuffs);
    const slots=[['V',head],['C',body],...feet.map(x=>['P',x])].map(([cat,anchor],idx)=>({
@@ -713,7 +719,7 @@ function AmberCouture(T){
        const item=AmberCatalogue.byId[id],factory=item?.n||slot.cat==='P';
        slot.base.forEach(m=>m.visible=!factory);
        if(!factory)continue;
-       const o=slot.obj=part(item,slot.side);slot.anchor.add(o);
+       const o=slot.obj=wornPart(item,slot.side);slot.anchor.add(o);
        if(item.tier===5){
          for(let j=0;j<3;j++){
            const z=slot.cat==='P'?.215:slot.cat==='C'?.393:.56;
@@ -721,7 +727,7 @@ function AmberCouture(T){
          }
        }
        if(slot.cat==='P'&&slots.indexOf(slot)<4){
-         o.updateMatrixWorld(true);
+         o.updateWorldMatrix(true,true);
          const relative=new T.Matrix4(),inv=new T.Matrix4().copy(slot.anchor.matrixWorld).invert(),v=new T.Vector3();
          let floor=1;
          o.traverse(m=>{

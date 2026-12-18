@@ -5,7 +5,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  const $=id=>document.getElementById(id);
  const defaults={V:'V00',P:'P00',C:'C00'},owned=new Set(Object.values(defaults)),outfit={...defaults};
  const favorites=new Set();
- const keyName='amber-boutique-v1';
+ const keyName='amber-village-boutique';
  const hint=$('shopHint'),label=$('shopLabel'),price=$('price'),detail=$('shopDetail'),flip=$('shopFlip'),panel=$('fitting'),fade=$('shopFade');
  let markerInfo=null,sort=0,only=false,page=0,reveal=null;
  const swaps={},perPage=8;
@@ -231,7 +231,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
    if(accept&&unsaved)hooks.toast('Sauvegarde locale indisponible',1800);
  }
  function turn(d){spin+=d*PI/4;audio.fx('ui')}
- function key(code){
+ function key(code,shift=false){
    if(change)return true;
    if(!trial){
      if(code==='ArrowLeft'||code==='ArrowRight')return flipPage(code==='ArrowLeft'?-1:1);
@@ -240,9 +240,8 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
    if(code==='Escape')closeWardrobe(false);
    else if(['Enter','NumpadEnter','KeyE','Space'].includes(code))closeWardrobe(true);
    else if(code==='Tab')tab('VPC'[('VPC'.indexOf(category)+1)%3]);
-   else if(code==='KeyF')favorite();
+   else if(code==='KeyF'){if(shift)filtering();else favorite()}
    else if(code==='KeyR')ordering();
-   else if(code==='KeyG')filtering();
    else if(code==='PageUp'||code==='PageDown')nextPage(code==='PageUp'?-1:1);
    else if(code.startsWith('Arrow')){
      const items=options();if(!items.length)return true;

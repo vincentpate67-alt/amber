@@ -19,7 +19,7 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
     for(let i=0;i<=sides;i++){
      const a=i/sides*PI*2-PI;
      pos.push(rx*sin(a),y+skew*sin(a),rz*cos(a)+dz);
-     uv.push(i/sides,(y-profile[0][0])/(profile[profile.length-1][0]-profile[0][0]));
+     uv.push(i/sides,(profile[j][0]-profile[0][0])/(profile[profile.length-1][0]-profile[0][0]));
      if(i<sides&&j){let n=j*(sides+1)+i;ix.push(n-sides-1,n-sides,n,n-sides,n+1,n)}
     }
   }
@@ -100,11 +100,12 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
    mesh(head,blob,peach,.542*s,-.141,-.002,.116,.13,.099);
    mesh(head,blob,0xe68c77,.57*s,-.14,.067,.046,.062,.025);
  }
- const blanket=new T.MeshLambertMaterial({color:cream,flatShading:true});
+ const blanket=new T.MeshLambertMaterial({color:cream,map:AmberHiver.knit(T,48,false),flatShading:true});
+ const binding=AmberHiver.knit(T,18,true);
  const cocoon=group(body);
  lathe([[0,0,0],[.03,.22,.21],[.13,.345,.313],[.32,.405,.36],[.54,.401,.351],[.76,.303,.276],[.81,.18,.19],[.82,0,0]],12,blanket,cocoon);
- lathe([[.29,.418,.371,.181],[.33,.435,.387,.18],[.5,.436,.389,.166],[.59,.383,.333,.13]],12,new T.MeshLambertMaterial({color:0xfff2d9,flatShading:true,side:T.DoubleSide}),cocoon);
- lathe([[.6,.38,.35,-.087],[.67,.41,.359,-.064],[.754,.37,.31,-.06],[.77,.27,.25,-.052]],12,new T.MeshLambertMaterial({color:0xffe6c6,flatShading:true,side:T.DoubleSide}),cocoon);
+ lathe([[.29,.418,.371,.181],[.33,.435,.387,.18],[.5,.436,.389,.166],[.59,.383,.333,.13]],12,new T.MeshLambertMaterial({color:0xfff2d9,map:binding,flatShading:true,side:T.DoubleSide}),cocoon);
+ lathe([[.6,.38,.35,-.087],[.67,.41,.359,-.064],[.754,.37,.31,-.06],[.77,.27,.25,-.052]],12,new T.MeshLambertMaterial({color:0xffe6c6,map:binding,flatShading:true,side:T.DoubleSide}),cocoon);
  for(let s of [-1,1]){
    let patch=group(cocoon);patch.position.set(s*.23,.57,.316*s);patch.rotation.y=s===1?.59:PI+.59;
    for(let k=0;k<4;k++)mesh(patch,box,0xb52a43,0,0,.002,.023,.129,.015,k*PI/4);
@@ -146,14 +147,54 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
    const t=new T.CanvasTexture(panel);t.magFilter=T.NearestFilter;t.colorSpace=T.SRGBColorSpace;
    const zz=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));scene.add(zz);zeds.push(zz);
  }
+ // Le flocon rejoint la vraie paume, y compris si Amber est tournée sur une pente.
+ const crystalTexture=AmberHiver.sheet(T,21,21,rect=>{
+   for(const [d,c] of [[1,'#7896d8'],[0,'#e5ffff']]){
+     const dot=(x,y)=>rect(10+x-d,10+y-d,1+2*d,1+2*d,c);
+     for(let i=-8;i<=8;i++){
+       dot(i,0);dot(0,i);
+       if(Math.abs(i)<6){dot(i,i);dot(i,-i)}
+       if(Math.abs(i)>=4&&Math.abs(i)<=6)for(let s of [-1,1]){
+         dot(i,s*(Math.abs(i)-3));dot(s*(Math.abs(i)-3),i);
+       }
+     }
+   }
+   rect(9,9,3,3,'#ffed93');
+ });
+ const palmIce=new T.Sprite(new T.SpriteMaterial({map:crystalTexture,transparent:true,depthWrite:false,alphaTest:.1}));
+ palmIce.visible=false;body.add(palmIce);
+ const glitter=[];
+ for(let i=0;i<6;i++)glitter.push(mesh(body,box,i%2?0xa9d9ff:0xffefb7));
+ function caught(p,t,enabled){
+   const u=p.idle-4.39;
+   const active=enabled&&u>0&&u<2.17;
+   palmIce.visible=active;
+   const pop=active?clamp((u-1.602)/.51,0,1):0;
+   for(const g of glitter)g.visible=pop>0&&pop<1;
+   if(!active)return;
+   const drift=1-ease(u/1.26),hand=hands[1].position;
+   const size=.239*ease(u/.28)*(1-ease((u-1.57)/.36))*(1+.28*pop);
+   palmIce.scale.set(size,size,1);
+   palmIce.position.set(hand.x+.035+drift*(.166+.148*sin(u*6)),hand.y+.222+drift*1.065+pop*.127,hand.z+.079);
+   palmIce.material.rotation=u*1.71+pop*1.42;
+   if(pop>0&&pop<1)glitter.forEach((g,i)=>{
+     const a=i*PI/3+pop*.47,r=.086+.239*pop;
+     g.position.set(hand.x+.03+r*cos(a),hand.y+.23+.115*pop+r*sin(a),hand.z+.123+.092*sin(i*3));
+     g.rotation.z=a+pop*2.7;
+     g.scale.setScalar(.039*sin(pop*PI));
+   });
+ }
  let speakingHands=0,byeHand=0,teasing=0;
  let nod=0,lean=0,headYaw=0,stretch=0,prevLook=PI,sliding=0;
  const kickFoot=group(camera);shoe(kickFoot,1);
+ AmberAtelier.rigid(cocoon,true);
+ AmberAtelier.rigid(head);
  const fit=wardrobe.bind(head,cocoon,[...feet,...eyeFeet,kickFoot],cuffs);
  const soleShadow=feet.map(()=>{
    const m=new T.Mesh(circle,new T.MeshBasicMaterial({color:0x381c33,transparent:true,opacity:.27,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));
    m.rotation.x=-PI/2;scene.add(m);return m;
  });
+ const normalUp=new T.Vector3(0,0,1),shadowNormal=new T.Vector3(),adjustHand=new T.Vector3();
  const atFoot=new T.Vector3(),counterTurn=new T.Quaternion(),footAngle=new T.Euler();
  function carpet(p,x,z){
    if(!p.indoor||p.object)return 0;
@@ -237,27 +278,29 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
    return show;
  }
  function animate(p,t,dt,fp,look,intro,visible){
-   root.visible=visible&&!fp;eyeHands.visible=fp&&!intro;shade.visible=true;
+   root.visible=visible&&!fp;eyeHands.visible=fp&&!intro&&!p.cleanLens;shade.visible=true;
    handset=null;fpsHands[1].visible=true;
-   feetView.visible=fp&&!intro&&camera.rotation.x<-.5;
+   feetView.visible=fp&&!intro&&!p.cleanLens&&camera.rotation.x<-.5;
    feetView.position.set(p.x,p.y,p.z);feetView.rotation.y=look;
    const speed=p.speed,run=p.walk,air=!p.grounded,clock=p.clock,phase=p.stride,
      low=p.low,sit=p.sit,slide=sliding=damp(sliding,p.slide?1:0,24,dt),smash=p.smash?1:0,wall=p.wallSlide?1:0,
      dash=clamp(p.dash*10,0,1),punch=sin(PI*clamp(1-p.punch/p.strikeLen,0,1)),hit=p.combo%2,
      strength=p.power||0,wind=p.windup||0,sideCharge=sideOfCharge(p),
      pivot=sin(PI*clamp(p.pivot/.192,0,1)),kick=p.strikeAir?punch:0,
-     asleep=p.idle>19, yawn=p.idle>8.5&&p.idle<10.15, wave=p.idle>4.7&&p.idle<6.55,
+     asleep=p.idle>19, yawn=p.idle>8.5&&p.idle<10.15, wave=p.idle>4.36&&p.idle<6.92&&!p.indoor&&!p.sportActive&&!p.converse&&!p.dressing&&!fp&&!intro,
      up=clamp(p.vy/10,-1,1),turn=clamp(angle(p.goal-p.face),-1,1),
      bounce=(1-abs(cos(phase)))*run*.096*(1-slide),breath=sin(t*3.1)*.015,
      f=p.flipTime?1-p.flipTime/p.flipLen:0,spin=f*f*(3-2*f);
+   const hi=p.hi||0,hello=ease(hi/.255)*(1-ease((hi-1.06)/.36));
+   const shake=sin(hi*14.1)*hello,magic=wave?ease((p.idle-4.36)/.72)*(1-ease((p.idle-6.28)/.64)):0;
    const blink=(t%4.77<.132||t%7.88<.104||t%7.88>.23&&t%7.88<.332);
-   const form=asleep?'sleep':yawn?'yawn':blink?'blink':p.smash||p.dash||wind>.12?'mad':p.punch?'hit':p.wallSlide?'wall':air&&p.vy<-8?'fall':air&&p.flipTime?'joy':air?'jump':low>.5?'mad':speed>6?'bored':wave?'look':sit>.8?'sit':'smug';
+   const form=p.photoSmile||p.drink>.5?'joy':p.rest>.5?(blink?'blink':'smug'):asleep?'sleep':yawn?'yawn':blink?'blink':p.smash||p.dash||wind>.12?'mad':p.punch?'hit':p.wallSlide?'wall':air&&p.vy<-8?'fall':air&&p.flipTime?'joy':air?'jump':low>.5?'mad':speed>6?'bored':wave?'look':sit>.8?'sit':'smug';
    const fitting=p.dressing?fittingPose(p):null,admire=fitting?sin(t*1.72):0;
    const reply=p.converse&&p.reply&&!p.choosing,goodbye=reply&&p.topic==='bye';
    speakingHands=damp(speakingHands,reply?1:0,11,dt);
    byeHand=damp(byeHand,goodbye?1:0,11,dt);
    teasing=damp(teasing,reply&&p.topic==='rude'?1:0,10,dt);
-   drawFace(fitting&&!blink?fitting.expression:p.converse&&!blink?(reply&&p.voice>.43?'chat':goodbye?'joy':reply&&p.topic==='rude'?'smug':'talk'):p.sportFace&&!blink?p.sportFace:form);
+   drawFace(fitting&&!blink?fitting.expression:p.converse&&!blink?(reply&&p.voice>.43?'chat':goodbye?'joy':reply&&p.topic==='rude'?'smug':'talk'):p.sportFace&&!blink?p.sportFace:hello>.3?(hi<.54?'wink':'joy'):wave&&p.idle>6.04&&p.idle<6.55?'joy':form);
    const twist=sin(phase)*run*.102;
    stretch=damp(stretch,clamp(up*.075-p.impact*.233-low*.18-smash*.11-sit*.13,-.32,.14),19,dt);
    const trg=(p.slide?-.39:dash?.53:air&&p.lastJump==='longueur'?.43:(run*.13+low*.13+smash*.38-wall*.12));
@@ -270,17 +313,20 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
    body.position.y=.9-.04*stance+.84*stretch+(air?.022:bounce)+breath-sit*.066-slide*.108-pivot*.069-wind*.046;
    body.scale.set(1-stretch*.47,1+stretch,1-stretch*.47);
    body.rotation.order='YXZ';
-   body.rotation.set(lean+p.flip*PI*2*spin-.22*kick-.106*wind-slide*Math.atan(slope),
+   body.rotation.set(.053*hello*sin(hi*11)+lean+p.flip*PI*2*spin-.22*kick-.106*wind-slide*Math.atan(slope),
      twist+p.twirl*PI*2*spin+punch*(hit?.35:-.35)*(1+.63*strength)+(sideCharge?-.48:.48)*wind,
-     -turn*.095-.04*run*sin(phase)+.055*sit+p.pivotSign*pivot*.16-.31*stance,'YXZ');
+     -.067*hello-turn*.095-.04*run*sin(phase)+.055*sit+p.pivotSign*pivot*.16-.31*stance,'YXZ');
    cocoon.position.set(0,-.636,0);
    cocoon.rotation.z=twist*.42;
    nod=damp(nod,asleep?.43:yawn?-.38:sin(t*2.15)*.042+sin(2*phase)*run*.045-.115*up+low*.125+p.impact*.18,9,dt);
    const watch=clamp(angle(look+PI-p.face),-.86,.86);
-   const idleLook=sin(t*1.26)*.105+(wave?.46:0)+sin(t*.72)*.092;
+   const idleLook=sin(t*1.26)*.105+magic*.62+sin(t*.72)*.092;
    headYaw=damp(headYaw,turn*.49+(!air&&speed<.35?(!intro&&abs(watch)<.85?watch*.49:0)+idleLook:0),7,dt);
    head.position.set(0,.468+breath-.028*p.impact,.018+(p.slide?.019:0));
    head.rotation.set(nod-lean*.41+(p.listening?.051*sin(t*7.4):0),headYaw-twist*.63+pivot*p.pivotSign*.24,-.06*sin(t*1.75)-turn*.1+(asleep?.18:0)+(yawn?-.15:0));
+   head.rotation.z+=.155*hello+.052*shake;
+   head.rotation.x+=(p.rest||0)*(.129+.063*sin(t*1.5))-(p.drink||0)*.33;
+   head.rotation.x+=magic*(-.29+.57*ease((p.idle-4.9)/.88))+.059*hello*sin(hi*11);
    if(p.converse){
      head.rotation.set(-.139+sin(t*3)*.035+(reply?p.voice*.096:0),.067*sin(t*2.7),.051*sin(t*2.28)+(p.choosing?.085:0));
      body.rotation.z+=.04*sin(t*(reply?6.6:2.52));
@@ -324,16 +370,28 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
       const correction=clamp(touch-atFoot.y,-.32,.391);
       foot.position.y+=correction/Math.max(.35,body.matrixWorld.elements[5]);
     }
-    const contact=soleShadow[j];contact.visible=!air&&!fp&&visible;
+    if(p.rest){
+      const swing=side*sin(t*4.85+.17)*(1-.55*p.drink);
+      foot.position.z+=p.rest*(.109+swing*.118);
+      foot.position.y+=p.rest*(-.326+swing*.057);
+      foot.rotation.x+=p.rest*(.62-.31*swing);
+    }
+    const contact=soleShadow[j];contact.visible=!air&&!fp&&visible&&!p.chair;
     contact.position.set(atFoot.x,surface+.014,atFoot.z);contact.rotation.order='YXZ';contact.rotation.y=p.face;
     contact.scale.set(.18,.245,1);contact.material.opacity=.31*clamp(1-4*(fy+(step?.y||0)),0,1);
     eyeFeet[j].position.set(foot.position.x,max(0,fy-.01)+here-sole,foot.position.z+.15);
+    if(p.rest)eyeFeet[j].position.y=p.y-.136+side*.059*sin(t*4.85);
     eyeFeet[j].rotation.copy(foot.rotation);
-    const reach=air?.24:0,more=side<0&&yawn?1:0,catching=wave&&side===1?1:0;
+    const reach=air?.24:0,more=side<0&&yawn?1:0,catching=side===1?magic:0;
     const hx=side*(.499+reach+.052*sin(t*2.76+side)-more*.363-jab*.215+.06*slide);
-    const hy=-.236+.064*stride*run+reach+.092*up+.42*wall+.19*low+.608*more+catching*(.425+.131*sin(t*5))+.135*jab+smash*.33;
+    const hy=-.236+.064*stride*run+reach+.092*up+.42*wall+.19*low+.608*more+catching*(.453+.037*sin(t*5))+.135*jab+smash*.33;
     const hz=.019-stride*.33*run+jab*(p.combo===3?1.13:.906)-dash*.488+.45*more+.32*catching+sit*.23;
     hand.position.set(hx+prep*(air?0:.18)*side,hy+prep*.093,hz+jab*.57*strength-prep*.49*(air?0:1));
+    if(j){
+      hand.position.x+=catching*.127+hello*.168+shake*.096;
+      hand.position.y+=hello*.729+.058*hello*cos(hi*14.1);
+      hand.position.z+=hello*.149;
+    }
     if(fitting){
       hand.position.x+=side*.027*admire;
       hand.position.y+=.029*admire;
@@ -341,6 +399,7 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
       hand.position.add(fitting.hand[j]);
     }
     hand.rotation.set(-jab*1.46-dash*.56,side*(.23+stride*.32),side*(.48+jab*.71-.85*reach-.5*more));
+    if(j){hand.rotation.z+=hello*.66+shake*.48;hand.rotation.x-=.838*catching}
     if(fitting)hand.rotation.z-=side*fitting.hand[j].y*1.58;
     hand.scale.setScalar(1+jab*((p.combo===3?.59:.38)+strength*.57)+prep*(air?.02:.52));
     // Keep Amber's palms near the lower fold. One small beat per phrase,
@@ -361,6 +420,7 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
     arm.position.set(side*(.281-.173*jab)+clamp(sway,-.026,.026),-.225+.026*sin(phase*side)*run+.019*breath+.111*jab+.066*reach-.063*dash,-.482-.34*jab+.043*stride*run);
     arm.position.z+=prep*(air?-.04:.06);arm.position.y+=prep*(air?.032:.087);
     if(!air)arm.position.x-=side*.042*prep;
+    if(j&&hello){arm.position.x-=.049*hello+.038*shake;arm.position.y+=.202*hello+.018*shake}
     arm.scale.setScalar(.66+.26*jab+strength*jab*.28+prep*.13);arm.rotation.set(.82+.6*jab,PI,-side*.45);
    }
    const preparingKick=air&&wind>.006;
@@ -374,13 +434,15 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
      kickFoot.position.set((hit?1:-1)*(.18-.115*kick),-.59+.35*kick,-.44-.32*kick);
      kickFoot.rotation.set(-1.22,PI,.21*(hit?1:-1));kickFoot.scale.setScalar(.72+.26*kick*strength);
    }
+   caught(p,t,wave&&visible);
    prevLook=look;
    let h=max(0,p.y-p.ground),r=.56/(1+.17*h);
    shade.scale.set(r,r*.81,1);shade.position.set(p.x,p.ground+carpet(p,p.x,p.z)+(p.indoor?.011:.037),p.z);
    shade.material.opacity=(p.indoor?.229:.35)/(1+h*.24);
+   if(p.rest){shade.scale.y*=1-.56*p.rest;shade.position.x+=.16*p.rest*p.chair.s;shade.position.z+=.16*p.rest*p.chair.c}
    const dx=(SnowMotion.ground(p.x+.16,p.z)-SnowMotion.ground(p.x-.16,p.z))/.32,dz=(SnowMotion.ground(p.x,p.z+.16)-SnowMotion.ground(p.x,p.z-.16))/.32;
    
-   shade.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(p.indoor||p.object?0:-dx,1,p.indoor||p.object?0:-dz).normalize());
+   shade.quaternion.setFromUnitVectors(normalUp,shadowNormal.set(p.indoor||p.object?0:-dx,1,p.indoor||p.object?0:-dz).normalize());
    for(let j=0;j<3;j++){
      let u=(t*.57+j/3)%1,s=.125+.24*u;
      zeds[j].visible=asleep&&!fp;zeds[j].position.set(p.x+.32+.41*u,p.y+1.41+u*.88,p.z);
@@ -436,6 +498,7 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
     }
     mesh(pod,box,enamel,s*.08,.034,-.195,.044,.061,.012);
  }
+ AmberAtelier.rigid(phones,true);
  phones.visible=false;
  // A single left hand goes from touching the screen to holding the near earcup.
  // All offsets below are in palm space. The headset has no separate flight path.
@@ -576,10 +639,10 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
    fit.tick(p,t,dt);
    if(!held&&!fp&&!p.converse&&['V04','V05','V17','V19','V23'].includes(p.mask)){
      const time=p.idle%9;
-     if(time>4.5&&time<5.4)hands[1].position.lerp(new T.Vector3(.341,.426,.514),sin((time-4.5)*PI/.9));
+     if(time>4.5&&time<5.4)hands[1].position.lerp(adjustHand.set(.341,.426,.514),sin((time-4.5)*PI/.9));
    }
    if(intro||held>.08||fp&&p.sportActive){halo.visible=false;return}
    chargeAura(p,t,fp);
  }
- return {fit,root,body,animate,eyeHands,posePhone,finishPose,hands,fpsHands,feet};
+ return {fit,root,body,head,soles:soleShadow,animate,eyeHands,posePhone,finishPose,hands,fpsHands,feet};
 };
