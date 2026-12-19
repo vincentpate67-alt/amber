@@ -84,3 +84,33 @@ Installer · {prix} pièces
 
 [Refuser l’installation]
 Plus tard
+
+[Le croupier]
+T’es qui ?
+
+[Les tables]
+Comment jouer ?
+
+[Vingt-et-un]
+Blackjack
+
+[La bille]
+Roulette
+
+[Les rouleaux]
+Machine à sous
+
+[Les trouvailles]
+Caisses
+
+[Application Casino]
+Appli Casino
+
+[Confirmer Casino]
+Installer · {tarif} pièces
+
+[Revenir au croupier]
+Retour
+
+[Le bar]
+Chocolat chaud

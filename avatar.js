@@ -280,7 +280,8 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
  function animate(p,t,dt,fp,look,intro,visible){
    root.visible=visible&&!fp;eyeHands.visible=fp&&!intro&&!p.cleanLens;shade.visible=true;
    handset=null;fpsHands[1].visible=true;
-   feetView.visible=fp&&!intro&&!p.cleanLens&&camera.rotation.x<-.5;
+   // Les chaussures de la vue subjective sont prévues pour la marche.
+   feetView.visible=fp&&!intro&&!p.cleanLens&&!p.chair&&camera.rotation.x<-.5;
    feetView.position.set(p.x,p.y,p.z);feetView.rotation.y=look;
    const speed=p.speed,run=p.walk,air=!p.grounded,clock=p.clock,phase=p.stride,
      low=p.low,sit=p.sit,slide=sliding=damp(sliding,p.slide?1:0,24,dt),smash=p.smash?1:0,wall=p.wallSlide?1:0,
@@ -380,7 +381,6 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
     contact.position.set(atFoot.x,surface+.014,atFoot.z);contact.rotation.order='YXZ';contact.rotation.y=p.face;
     contact.scale.set(.18,.245,1);contact.material.opacity=.31*clamp(1-4*(fy+(step?.y||0)),0,1);
     eyeFeet[j].position.set(foot.position.x,max(0,fy-.01)+here-sole,foot.position.z+.15);
-    if(p.rest)eyeFeet[j].position.y=p.y-.136+side*.059*sin(t*4.85);
     eyeFeet[j].rotation.copy(foot.rotation);
     const reach=air?.24:0,more=side<0&&yawn?1:0,catching=side===1?magic:0;
     const hx=side*(.499+reach+.052*sin(t*2.76+side)-more*.363-jab*.215+.06*slide);

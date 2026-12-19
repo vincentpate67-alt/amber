@@ -9,13 +9,16 @@ function ground(x,z){
   const r=hypot(x,z), f=clamp((r-7)/12,0,1), outer=clamp((r-24)/11,0,1);
   const mound=(a,b,w,h)=>h*max(0,1-((x-a)**2+(z-b)**2)/(w*w))**2;
   const h=.34*max(0,1-r*r/79)**2+f*(.24*sin(x*.21)*sin(z*.19)+.13*sin(x*.17+z*.13))
-    +outer**2*(1.55+.67*sin(x*.23+z*.19)) +mound(-19,18,8,2.4)+mound(21,-12,8.5,2.85)+mound(-15,-21,9,3.8)
+    +outer**2*(1.55+.67*sin(x*.23+z*.19)) +mound(-19,18,8,2.4)+mound(21,-12,8.5,2.85)+mound(-13,-21,7.8,2.52)
     +mound(27,8,6,2.2)+mound(-28,-3,6,2.1)+mound(10,27,6,1.25);
   // Level the shop threshold and grade the trail gently into both clearings.
   const west=clamp((-x-22)/5,0,1)*clamp((10-abs(z))/5,0,1);
   const east=clamp((x-21)/5.5,0,1)*clamp((9-abs(z))/4,0,1);
   const north=clamp((-z-24)/10,0,1)*clamp((19-abs(x))/11,0,1);
-  return (h*(1-north)*(1-west-east)+west*.43+east*.59)*clamp((z+45)/8,0,1);
+  const level=(h*(1-north)*(1-west-east)+west*.43+east*.59)*clamp((z+45)/8,0,1);
+  // Petit parvis devant le casino, à mi-chemin entre la boutique et les terrains.
+  const apron=clamp((-.716*x-.698*z-22.15)/3,0,1)*clamp((8-abs(.698*x-.716*z))/2.4,0,1);
+  return level+(.74-level)*apron;
 }
 function inPark(x,z){
   if(x*x+z*z<=extent*extent)return true;

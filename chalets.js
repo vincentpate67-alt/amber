@@ -97,9 +97,11 @@ function AmberChalets(kit){
    }
    for(let i=0;i<2;i++)put(.265+i*.017,y+1.395-i*.076,.528,.212,.04,.021,i?0xffbd53:ivory,.21);
    for(let j=0;j<4;j++)put(.221+.052*j,y+1.264+.011*j,.473,.026,.097,.064,red,.21);
-   solid.add(ball,...at(-.079,y+2.93,0),.326,.083,.32,snow,0,0,.10);
-   for(let k=0;k<2;k++)solid.add(ball,...at(-.248-k*.062,y+2.667-k*.088,.3),.084,.161,.044,fir[k+1],a,0,k?1.31:.33);
-   for(const [u,v] of [[-.231,2.607],[-.16,2.633],[-.173,2.555]])solid.add(ball,...at(u,y+v,.36),.047,.048,.045,berry);
  }
- return {chalet,bench,snowman};
+ function hat(b){
+   b.add(ball,-.048,.459,0,.326,.083,.32,snow,0,0,.10);
+   for(let k=0;k<2;k++)b.add(ball,-.248-k*.062,.177-k*.088,.3,.084,.161,.044,fir[k+1],0,0,k?1.31:.33);
+   for(const [u,v] of [[-.231,.117],[-.16,.143],[-.173,.065]])b.add(ball,u,v,.36,.047,.048,.045,berry);
+ }
+ return {chalet,bench,snowman,hat};
 }

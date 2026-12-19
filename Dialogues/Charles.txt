@@ -1,0 +1,46 @@
+[Accueil]
+AMBER ! Ah pardon, réflexe de scène. Moi, c’est Charles. T’es prête à faire trembler les grelots ?
+Entre ! Le parquet grince en mi mineur. J’ai vérifié.
+J’ai repassé mes cartes, ciré ma roulette et perdu mon peigne. On est bons !
+
+[Le croupier]
+Les Valets Fêlés. Je suis chanteur, guitariste et… bon, je suis tout seul.
+Charles. Croupier le jour, rockeur la nuit. En décembre, j’ai deux heures de travail par jour.
+
+[Les tables]
+Choisis ton jeu. Pour les tables, approche-toi et appuie sur E. J’arrive avec mes gants de gala.
+
+[Vingt-et-un]
+Approche-toi de 21 sans dépasser. Je tire jusqu’à 17. Un as vaut 1 ou 11. Deux cartes pour faire 21 ? Je te paie une fois et demie ta mise en plus.
+
+[La bille]
+Un numéro paie ×36. Rouge, noir, pair, impair ou une moitié du tapis, c’est ×2. Une douzaine ou une colonne, ×3. Le zéro joue en solo !
+
+[Les rouleaux]
+Une mise et tout joue ! Aligne trois symboles en ligne, en colonne ou en diagonale. Les étoiles servent de jokers et les gains se cumulent.
+
+[Les trouvailles]
+Une caisse coûte 10 pièces. Sans l’appli, ton lot est vendu aussitôt. Avec elle tu peux aussi le garder. Les objets sont juste pour la collection.
+Le portable ouvre des caisses de babioles. J’ai déjà vu un canard en or. Il était mieux coiffé que moi.
+
+[Application Casino]
+Pour {tarif} pièces, je t’installe Casino une fois pour toutes. Tu pourras garder tes trouvailles, les regarder et les revendre depuis ton téléphone.
+
+[Au revoir Charles]
+À plus, petite légende ! Fais du bruit dans la neige !
+La bise à Porto ! Et dis-lui de me rendre ma guitare.
+
+[Application installée]
+Tadaaa ! Casino est sur ton téléphone. La prochaine caisse te laissera le choix.
+
+[Collection installée]
+Regarde dans ton téléphone, le jeton rouge. Ta collection est déjà là !
+
+[Solde insuffisant]
+Il te manque {reste}. Un panier, quelques récoltes… et tu reviens me voir.
+
+[Échec de la copie]
+Ça coince sur ton téléphone. Tu gardes tes pièces, je garde mes gants.
+
+[Le bar]
+Je fais tourner la bille de la main gauche. La droite, je la réserve pour les guimauves. Au fond, le chocolat est offert !

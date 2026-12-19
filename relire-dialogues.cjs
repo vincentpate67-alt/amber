@@ -3,6 +3,21 @@
 // Publish a single static data script only after checking every source file.
 const fs=require('node:fs'),path=require('node:path');
 const rubriques={
+ rock:"Le croupier",
+ games:"Les tables",
+ tables21:"Vingt-et-un",
+ wheel:"La bille",
+ reels:"Les rouleaux",
+ box:"Les trouvailles",
+ clubApp:"Application Casino",
+ clubBye:"Au revoir Charles",
+ clubReady:"Application installée",
+ clubCheck:"Collection installée",
+ clubShort:"Solde insuffisant",
+ clubError:"Échec de la copie",
+ clubBuy:"Confirmer Casino",
+ clubBack:"Revenir au croupier",
+ cocoa:"Le bar",
  seeds:"Graines",
  lendCan:"Emprunter l’arrosoir",
  giveBack:"Rendre l’arrosoir",
@@ -64,13 +79,14 @@ const interfaceRoue={
 };
 const sport=['playSport','endSport','sportWho','rules','winnings'];
 const sources={
+ "Charles":["hello","rock","games","tables21","wheel","reels","box","clubApp","clubBye","clubReady","clubCheck","clubShort","clubError","cocoa"],
  "Antoine":["hello","seeds","lendCan","giveBack","gardenApp","gardenInstall","gardenCheck","gardenShort","gardenError","gardenWho","gardenHow","gardenWater","gardenBye"],
  "Aboubakar":["hello",...sport,"sportBye"],
  "Kevin Garnett":["hello",...sport,"sportBye"],
  "Jacobin": ["hello","coins","tryOn","buy","store","shopBye"],
- "Amber": [...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
+ "Amber": ["rock","games","tables21","wheel","reels","box","clubApp","clubBye","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
  "Porto": ["hello","who","rude","sack","phone","joke","bye","names","single","multiple","winner","more","done"],
- "Choix": [...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
+ "Choix": ["rock","games","tables21","wheel","reels","box","clubApp","clubBuy","clubBack","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
 };
 function lire(fichier){
  const file=path.join(__dirname,'Dialogues',fichier+'.txt');

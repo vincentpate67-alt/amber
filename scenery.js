@@ -308,6 +308,8 @@ function gift(x,z,s,yaw,col,ribbon=0xffdb78){
  }
 }
 mainTree();
+const cat=AmberBiscotte(T,scene,physics,{batch,cube,ball,round,cone,geometry,matte});
+const express=AmberExpress(T,scene,{batch,solid,cube,ball,cone,matte,lampMat,line});
 for(let j=0;j<22;j++){
  const a=j*TAU/22+.12,r=range(6.39,7.27),s=range(.72,1.62);
  gift(r*sin(a),r*cos(a),s,a+range(-.32,.32),pick([0xda2541,0x8e51ad,0x0d9e86,0xdf405a,0x2a88c8]),pick([0xffdc62,0xfff2d2,0xffbf4f]));
@@ -364,6 +366,17 @@ function mountains(){
  }
 }
 mountains();
+// Les lanternes font partie du même lot lumineux que les guirlandes.
+const bells=[523,587,659,784,880,1047,1175,1319],swaying=[];
+let lampCount=0;
+function dustOff(fx,x,y,z,width,power){
+ const n=14+floor(13*power);
+ for(let j=0;j<n;j++){
+  const a=j*2.4,r=width*(.69+.38*Math.random()),v=.29+Math.random()*(.56+.57*power);
+  fx.bit(x+r*sin(a),y+Math.random()*.085,z+r*cos(a),sin(a)*v,.24+Math.random()*.94,cos(a)*v,
+    .034+Math.random()*.056,.65+Math.random()*.4,j%3?0xfffcfa:0xbfd9ff,6.45);
+ }
+}
 function lamp(x,z,a=0,short=false){
  const y=ground(x,z)-.09,h=short?1.28:3.35;
  solid.add(cone(8,.73),x,y+.32,z,.29,.72,.29,0x3e334d,a);
@@ -375,9 +388,22 @@ function lamp(x,z,a=0,short=false){
  for(let i of [-1,1])for(let j of [-1,1])box(x+(i*cos(a)+j*sin(a))*w,y+h+.36,z+(j*cos(a)-i*sin(a))*w,.056,.76,.056,0x49334a,a);
  solid.add(cone(4,.18),x,y+h+.857,z,w*2.03,.39,w*2.03,0x623751,a+PI/4);
  solid.add(cone(4,.10),x,y+h+.964,z,w*1.83,.33,w*1.83,snow,a+PI/4);
- glow(x,y+h+.37,z,short?2.45:3.75,0xffab45,.74);
- physics.add(x,z,.226,0,y-.18,y+h+1.1,0,true,'post');
- snowLight(x,z,short?1.46:2.44);
+ const id=glow(x,y+h+.37,z,short?2.45:3.75,0xffab45,.74)-1;
+ const post=physics.add(x,z,.226,0,y-.18,y+h+1.1,0,true,'post');
+ const hz=bells[(lampCount+++(short?3:0))%bells.length];
+ let last=-20;
+ post.knock=(t,fx,audio,power,pan,gain)=>{
+  if(t-last<.32)return;
+  if(t-last>1.45)dustOff(fx,x,y+h+.98,z,w*1.6,power);
+  last=t;echo.setX(id,t);echo.needsUpdate=true;
+  audio.fx('lantern',{hz,gain,pan});
+  for(let i=0;i<8;i++){
+   const k=i*PI/4;
+   fx.bit(x+sin(k)*w*1.45,y+h+.29,z+cos(k)*w*1.45,sin(k)*.58,.78+Math.random(),cos(k)*.58,
+    .043,.47,i%2?0xfffdd2:0xffce58,1.3,1.66,k)
+  }
+ };
+ snowLight(x,z,short?1.46:2.44);return post;
 }
 const pools=[];
 function snowLight(x,z,w){pools.push([x,z,w])}
@@ -433,16 +459,16 @@ const houses=[.46,1.02,PI*.5,2.11,2.73,3.45,3.94,PI*1.5,5.24,5.83];
 for(let j=0;j<houses.length;j++){
  const a=houses[j],r=j%3===0?32.8:32.1;
  // La boutique remplace le chalet à l’ouest.
- if(j===7){for(let i=0;i<6;i++)rand()}
+ if(j===7||j===6){for(let i=0;i<6;i++)rand()}
  else if(j===2){
    for(let i=0;i<5;i++)rand();
    shack(a,32.4,9.42,6.2,4.35,0x89a66b,0x1d6659);
  }else shack(a,r,range(6.5,8.35),range(5,6.15),range(3.43,4.24),pick([0xb86b55,0xad5951,0xd48a57,0x886086,0x58889a]),pick([0xb53554,0x285473,0x673860]));
- let b=j===4?2.82:a+.218,x=sin(b)*30,z=cos(b)*30;
+ let b=j===4?2.82:j===5?3.575:j===6?4.212:a+.218,x=sin(b)*30,z=cos(b)*30;
  fir(x,z,range(6.4,9.3),ground(x,z)-.15,true);
  x=sin(b+.092)*28;z=cos(b+.092)*28;
  fir(x,z,range(3.55,5.41),ground(x,z)-.1,true);
- const lampAngle=a-(j===7?.244:j===2?.198:.095);
+ const lampAngle=a-(j===7?.244:j===6?.268:j===2?.198:.095);
  lamp(sin(lampAngle)*26.55,cos(lampAngle)*26.55,a);
 }
 
@@ -459,12 +485,29 @@ function snowman(x,z,a){
  }
  for(let j=0;j<3;j++)solid.add(ball,...at(0,y+.87+j*.285,j===0?.655:.5),.073,.073,.073,0x423045);
  solid.add(cone(6),...at(0,y+2.1,.574),.11,.45,.11,0xfe8236,a,1.52);
- solid.add(circleGeo,x,y+2.49,z,.55,.09,.55,0x30293e,a,0,.1);
- solid.add(circleGeo,x,y+2.71,z,.375,.47,.375,0x34304b,a,0,.1);
- solid.add(circleGeo,x,y+2.578,z,.391,.091,.391,red,a,0,.1);
- details.snowman(at,put,y,a);
- hats.push(perch(x-.06,y+2.996,z,a));
- physics.add(x,z,.644,0,y,y+2.86,a,true,'snowman');snowmen.push([x,y,z]);
+ const hat=batch();
+ hat.add(circleGeo,0,0,0,.55,.09,.55,0x30293e,0,0,.1);
+ hat.add(circleGeo,-.022,.22,0,.375,.47,.375,0x34304b,0,0,.1);
+ hat.add(circleGeo,-.009,.088,0,.391,.091,.391,red,0,0,.1);
+ details.snowman(at,put,y,a);details.hat(hat);
+ const mesh=hat.finish(matte,false,false);
+ const peg=perch(x,y+2.996,z,a);hats.push(peg);
+ mesh.position.set(x,y+2.49,z);mesh.rotation.y=a;
+ const man=physics.add(x,z,.644,0,y,y+2.86,a,true,'snowman');snowmen.push([x,y,z]);
+ let start=-30,amount=0;
+ function bob(t){
+  const u=t-start,k=amount*Math.exp(-4.86*u),up=u<.37?sin(u*PI/.37):0;
+  mesh.position.y=y+2.49+.26*up*amount;
+  mesh.rotation.set(.29*k*sin(u*15),a+.14*k*sin(u*11),-.49*k*sin(u*18),'YXZ');
+  peg.set(-.053,.506,0).applyQuaternion(mesh.quaternion).add(mesh.position)
+ }
+ bob(0);
+ swaying.push(t=>{if(amount){if(t-start>1.3)amount=0;bob(t)}});
+ man.knock=(t,fx,audio,power,pan,gain)=>{
+  if(t-start<.27)return;
+  if(t-start>1.55)dustOff(fx,x,y+2.878,z,.35,power);
+  start=t;amount=.56+power*.54;audio.fx('hat',gain,pan)
+ };
 }
 function bench(a,r){
  const x=r*sin(a),z=r*cos(a),y=ground(x,z),{put,at}=local(x,z,a);
@@ -483,9 +526,13 @@ function bench(a,r){
  put(0,y+.751,.1,3.4,.11,.58,snow);
  physics.add(x,z,1.77,.5,y-.53,y+.8,a,false,'bench');
 }
+let clockFace;
 for(let j=0;j<12;j++){
  const a=j*PI/6+.408,r=17.47,x=sin(a)*r,z=cos(a)*r;
- if(j!==11)lamp(x,z,a,j%3===1);
+ if(j!==11){
+  const post=lamp(x,z,a,j%3===1);
+  if(!j)clockFace=AmberHorloge(T,scene,physics,post,{batch,solid,cube,ball,cone,matte,line,local})
+ }
  if(j%2===0)bench(a+.144,17.1);
  if(j%2) {
    const b=a-.156,x=17.6*sin(b),z=17.6*cos(b);
@@ -515,7 +562,7 @@ function cane(x,z,a,h){
 }
 cane(-9.51,14.33,.22,2.4);cane(7.7,14.4,2.9,2.88);
 for(let j=0;j<12;j++){
- const a=TAU*j/12+(j===11?.264:.15),x=sin(a)*27.2,z=cos(a)*27.2;
+ const a=TAU*j/12+(j===11?.264:j===7?-.014:.15),x=sin(a)*27.2,z=cos(a)*27.2;
  if(j===9||j===6){if(j===6)for(let k=0;k<4;k++)rand();continue}
   if(j%2)cane(x,z,a,2.7);
  else rocks(x,z,range(1.05,1.77),ground(x,z),true);
@@ -590,18 +637,21 @@ const pts=(rows)=>{
  geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  geom.setAttribute('tint',new T.Float32BufferAttribute(tints,4));
  geom.setAttribute('diameter',new T.Float32BufferAttribute(size,1));
+ geom.setAttribute('ping',new T.BufferAttribute(new Float32Array(size.length).fill(-20),1));
  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{seconds:time,unit:resolution,lastBell:pulse},
- vertexShader:`uniform float seconds,unit,lastBell;attribute float diameter;attribute vec4 tint;varying vec4 light;
+ vertexShader:`uniform float seconds,unit,lastBell;attribute float diameter,ping;attribute vec4 tint;varying vec4 light;
  ${pulseGLSL}
  void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;
- float flash=garland(position);
+ float age=seconds-ping;
+ float ring=max(0.,1.-age*1.35);
+ float flash=garland(position)+ring*ring*1.54;
  gl_PointSize=clamp(unit*diameter*(1.+.69*flash)*projectionMatrix[1][1]*.5/-v.z,1.,480.);
  light=tint;light.a*=1.+flash*.92;light.a*=.89+.11*sin(seconds*2.7+position.y*1.55+position.z+position.x*2.35);
  light.a*=smoothstep(0.,1.4,-v.z);gl_Position.z-=.0058;}`,
  fragmentShader:`varying vec4 light;void main(){float v=length(gl_PointCoord-.5)*2.;float a=max(1.-v,0.);gl_FragColor=vec4(light.rgb,light.a*a*a);}`});
  const mesh=new T.Points(geom,mat);mesh.renderOrder=3;mesh.frustumCulled=false;scene.add(mesh);return mesh;
 };
-pts(halos);
+const echo=pts(halos).geometry.attributes.ping;
 const poolGeom=[],poolColors=[],poolIx=[];
 for(let [x,z,r] of pools){
  const start=poolGeom.length/3;
@@ -659,10 +709,13 @@ for(let i=0;i<13;i++){
  const obj=new T.Mesh(cube,new T.MeshBasicMaterial({color:0xfff6d2,transparent:true,opacity:(1-i/13)*.94,fog:false,depthWrite:false}));
  obj.position.set(-.86*i,.314*i,0);obj.scale.set(1.13,.185*(1-i/15),.17);obj.rotation.z=-.35;meteor.add(obj);
 }
-function tick(t,camera,p,quality){
+function tick(t,camera,p,quality,audio){
  time.value=t;resolution.value=renderer.domElement.height;
  crystals.visible=quality>0;
  parcels.tick(t,p);
+ express.tick(t,camera,p,quality,pulse.value,audio);
+ clockFace(t,camera);
+ for(const move of swaying)move(t);
  starMesh.rotation.y=atan2(camera.position.x,camera.position.z)+sin(t*.78)*.19;
  const beat=max(0,1-abs(t-pulse.value-1.38)*3.1);
  starMesh.scale.setScalar(1.63+.131*beat*beat);
@@ -690,5 +743,5 @@ function tick(t,camera,p,quality){
  }
 }
 const perches=hats.map((hat,i)=>[hat,seats[[5,4,2,1][i]]]);
-return {tick,snowmen,starMesh,halos,ambient,sun,parcels,perches,cretes};
+return {tick,cat,snowmen,starMesh,halos,ambient,sun,parcels,perches,cretes};
 };

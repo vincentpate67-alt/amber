@@ -96,3 +96,30 @@ Je commence par quoi ?
 [Au revoir Antoine]
 À plus, Antoine !
 Je file, j’ai rendez-vous avec une ortie.
+
+[Le croupier]
+Et toi, tu joues dans quel groupe ?
+
+[Les tables]
+Tu me fais visiter ?
+
+[Vingt-et-un]
+Comment je te bats aux cartes ?
+
+[La bille]
+Et la bille ?
+
+[Les rouleaux]
+À quoi sert le levier ?
+
+[Les trouvailles]
+Et ton ordinateur ?
+
+[Application Casino]
+Tu peux m’installer ton appli ?
+
+[Au revoir Charles]
+Je file, Charles !
+
+[Le bar]
+Un petit secret ?

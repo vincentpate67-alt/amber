@@ -1,5 +1,54 @@
 // Fichier automatique. Pour écrire les dialogues, ouvre le dossier Dialogues.
 const AmberDialogues={
+ "Charles": {
+  "hello": [
+   "AMBER ! Ah pardon, réflexe de scène. Moi, c’est Charles. T’es prête à faire trembler les grelots ?",
+   "Entre ! Le parquet grince en mi mineur. J’ai vérifié.",
+   "J’ai repassé mes cartes, ciré ma roulette et perdu mon peigne. On est bons !"
+  ],
+  "rock": [
+   "Les Valets Fêlés. Je suis chanteur, guitariste et… bon, je suis tout seul.",
+   "Charles. Croupier le jour, rockeur la nuit. En décembre, j’ai deux heures de travail par jour."
+  ],
+  "games": [
+   "Choisis ton jeu. Pour les tables, approche-toi et appuie sur E. J’arrive avec mes gants de gala."
+  ],
+  "tables21": [
+   "Approche-toi de 21 sans dépasser. Je tire jusqu’à 17. Un as vaut 1 ou 11. Deux cartes pour faire 21 ? Je te paie une fois et demie ta mise en plus."
+  ],
+  "wheel": [
+   "Un numéro paie ×36. Rouge, noir, pair, impair ou une moitié du tapis, c’est ×2. Une douzaine ou une colonne, ×3. Le zéro joue en solo !"
+  ],
+  "reels": [
+   "Une mise et tout joue ! Aligne trois symboles en ligne, en colonne ou en diagonale. Les étoiles servent de jokers et les gains se cumulent."
+  ],
+  "box": [
+   "Une caisse coûte 10 pièces. Sans l’appli, ton lot est vendu aussitôt. Avec elle tu peux aussi le garder. Les objets sont juste pour la collection.",
+   "Le portable ouvre des caisses de babioles. J’ai déjà vu un canard en or. Il était mieux coiffé que moi."
+  ],
+  "clubApp": [
+   "Pour {tarif} pièces, je t’installe Casino une fois pour toutes. Tu pourras garder tes trouvailles, les regarder et les revendre depuis ton téléphone."
+  ],
+  "clubBye": [
+   "À plus, petite légende ! Fais du bruit dans la neige !",
+   "La bise à Porto ! Et dis-lui de me rendre ma guitare."
+  ],
+  "clubReady": [
+   "Tadaaa ! Casino est sur ton téléphone. La prochaine caisse te laissera le choix."
+  ],
+  "clubCheck": [
+   "Regarde dans ton téléphone, le jeton rouge. Ta collection est déjà là !"
+  ],
+  "clubShort": [
+   "Il te manque {reste}. Un panier, quelques récoltes… et tu reviens me voir."
+  ],
+  "clubError": [
+   "Ça coince sur ton téléphone. Tu gardes tes pièces, je garde mes gants."
+  ],
+  "cocoa": [
+   "Je fais tourner la bille de la main gauche. La droite, je la réserve pour les guimauves. Au fond, le chocolat est offert !"
+  ]
+ },
  "Antoine": {
   "hello": [
    "Chut… La sauge vient de me raconter un truc sur Porto. Ah, salut Amber !",
@@ -142,6 +191,33 @@ const AmberDialogues={
   ]
  },
  "Amber": {
+  "rock": [
+   "Et toi, tu joues dans quel groupe ?"
+  ],
+  "games": [
+   "Tu me fais visiter ?"
+  ],
+  "tables21": [
+   "Comment je te bats aux cartes ?"
+  ],
+  "wheel": [
+   "Et la bille ?"
+  ],
+  "reels": [
+   "À quoi sert le levier ?"
+  ],
+  "box": [
+   "Et ton ordinateur ?"
+  ],
+  "clubApp": [
+   "Tu peux m’installer ton appli ?"
+  ],
+  "clubBye": [
+   "Je file, Charles !"
+  ],
+  "cocoa": [
+   "Un petit secret ?"
+  ],
   "seeds": [
    "Tu me montres tes graines ?",
    "Je voudrais faire pousser un truc. De préférence, plus grand que moi."
@@ -307,6 +383,16 @@ const AmberDialogues={
   ]
  },
  "Choix": {
+  "rock": "T’es qui ?",
+  "games": "Comment jouer ?",
+  "tables21": "Blackjack",
+  "wheel": "Roulette",
+  "reels": "Machine à sous",
+  "box": "Caisses",
+  "clubApp": "Appli Casino",
+  "clubBuy": "Installer · {tarif} pièces",
+  "clubBack": "Retour",
+  "cocoa": "Chocolat chaud",
   "seeds": "Voir les graines",
   "lendCan": "Ton arrosoir ?",
   "giveBack": "Rendre l’arrosoir",

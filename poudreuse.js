@@ -15,8 +15,9 @@ function AmberTracks(T,scene){
    ['....##....','..######..','..######..','...####...','....##....','....##....','...####...','..######..','..######..','...####...'],
    ['...####...','..#.##.#..','..######..','..######..','...####...','....##....','...####...','..######..','..######..','...####...']
  ];
+ soles.push(['...##.##..','...##.##..','.##.....##','.##.....##','....###...','...#####..','..#######.','..#######.','...##.##..']);
  const types={P01:1,P15:2,P24:2,P29:3,P28:3,P22:4,P26:5,P02:8,P06:8,P35:9};
- const atlas=AmberHiver.sheet(T,160,20,(rect)=>{
+ const atlas=AmberHiver.sheet(T,soles.length*16,20,(rect)=>{
    soles.forEach((rows,type)=>{
      if(type===7){
        for(const x of [type*16+4,type*16+10]){
@@ -52,7 +53,7 @@ function AmberTracks(T,scene){
      const xx=x+C*X+S*Z,zz=z+C*Z-S*X;
      const height=type===6?.026:ground(xx,zz)+.019;
      points.setXYZ(k,xx,height,zz);
-     coords.setXY(k,(type+.06+.88*(side>0?u:1-u))*.1,1-v);
+     coords.setXY(k,(type+.06+.88*(side>0?u:1-u))/soles.length,1-v);
      rgba.setXYZW(k,1,1,1,.41);
    }
    dirty=true;
@@ -87,7 +88,7 @@ function AmberTracks(T,scene){
    if(!end)cursor=used=0;
  }
  function clear(){left.fill(0);cursor=used=0;prints.visible=sliding=false}
- return {step,ball,tick,clear};
+ return {step,ball,tick,clear,paw:(x,z,a,side)=>stamp(x,z,a,10,side,5,.217,.162)};
 }
 
 // Les petites bouffées se dilatent en même temps que leur densité baisse.

@@ -40,6 +40,7 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
    }
    return !!b;
  }
+ const sideOf=b=>b.kind==='sofa'?0:b.sideline?.448:1.034;
  function use(p,seat=null){
    if(state){state.leaving=true;return true}
    const b=seat||find(p);if(!b)return false;
@@ -87,7 +88,7 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
    if(o.refill>0){
      o.refill=max(0,o.refill-dt);o.level=ease((1.246-o.refill)/.907);
    }
-   const from=ease(o.amount),hop=sin(PI*from),shift=b.kind==='sofa'?0:b.sideline?.448:1.034;
+   const from=ease(o.amount),hop=sin(PI*from),shift=sideOf(b);
    // Porto utilise le milieu et le côté gauche. Amber laisse une place à côté d'elle.
    p.x=mix(o.x,b.x+shift*b.c-.264*b.s,from);
    p.z=mix(o.z,b.z-shift*b.s-.264*b.c,from);
@@ -185,5 +186,42 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
      m.material.opacity=.42*sin(PI*u)*(1-k*.7)*ease(amount*2.683);
    }
  }
- return {get active(){return !!state},end,marker,use,sip,tick,pose};
+ // Un profil par siège fixe. Repérer le dossier, les murs et les poteaux
+ // une seule fois, puis ménager une approche douce de chaque côté.
+ const profiles=new WeakMap(),steps=72,radian=2*PI/steps;
+ function profile(b,world){
+  const orbit=world.orbit||world.cameraDistance,shift=sideOf(b);
+  const x=b.x+shift*b.c-.264*b.s,z=b.z-shift*b.s-.264*b.c;
+  const y=b.top+(b.kind==='sofa'?1.396:1.45);
+  const lift=new Float32Array(steps);
+  for(let i=0;i<steps;i++){
+   const yaw=i*radian,dx=-sin(yaw),dz=cos(yaw);
+   const clear=a=>orbit(x,y,z,dx*cos(a),sin(a),dz*cos(a),2.85)>=2.54;
+   let lo=-.18+.31*max(0,cos(yaw+b.yaw)),hi=1.42;
+   if(clear(lo)){lift[i]=lo;continue}
+   for(let j=0;j<7;j++){
+    const a=(lo+hi)*.5;
+    if(clear(a))hi=a;else lo=a
+   }
+   lift[i]=hi
+  }
+  // Étaler le changement sur les angles voisins au lieu de sauter
+  // au premier contact de la caméra avec un obstacle étroit.
+  const smooth=lift.map((a,i)=>{
+   for(let j=0;j<steps;j++){
+    const gap=abs(i-j);
+    a=max(a,lift[j]-max(0,min(gap,steps-gap)-1)*.142)
+   }
+   return a
+  });
+  profiles.set(b,smooth);return smooth
+ }
+ function angleFor(p,yaw,pitch,world,first){
+  if(!p.rest||first>=.65)return pitch;
+  const angles=profiles.get(p.chair)||profile(p.chair,world);
+  const t=(yaw/radian%steps+steps)%steps,i=Math.floor(t);
+  const limit=mix(angles[i],angles[(i+1)%steps],t-i);
+  return mix(pitch,max(pitch,limit),ease(p.rest*1.6)*ease(1-first/.65))
+ }
+ return {get active(){return !!state},end,marker,use,sip,tick,pose,angleFor};
 }

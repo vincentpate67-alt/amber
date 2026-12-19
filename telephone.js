@@ -58,6 +58,7 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
    const rows=icons[icon];pixel(rows,cx-rows[0].length*scale/2,cy-rows.length*scale/2,scale,c?{1:c}:palette);
  }
  let apps=[];
+ const collection=AmberCollection({ctx,tile,rect,text,button,pixel,cash:handlers.cash,toys:handlers.toys,sfx:handlers.sfx});
  const jardin=AmberPoche({ctx,rect,tile,text,pixel,glyph,button,plantation:handlers.plantation});
  const builtin=[['gear','Réglages','#70c5ff','settings'],['pad','Commandes','#b49aff','controls'],['monkey','Aboubatify','#44e0a1','music'],['ledger','Stat','#ffe179','stat'],['camera','Album','#52dcdb','album'],['door','Partir','#ff9e7a','leave']];
  const options=[
@@ -70,8 +71,9 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
   [['C + saut','Saut chargé à l’arrêt'],['Course + C + saut','Saut en longueur'],['Demi-tour + saut','Salto arrière'],['Saut à la réception','Triple saut en course'],['Mur + saut','Glisser / rebondir'],['Tab','Libérer la souris'],['Charge + saut','Rebond au sol'],['Haut / Échap','Téléphone'],['Entrée / Espace','Valider la sélection'],['Échap','Retour puis ranger']],
   [['E près de Porto','Discuter'],['Clic / Espace','Afficher la phrase'],['1 à 5','Choisir une réponse'],['Flèches','Changer de choix'],['Entrée / Espace','Valider le choix'],['Échap','Quitter le dialogue'],['Clic en jeu','Poing ou pied'],['Clic maintenu','Coup puissant'],['F / Maj + F','Favori / filtrer en cabine'],['H','Masquer / revoir le HUD']],
   [['E près du joueur','Discuter / rendre'],['E près du ballon','Prendre le ballon'],['Tab','Déposer le ballon'],['Clic droit','Afficher la visée'],['Clic gauche','Charger le tir'],['Relâcher','Tirer'],['Saut + clic','Dunk sous le panier'],['Marcher','Dribbler au pied'],['Maj + C / Ctrl','Tacler le gardien'],['Sortir du terrain','Fin de la partie']],
-  [['E devant un banc','S’asseoir / se lever'],['Clic assis','Boire le chocolat'],['H','Cacher les menus'],['B maintenu','Faire une boule'],['Relâcher B','Lancer la boule'],['4 bonshommes','Une surprise !'],['P / Clic','Cadrer / déclencher'],['← → / ↑','Cadre / poser'],['↓ / V','Retardateur / vue'],['Échap','Retour à l’album']],
-  [['À droite du sapin','Chez Antoine'],['E à la baie vitrée','Ouvrir / fermer'],['E près d’Antoine','Graines et appli'],['E près de l’arrosoir','Le prendre'],['Clic gauche','Arroser en 3 s'],['Par arrosage','5 secondes gagnées'],['Tab','Rendre l’arrosoir'],['E à 100 %','Récolter'],['Appli Jardin','Choisir un carré'],['Entrée / Espace','Heure de récolte']]
+  [['E devant un banc','S’asseoir / se lever'],['Clic assis','Boire le chocolat'],['Frapper un cadeau','Appeler le train'],['B maintenu','Faire une boule'],['Relâcher B','Lancer la boule'],['4 bonshommes','Une surprise !'],['P / Clic','Cadrer / déclencher'],['← → / ↑','Cadre / poser'],['↓ / V','Retardateur / vue'],['Échap','Retour à l’album']],
+  [['À droite du sapin','Chez Antoine'],['E à la baie vitrée','Ouvrir / fermer'],['E près d’Antoine','Graines et appli'],['E près de l’arrosoir','Le prendre'],['Clic gauche','Arroser en 3 s'],['Par arrosage','5 secondes gagnées'],['Tab','Rendre l’arrosoir'],['E à 100 %','Récolter'],['Appli Jardin','Choisir un carré'],['Entrée / Espace','Heure de récolte']],
+  [['Levier rouge','Tirer vers le bas'],['E à une table','Appeler Charles'],['E près de Charles','Appli Casino'],['Épingler un lot','Vitrine du casino'],['Clic sur le tapis','Poser un jeton'],['Clic droit','Retirer un jeton'],['Flèches / Tab','Choisir'],['Entrée / Espace','Valider'],['Échap','Quitter une table'],['Au bar','Chocolat offert']]
  ];
  const niceTime=t=>Math.floor(t/60)+':'+String(floor(t%60)).padStart(2,'0');
  function button(x,y,w,h,fn,adjust=null,slide=null){
@@ -97,6 +99,7 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
  function home(){
    apps=builtin.slice();
    if(handlers.plantation.data.installed)apps.splice(5,0,['seed','Jardin','#b4ed77','garden']);
+   if(handlers.cash.data.installed)apps.splice(apps.length-1,0,['chip','Casino','#f07883','casino']);
    rect(0,33,W,495,'#601e3d');
    const fond=album.wall||wall;
    if(fond!==wall||wall.complete&&wall.naturalWidth)ctx.drawImage(fond,0,33,W,495);
@@ -106,7 +109,7 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
      if(on)tile(x-32,y-32,64,65,gold,9);
      tile(x-30,y-30,60,61,ink,8);tile(x-27,y-27,54,55,'#86304c',7);
      tile(x-27,y-27,54,51,col,7);rect(x-18,y-25,35,3,'#ffffffa6');
-     if(dest==='garden')jardin.icon(x,y,Date.now());else glyph(icon,x,y-1,3);
+     if(dest==='garden')jardin.icon(x,y,Date.now());else if(dest==='casino')collection.icon(x,y);else glyph(icon,x,y-1,3);
      // A thin pixel outline on each label replaces the dark app panel.
      const size=i===2?18:19;
      for(const [a,b] of [[-2,0],[2,0],[0,-2],[0,2],[-1,2],[1,2]])text(label,x+a,119+row+b,size,'#2d1734','center',70);
@@ -155,11 +158,11 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
    });
    const change=()=>{manual=(manual+1)%manuals.length;dirty=true};
    button(12,469,296,49,change,change);
-   tile(14,472,292,41,plum,7);text(['Techniques     2 / 6','Dialogues     3 / 6','Sports     4 / 6','Balade     5 / 6','Jardin     6 / 6','Bases     1 / 6'][manual],160,493,23,paper,'center');
+   tile(14,472,292,41,plum,7);text(['Techniques     2 / 7','Dialogues     3 / 7','Sports     4 / 7','Balade     5 / 7','Jardin     6 / 7','Casino     7 / 7','Bases     1 / 7'][manual],160,493,23,paper,'center');
  }
  function ledger(t){
    const [title,hero,big,rows]=handlers.stat.sheet(manual);
-   const accent=['#54dbc6','#fa94a6','#a2d961','#ffb367','#93e7a2'][manual],navy='#202541',sheet='#fff6d8';
+   const accent=['#54dbc6','#fa94a6','#a2d961','#ffb367','#93e7a2','#ffb686'][manual],navy='#202541',sheet='#fff6d8';
    rect(0,33,W,495,navy);
    glyph('back',23,56,3,accent);backBox={x:0,y:33,w:54,h:47,fn:back};
    text('Stat',52,56,30,sheet);text(title,303,57,22,accent,'right',184);
@@ -184,11 +187,11 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
      rect(22,y-4,7,7,accent);text(rows[i][0],36,y,20,navy,'left',159);
      text(rows[i][1],297,y,21,navy,'right',103);
    }
-   ['Voyage','Tenues','Foot','Basket','Jardin'].forEach((name,i)=>{
-     const x=6+i*62,on=button(x,462,60,59,()=>{manual=cursor=i});
+   ['Voyage','Tenues','Foot','Basket','Jardin','Casino'].forEach((name,i)=>{
+     const x=4+i*52,on=button(x,462,51,59,()=>{manual=cursor=i});
      const hot=manual===i,y=hot?467:474;
-     tile(x,y,59,41,hot?accent:on?'#555373':'#363955',4);
-     text(name,x+29,y+21,18,hot?navy:sheet,'center',55);
+     tile(x,y,50,41,hot?accent:on?'#555373':'#363955',4);
+     text(name,x+25,y+21,17,hot?navy:sheet,'center',46);
    });
  }
  function leave(){
@@ -243,6 +246,7 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
  function visit(page){
    app=page;cursor=0;hover=-1;offset=0;drag=null;manual=0;
    if(page==='garden')cursor=jardin.selected();
+   if(page==='casino')collection.reset();
    if(page==='album')cancelDelete();
    if(page==='music'){offset=clamp(music.index-1,0,max(0,music.tracks.length-3));cursor=1}
    openedAt=performance.now();dirty=true;clickPulse=1;
@@ -328,6 +332,10 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
    if(v<1){const sc=1-.065*(1-v)**3;ctx.translate(W/2,H/2);ctx.scale(sc,sc);ctx.translate(-W/2,-H/2)}
    albumVersion=album.version;
    if(app==='home')home();
+   if(app==='casino'){
+     backBox={x:0,y:33,w:54,h:47,fn:back};
+     collection.draw(t,cursor,i=>{cursor=i;hover=-1});
+   }
    if(app==='garden'){
      backBox={x:0,y:33,w:54,h:47,fn:back};
      jardin.draw(t,cursor,i=>{cursor=i;hover=-1});
@@ -361,7 +369,8 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
      }
    }
    else if(app==='garden')cursor=(cursor+9+d*(vertical?3:1))%9;
-   else if(app==='stat')manual=cursor=(manual+d+5)%5;
+   else if(app==='stat')manual=cursor=(manual+d+6)%6;
+   else if(app==='casino')cursor=items.length?(cursor+items.length+d)%items.length:0;
    else if(app==='controls')manual=(manual+d+manuals.length)%manuals.length;
    else if(app==='album'){
      if(cursor>=mainButtons)cursor=1;
@@ -566,7 +575,7 @@ function AmberPhone(T,scene,camera,avatar,music,config,handlers){
    clickPulse=max(0,clickPulse-dt*4.85);
    const tap=sin(clickPulse*PI);
    const now=performance.now();
-   if(active&&(dirty||albumVersion!==album.version||lastCoins!==handlers.coins()||artFrame!==music.revision||app==='music'&&lastRemaining!==music.remaining||now-openedAt<180||app==='album'&&(carnet.animating||!album.photos.length&&now-lastPaint>128)||app==='garden'&&now-lastPaint>133||now-lastPaint>(music.playing&&app==='music'?32:900)))paint(now);
+   if(active&&(dirty||albumVersion!==album.version||lastCoins!==handlers.coins()||artFrame!==music.revision||app==='music'&&lastRemaining!==music.remaining||now-openedAt<180||app==='album'&&(carnet.animating||!album.photos.length&&now-lastPaint>128)||app==='garden'&&now-lastPaint>133||app==='casino'&&now-lastPaint>77||now-lastPaint>(music.playing&&app==='music'?32:900)))paint(now);
    const raised=phoneMix>.01;
    hud.classList.toggle('in-hand',fp&&(active||phoneMix>.09));
    top.visible=raised&&fp;small.visible=raised&&!fp;

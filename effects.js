@@ -6,7 +6,7 @@ function SnowSounds(config){
  let ac,main,fx,amb,air,snow,cloth,airFilter,noise,grain,tickAt=0,nextGust=0,nextBranch=0,nextCabin=0;
  let nextOwl=0,lastFoot=0,lastUi=0,oldLow=false,oldIdle=0,oldCD=0,oldSlide=false,oldWall=false;
  let awake=false,lastView=false,fullCharge=false,lastBabble=-5,woundUp=false;
- let baby,chimes,spindle;
+ let baby,chimes,spindle,purr;
  const pick=(a,b)=>a+(b-a)*random(),lim=(v,a,b)=>max(a,min(v,b));
  const bus=(output,vol=1)=>{const a=ac.createGain();a.gain.value=vol;a.connect(output);return a};
  function volume(){
@@ -199,7 +199,7 @@ function SnowSounds(config){
    const code=ch.normalize('NFD')[0].toLowerCase(),v='aeiou'.indexOf(code);
    const source=ac.createBufferSource();
    source.buffer=syllable(v<0?(code.charCodeAt(0)+index)%5:v,small);
-   const shape=emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
+   const shape=emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
    source.playbackRate.value=shape*(1+.085*sin(index*1.721)+.051*sin(index*.63)+pick(-.041,.041));
    source.connect(bus(baby,(v<0?.29:.41)*(small?.83:1)));source.start(ac.currentTime+delay);
  }
@@ -251,6 +251,29 @@ function SnowSounds(config){
     case 'score':for(let i=0;i<3;i++)crystal([659,831,1244][i],.091,i*.17-.17,.073*i);break;
     case 'pacifier':
       tone(517,251,.049,.036,'sine',0,-.083,baby);tone(713,381,.04,.019,'triangle',.046,.023,baby);break;
+    case 'chip':tone(1160*r,781,.038,.057,'triangle');crystal(1520*r,.029,.08,.026);break;
+    case 'deal':rush(.14,.125,5140,1360,0,(v||0)*.24);tone(311,96,.045,.086,'sine',.083);break;
+    case 'casinoTick':tone(735*r,264,.025,.048,'triangle',0,v*.42);rush(.027,.056,2730,1350,0,v*.32);break;
+    case 'crank':tone(177,70,.2,.11,'sawtooth');rush(.23,.18,1612,250);tone(155,57,.09,.148,'sine',.195);break;
+    case 'roller':{
+      const pan=(v-1)*.46, f=[392,494,587][v];
+      tone(172,47,.124,.155,'sine',0,pan);rush(.058,.096,1810,414,0,pan);
+      tone(f*.975,f,.151,.062,'triangle',.022,pan);tone(f*2,f*2,.112,.022,'sine',.032,pan);
+      break;
+    }
+    case 'ratchet':tone(422*r,232,.028,.044,'triangle',0,v*.36);rush(.025,.045,1586,735,0,v*.36);break;
+    case 'ribbon':tone(1130*r,617,.036,.034,'triangle',0,v);rush(.029,.032,3599,2290,0,v);break;
+    case 'pocket':tone(657*r,233,.053,.08*v,'triangle',0,p);tone(893,650,.08,.048*v,'sine',.031,p);break;
+    case 'unseal':rush(.14,.096,505,3144,0,0,fx,.033);tone(490,828,.146,.039,'sine',.052);break;
+    case 'felt':rush(.49,.096,2322,541,0,-.21);tone(262,174,.316,.04,'triangle');break;
+    case 'reveal':for(let i=0;i<3+v;i++)crystal([523,659,784,1047,1319,1568,2093][i],.058,(i%3-1)*.16,i*.081);break;
+    case 'cupMark':
+      tone(932,928,.166,.043,'sine',.44,.14);
+      crystal(1397,.038,-.16,.565);break;
+    case 'refillCup':
+      rush(.394,.082,617,2137,0,-.17,fx,.079,'bandpass');
+      for(let j=0;j<5;j++)tone(343+52*j,433+77*j,.062,.032,'sine',j*.062,.1);break;
+    case 'casinoSip':tone(386,688,.19,.05,'sine');tone(711,388,.08,.045,'sine',.187);crystal(1244,.043,.15,.4);break;
     case 'gardenDoor':{
       const side=v?1:-1;
       tone(647,282,.059,.079,'triangle',0,-.17*side);
@@ -442,9 +465,66 @@ function SnowSounds(config){
     case 'giftBell':
        crystal(v,.124,.082,.021);
        tone(v*2,v*2.003,.588,.043,'sine',.085,-.04,fx,.009);break;
-    case 'contact':impact(v,1.2,0);rush(.28,.26,3697,396,.033);
-       if(v==='fir'||v==='snowman'){rush(.72,.26,3826,648,.081,0,fx,.163);if(v==='fir')crystal(pick(1290,1670),.052,.22,.123)}
-       break;
+    case 'contact':{
+      const k=.74+.48*(p.power||0);
+      if(v==='metal'){
+       tone(282*r,119,.087,.097*k,'triangle');tone(896*r,618,.151,.03*k,'sine',.009);
+       rush(.08,.106*k,4500,865,0,0,fx,.006,'bandpass')
+      }else if(v==='glass'){
+       crystal(1680*r,.041*k,.14);rush(.103,.058,3760,892)
+      }else{
+       impact(v,k,0);
+       if(v==='fir'||v==='snow')rush(.55,.149*k,3826,648,.081,0,fx,.123);
+       if(v==='fir')crystal(pick(1290,1670),.04*k,.22,.123);
+       if(v==='wood'||v==='bench'||v==='house'||v==='sign'){
+        tone(347*r,180,.085,.054*k,'triangle',.026);rush(.091,.077*k,1350,300,.053,.092)
+       }
+       if(v==='stone')for(let j=1;j<=3;j++)tone(470*r/j,189,.036,.034*k,'triangle',.074+j*.052,j*.11)
+      }
+      break;
+    }
+    case 'paw':rush(.177,.19*v,2014,420,0,p,amb);tone(213,81,.084,.085*v,'sine',0,p,amb);break;
+    case 'purr':{
+      // Deux souffles graves, synthétisés une seule fois.
+      if(!purr){
+       purr=ac.createBuffer(1,20200,16000);
+       const samples=purr.getChannelData(0);
+       for(let j=0;j<samples.length;j++){
+        const s=j/16000,b=2*PI*s,beat=b*25.55+.58*sin(b*1.73);
+        const envelope=(.28+.72*sin(b*.81)**2)*min(1,s*11,(samples.length-j)/2240);
+        samples[j]=envelope*(.62*sin(beat*4)+.24*sin(beat*7)+.09*(random()-.5))*(.61+.39*cos(beat))
+       }
+      }
+      const node=ac.createBufferSource(),stereo=ac.createStereoPanner?.();
+      if(stereo){stereo.pan.value=lim(p,-1,1);stereo.connect(amb)}
+      node.buffer=purr;node.connect(bus(stereo||amb,.106*v));node.start();
+      crystal(1236,.023*v,p,.195,amb);
+      break;
+    }
+    case 'mew':
+      for(let i=1;i<=3;i++){
+       const w=[0,.087,.033,.014][i]*v;
+       tone(i*458*r,i*728*r,.164,w,'sine',0,p,amb,.057);
+       tone(i*727*r,i*466*r,.273,w,'sine',.102,p,amb,.034)
+      }
+      break;
+    case 'miniWhistle':
+      for(const [delay,length] of [[0,.205],[.307,.38]]){
+       tone(724,787,length,.051*v,'sine',delay,p,amb,.037);
+       tone(937,1049,length,.023*v,'sine',delay,p,amb,.053);
+       rush(length,.036*v,3611,1510,delay,p,amb,.026,'bandpass')
+      }
+      break;
+    case 'miniRail':
+      tone(256*r,91,.053,.022*v,'triangle',0,p,amb);
+      tone(392*r,125,.038,.015*v,'triangle',.072,p,amb);
+      rush(.148,.041*v,1880,352,.022,p,amb,.028);break;
+    case 'lantern':
+      crystal(v.hz,.072*v.gain,v.pan,.034);
+      tone(v.hz*1.495,v.hz*1.5,.52,.034*v.gain,'sine',.073,v.pan);
+      rush(.345,.117*v.gain,3448,372,.146,v.pan,fx,.13);break;
+    case 'hat':
+      tone(261,480,.106,.043*v,'triangle',.047,p);tone(525,303,.137,.039*v,'sine',.137,p);break;
     case 'tap':tone(430,690,.098,.12,'triangle');rush(.055,.105,2620,1100);break;
     case 'back':tone(468,237,.091,.092,'triangle');break;
     case 'ui':if(now>lastUi+.112){tone(618,482,.056,.046,'triangle');lastUi=now}break;
@@ -559,6 +639,59 @@ function SnowFX(T,scene,camera){
  const tracks=AmberTracks(T,scene),mist=AmberMist(T,scene);
  let timer=0,breath=0,chargeSpark=0;
  function clear(){items.length=0;timer=breath=chargeSpark=0;bits.count=0;tracks.clear();mist.clear()}
+ // Balayer la portée du coup, puis ramener les éclats sur la face touchée.
+ // Le quadrillage et les normales sont les mêmes que pour les déplacements.
+ function contact(p,w,reach,level,X,Z){
+   const radius=.232+.117*p.power,distance=reach+.43+.39*p.power-radius;
+   const steps=Math.ceil(distance/.15),low=p.y+max(.17,level-.32),high=p.y+level+.34;
+   for(let j=0;j<=steps;j++){
+     const d=distance*j/steps,sx=p.x+d*X,sz=p.z+d*Z;
+     let front=null,nearest=null;
+     for(const o of w.near(sx,sz)){
+       if(o.top<low||o.bottom>high||o===p.object)continue;
+       const m=w.intersect(o,sx,sz,radius,low,high);
+       if(!m||m.top<low||m.bottom>high||X*m.nx+Z*m.nz>-.06)continue;
+       if(!nearest||m.depth>nearest.depth){front=o;nearest=m}
+     }
+     if(front){
+       const {nx,nz,top,depth}=nearest,offset=depth-radius+.024;
+       const y=min(top-.028,max((nearest.bottom??front.bottom)+.037,p.y+level));
+       return {o:front,x:sx+nx*offset,y,z:sz+nz*offset,nx,nz}
+     }
+   }
+ }
+ const metalParts=new Set(['beam','goalFrame','rim','post']);
+ const finish=o=>o.surfaceFX||(metalParts.has(o.kind)?'metal':o.kind==='snowman'?'snow':o.kind==='net'?'cloth':o.kind);
+ const chips={
+   cloth:[0xffefd6,0xb7e6fb,0xfffcf6,0xacc7de],
+   wood:[0xcf7847,0xf5c584,0xffe3af,0x985139],
+   fir:[0x489577,0xfdfaff,0xbce0ff,0xa9d890],
+   metal:[0xffffcb,0xffcd69,0xff9750,0xfffbea],
+   stone:[0xb6b8c5,0xf0f0ff,0x998fa7,0xd1cbda],
+   snow:[0xfffffb,0xd8eaff,0xb6d6ff,0xfff2fb],
+   gift:[0xe94552,0xffe478,0xff8e89,0x5ed4bb],
+   glass:[0xcffff9,0xa3e3ed,0xfff0cc,0xfff8ff]
+ };
+ function fragments({o,x,y,z,nx,nz},power){
+   const kind=finish(o);
+   const palette=chips[kind]||chips.wood,metal=palette===chips.metal;
+   const n=(metal?7:10)+Math.round(11*power),strength=.78+power*.69;
+   for(let j=0;j<n;j++){
+     const lean=(random()-.5)*3.56,back=.34+random()*.91;
+     const vx=(nx*back+nz*lean)*strength,vz=(nz*back-nx*lean)*strength;
+     const vy=(.32+random()*2.38)*strength, life=(metal?.15:.27)+random()*.24;
+     bit(x+nz*lean*.052,y+(random()-.44)*.17,z-nx*lean*.052,vx,vy,vz,
+      (metal?.023:.033)+random()*.029,life,palette[j%4],metal?6:11,metal?3.9:1+random()*1.64,Math.atan2(vx,vz),j%3===2);
+   }
+   if(kind==='fir'||kind==='snow'){
+     const fir=kind==='fir';
+     for(let j=0;j<(fir?18:8);j++){
+       const a=j*2.4,r=random()*(fir?1:.52);
+       bit(x+sin(a)*r,y+(fir?1.27+random()*1.34:.34),z+cos(a)*r,sin(a)*.5,.57,cos(a)*.5,
+        .043+random()*.074,fir?.95:.5,j%2?0xfffffe:0xd9eaff,8.36);
+     }
+   }
+ }
  function event(k,v,p,w){
    const {x,y,z,face:a}=p,X=sin(a),Z=cos(a);
    if(k==='spring'){
@@ -606,19 +739,13 @@ function SnowFX(T,scene,camera){
    if(!p.indoor&&k==='dash')spray(x,y+.3,z,14,.91);
    if(k==='hit'){
      const reach=.91+.53*p.power+(p.strikeAir?.18:0),level=p.strikeAir?.55:.89;
-     if(p.power>.18)spray(x+X*reach,y+level,z+Z*reach,Math.round(9+20*p.power),.65+p.power*.66,true);
+     const touch=contact(p,w,reach,level,X,Z);
+     const length=touch?min(reach,Math.hypot(touch.x-x,touch.z-z)):reach;
      for(let j=0;j<10;j++){
       const b=a+(j/9-.42)*(v%2?-1:1)*1.8;
-      bit(x+reach*sin(b),y+level-.11+.26*j/10,z+reach*cos(b),.47*X,.6,.47*Z,.044+.035*p.power,.154+.08*p.power,p.strikeAir?0xff9273:.8>random()?0xffeed9:0xffd66c,1.1,3.8,b+PI/2);
+      bit(x+length*sin(b),y+level-.11+.26*j/10,z+length*cos(b),.47*X,.6,.47*Z,.044+.035*p.power,.154+.08*p.power,p.strikeAir?0xff9273:.8>random()?0xffeed9:0xffd66c,1.1,3.8,b+PI/2);
      }
-     for(const o of w.near(x,z)){
-       let m=w.intersect(o,x+X*reach,z+Z*reach,.43+.39*p.power);
-       if(m&&m.top>y+.16&&o.bottom<y+1.23){
-         spray(x+X*.86,y+.95,z+Z*.86,18,.74,true);
-         if(o.kind==='fir'||o.kind==='snowman')for(let j=0;j<25;j++)bit(x+X+random()*2-1,y+2+random()*3,z+Z+random()*2-1,.25,.6,.04,.113,.92,0xfffcff,8);
-         return o;
-       }
-     }
+     if(touch){fragments(touch,p.power);return touch.o}
    }
  }
  // Musical notes originate in world space or beside the first-person handset.
@@ -704,5 +831,5 @@ function SnowFX(T,scene,camera){
    if(n){bits.instanceMatrix.needsUpdate=true;bits.instanceColor.needsUpdate=true}
    tracks.tick(dt,p);mist.update(dt,first);
  }
- return {event,tick,clear,bit,spray,ballMark:tracks.ball};
+ return {event,tick,clear,bit,spray,finish,paw:tracks.paw,ballMark:tracks.ball};
 }

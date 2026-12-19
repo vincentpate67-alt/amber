@@ -20,6 +20,18 @@ L’album conserve jusqu’à 12 photos dans ton navigateur. Feuillette-les avec
 
 Appuie sur **E** pour prendre l’arrosoir qu’Antoine te tend. Face à une plante, un clic gauche lance un arrosage de trois secondes et réduit le temps de pousse de cinq secondes. **Tab** range l’arrosoir. Quand la plante scintille, récolte-la avec **E**. Antoine peut aussi installer **Jardin** sur ton téléphone pour suivre tes plantations.
 
+## Le casino de Charles
+
+Utilise **E** devant une table, la machine, l’ordinateur ou une banquette du bar. **Échap** quitte une partie. Les mises utilisent les pièces du jeu.
+
+À la roulette, choisis une valeur de jeton et clique sur une ou plusieurs cases. Survole une famille pour voir les numéros couverts. Le clic droit retire le dernier jeton posé sur cette case. Les retours incluent la mise et se cumulent.
+
+- Un numéro, y compris le zéro, rapporte **×36**.
+- Une colonne ou une douzaine rapporte **×3**.
+- Rouge, noir, pair, impair, 1–18 ou 19–36 rapportent **×2**. Le zéro ne fait partie d’aucun groupe.
+
+Charles peut installer l’application Casino pour conserver les objets des caisses et en épingler jusqu’à quatre en vitrine.
+
 ## Modifier les dialogues
 
 Modifie les fichiers texte dans `Dialogues/` en conservant les titres entre crochets. À la racine du projet, lance `node relire-dialogues.cjs` avec Node.js. Publie ensuite les fichiers modifiés et le nouveau `repliques.js` sur la branche `main`.

@@ -13,7 +13,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    const name=npc.name||(seller?'Jacobin':'Porto');
    prompt.setAttribute('aria-label','Parler à '+name+' avec E');
    ui.setAttribute('aria-label','Discussion avec '+name);
-   ui.classList.toggle('gardener',!!npc.gardener);ui.classList.toggle('seller',seller);ui.dataset.sport=npc.field?.id||'';
+   ui.classList.toggle('gardener',!!npc.gardener);ui.classList.toggle('dealer',!!npc.dealer);ui.classList.toggle('seller',seller);ui.dataset.sport=npc.field?.id||'';
  }
  const project=new T.Vector3(),eye=new T.Vector3(),aim=new T.Vector3(),home=new T.Vector3(),defaultRot=new T.Quaternion();
  // All lines and choice labels come from the editable Dialogues folder.
@@ -119,7 +119,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    keys.forEach((b,j)=>{
      const entry=choices[ids[j]];b.hidden=!entry;
      if(!entry)return;
-     b.querySelector('span').textContent=entry.replace('{prix}',Herbier.appPrice);b.dataset.kind=ids[j];
+     b.querySelector('span').textContent=entry.replace('{prix}',Herbier.appPrice).replace('{tarif}',hooks.cash.appPrice);b.dataset.kind=ids[j];
      b.classList.toggle('wide',j===ids.length-1&&ids.length%2===1);
    });
    highlight(0,false);audio.fx('portoChoice');
@@ -165,9 +165,36 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
      }
    });
  }
+ const clubMenu=()=>menu(['rock','games','clubApp','cocoa','bye']);
+ const tableMenu=()=>menu(['tables21','wheel','reels','box','clubBack']);
+ function charles(id,done=clubMenu,pose='explain'){
+   const diff=hooks.cash.appPrice-customer.coins;
+   const line=pick('Charles',id).replace('{tarif}',hooks.cash.appPrice).replace('{reste}',diff+(diff===1?' pièce':' pièces'));
+   say('Charles',line,pose,done);
+ }
+ function chooseDealer(id){
+   const cash=hooks.cash;
+   if(id==='clubBack'){clubMenu();return}
+   if(id==='clubBuy'){
+    if(cash.data.installed)charles('clubCheck');
+    else if(cash.balance()<cash.appPrice)charles('clubShort');
+    else if(!cash.install())charles('clubError');
+    else{audio.fx('gardenInstall');charles('clubReady',clubMenu,'greet')}
+    return;
+   }
+   const topic=id==='bye'?'clubBye':id;
+   say('Amber',pick('Amber',topic),'rest',()=>{
+    if(id==='bye')charles(topic,()=>close(),'bye');
+    else if(id==='clubApp'){
+      if(cash.data.installed)charles('clubCheck');
+      else charles(topic,()=>menu(['clubBuy','clubBack']));
+    }else charles(id,['games','tables21','wheel','reels','box'].includes(id)?tableMenu:clubMenu,id==='rock'?'joke':'explain');
+   });
+ }
  function choose(j){
    if(state!=='choose'||j>=branch.length||j<0||buttonLock>0)return;
    const id=branch[j];audio.fx('tap');chat.kind=id;
+   if(porto.dealer){chooseDealer(id);return}
    if(porto.gardener){chooseGarden(id);return}
    if(porto.field){
      const key=id==='bye'?'sportBye':id;
@@ -235,10 +262,11 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
        +.6*sight((n.x+p.x)*.5,p.y+1.64,(n.z+p.z)*.5,base+s*PI/2,4.2)
        +.13*cos(base+s*.65-atan2(camera.position.x-n.x,camera.position.z-n.z));
    side=score(1)>score(-1)+.27?1:-1;chat.angle=side;blend=reverse=headroom=0;arrive=.45;exitTime=0;
-   gardenAngle=porto.gardener?safeAngle(p,base):0;
+   gardenAngle=porto.gardener||porto.dealer?safeAngle(p,base):0;
    ui.hidden=false;ui.classList.remove('closing');document.body.classList.add('talking');
    audio.fx('portoOpen');
-   if(porto.gardener){customer=p;antoine('hello',gardenHome,'greet')}
+   if(porto.dealer){customer=p;charles('hello',clubMenu,'greet')}
+   else if(porto.gardener){customer=p;antoine('hello',gardenHome,'greet')}
    else if(porto.field)say(porto.name,pick(porto.name,'hello'),'greet',sportsMenu);
    else if(seller)say('Jacobin',pick('Jacobin','hello'),'greet',()=>menu(questions));
    else say('Porto',pick('Porto','hello'),'greet',()=>menu(['who','gift','rude','bye']));
@@ -275,7 +303,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
        idx+=ch.length;
        if(sound){
          if(chat.amber&&p.mask==='V02'&&idx%8===1)audio.fx('pacifier');
-         audio.letter(ch,chat.amber,idx,porto.gardener&&!chat.amber?'gardener':porto.field&&!chat.amber?porto.field.id:seller&&!chat.amber?'seller':chat.gesture,max(0,delay+.019));
+         audio.letter(ch,chat.amber,idx,porto.dealer&&!chat.amber?'dealer':porto.gardener&&!chat.amber?'gardener':porto.field&&!chat.amber?porto.field.id:seller&&!chat.amber?'seller':chat.gesture,max(0,delay+.019));
          chat.portoSpeaking=!chat.amber;chat.syllable=.9+.1*sin(idx*4.8);
        }
        delay+=/[.?!…]/.test(ch)?.178:/[,]/.test(ch)?.109:sound?.035+.007*sin(idx*3):.019;
@@ -304,8 +332,8 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    aim.set(n.x+(p.x-n.x)*u,n.y+(p.y-n.y)*u+1.53-.39*u+.93*above,n.z+(p.z-n.z)*u);
    const y=n.y+(p.y-n.y)*u+2.04-.23*u+.154*above;
    const space=(world.orbit||world.cameraDistance)(aim.x,aim.y,aim.z,sin(a),(y-aim.y)/r,cos(a),r);
-   const actual=porto.gardener?(space>=r?r:space*r/hypot(r,y-aim.y)):max(2.42,space);
-   const height=porto.gardener?aim.y+(y-aim.y)*actual/r:y;
+   const actual=porto.gardener||porto.dealer?(space>=r?r:space*r/hypot(r,y-aim.y)):max(2.42,space);
+   const height=porto.gardener||porto.dealer?aim.y+(y-aim.y)*actual/r:y;
    eye.set(aim.x+sin(a)*actual,height,aim.z+cos(a)*actual);
    home.copy(camera.position);defaultRot.copy(camera.quaternion);
    camera.position.copy(eye);camera.lookAt(aim);
@@ -324,7 +352,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    camera.updateMatrixWorld();
    if(state==='choose'){
      project.set(p.x,p.y+2.1,p.z).project(camera);
-     const anchor=clamp((.5-.5*project.y)*100,seller||porto.gardener?48:41,57);
+     const anchor=clamp((.5-.5*project.y)*100,seller||porto.gardener||porto.dealer?48:41,57);
      replies.style.bottom=(100-anchor).toFixed(2)+'%';
      replies.style.left=(clamp(.5+.5*project.x,.46,.54)*100).toFixed(2)+'%';
    }
@@ -348,5 +376,5 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
  ui.addEventListener('click',e=>{if(e.button===0&&!chat.leaving&&state!=='choose')readNext()});
  ui.addEventListener('contextmenu',e=>e.preventDefault());
  prompt.onclick=()=>hooks.ask();
- return Object.assign(chat,{tick,frame,open,key,marker,reset,gifts,useNPC});
+ return Object.assign(chat,{begin:hooks.begin,end:hooks.end,tick,frame,open,key,marker,reset,gifts,useNPC});
 }

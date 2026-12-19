@@ -111,6 +111,7 @@ function AmberNeige(T,scene,world,camera,avatar,village,fx,audio){
    const i=o?.kind==='snowman' ?snowmen.indexOf(o):-1;
    puff(x,y,z,22,1,i<0?0xc1dbff:palette[i]);
    audio.fx('splat',{gain:1/(1+d*.09),pan});
+   o?.knock?.(t,fx,audio,.28,pan,1/(1+d*.106));
    if(i>=0){
      const m=badges[i];m.age=0;
      if(!m.lit){m.lit=true;ready++}
@@ -126,6 +127,7 @@ function AmberNeige(T,scene,world,camera,avatar,village,fx,audio){
      // Une réaction amicale, en dehors du système des coups.
      npc.greet?.();
    }else if(!o&&!AmberPark.surface(x,z)){
+     village.cat.snow(x,z,t);
      let dot=dust.length>=9?dust.shift():null;
      if(!dot){const mesh=new T.Mesh(splashGeo,frost);root.add(mesh);dot={mesh}}
      dot.age=0;dot.mesh.position.set(x,ground(x,z)-.009,z);dot.mesh.visible=true;
