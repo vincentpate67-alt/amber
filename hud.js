@@ -64,8 +64,9 @@ function AmberFieldHUD(chime){
    while(owed&&untilNext<=0){
      const node=icon.cloneNode(true);
      node.setAttribute('class','coinFlight');document.body.appendChild(node);
-     flights.push({node,age:-untilNext,index:sequence++});
-     owed--;untilNext+=spacing;
+     const amount=Math.ceil(owed/Math.max(1,24-sequence));
+     flights.push({node,age:-untilNext,index:sequence++,amount});
+     owed-=amount;untilNext+=spacing;
    }
    const rect=icon.getBoundingClientRect?.(),tx=rect?rect.left+rect.width/2:34,ty=rect?rect.top+rect.height/2:34;
    const cx=innerWidth*.5,cy=innerHeight*.5;
@@ -78,7 +79,7 @@ function AmberFieldHUD(chime){
      f.node.style.transform='translate3d('+(x-15)+'px,'+(y-15)+'px,0) scale('+scale+') scaleX('+(.23+.77*Math.abs(Math.cos(t*Math.PI*2)))+')';
    }
    while(flights.length&&flights[0].age>=.55){
-     const flight=flights.shift();flight.node.remove();value(++shown);pulse=.212;
+     const flight=flights.shift();flight.node.remove();shown+=flight.amount;value(shown);pulse=.212;
      if(toneWait<=0){chime(flight.index);toneWait=.064}
    }
    if(pulse){
@@ -95,9 +96,9 @@ function AmberFieldHUD(chime){
    if(!owed&&!flights.length){
      shown=balance-amount;value(shown);sequence=untilNext=0;
    }
-   owed+=amount;spacing=Math.min(.112,Math.max(.021,1.52/owed));
+   owed+=amount;spacing=Math.min(.112,Math.max(.021,1.52/Math.min(24,owed)));
    bonus.textContent='';coins.classList.remove('spent','collected');
-   show(counter,pinned?Infinity:3.25+spacing*owed);
+   show(counter,pinned?Infinity:3.25+spacing*Math.min(24,owed));
  }
  function paid(balance,price){
    clearFlights();shown=balance;value(balance);if(price)pop(-price);else bonus.textContent='';

@@ -1,5 +1,56 @@
 // Fichier automatique. Pour écrire les dialogues, ouvre le dossier Dialogues.
 const AmberDialogues={
+ "Antoine": {
+  "hello": [
+   "Chut… La sauge vient de me raconter un truc sur Porto. Ah, salut Amber !",
+   "Bienvenue ! Essuie tes baskets. La dernière fois, j’ai retrouvé un sapin dans le canapé.",
+   "Je te préviens, j’ai déjà arrosé le tapis. On attend de voir ce que ça donne.",
+   "Tu tombes bien. La mandragore veut un deuxième avis."
+  ],
+  "seeds": [
+   "Tiens, choisis un sachet. Je le sème dans le premier carré libre. C’est moi qui ai les pouces verts, après tout.",
+   "J’ai rangé les graines par prix. Par ordre de gentillesse, on s’y retrouvait moins."
+  ],
+  "lendCan": [
+   "Tiens, appuie sur E pour le prendre. L’eau vient de nulle part. J’ai cherché, c’est vraiment très loin.",
+   "Prends-le avec E. Clic gauche pour verser, Tab pour me le rendre. Si tu repars sur la place, il revient tout seul."
+  ],
+  "giveBack": [
+   "Encore plein ? Tu as vraiment fait de ton mieux, hein ?",
+   "Merci. Je vais le ranger sur l’établi du jardin. Entre nous, il connaît le chemin."
+  ],
+  "gardenApp": [
+   "Pour {prix} pièces, je t’installe Jardin. Les neuf carrés et leurs minuteries sur ton téléphone, plus un petit son quand c’est prêt. Ça te dit ?"
+  ],
+  "gardenInstall": [
+   "Voilà ! Cherche la petite pousse sur ton téléphone. Pour la récolte, il faudra quand même venir. Les paniers ne passent pas dans le câble."
+  ],
+  "gardenCheck": [
+   "Tu as déjà Jardin ! Ouvre la petite pousse sur ton téléphone. Même mes lunettes ne me donnent pas autant de détails."
+  ],
+  "gardenShort": [
+   "Il te manque {manque} pour l’appli. Les plantes acceptent les compliments. Moi, j’ai un loyer."
+  ],
+  "gardenError": [
+   "Ton téléphone a refusé l’installation. Je te laisse tes pièces, promis."
+  ],
+  "gardenWho": [
+   "Antoine, jardinier. Je m’occupe des plantes, elles s’occupent de ma santé mentale. Les résultats sont mitigés.",
+   "Antoine ! Spécialiste des racines et médiateur dans les conflits de voisinage entre les trèfles et les orties."
+  ],
+  "gardenHow": [
+   "Achète une graine, je la plante. Le temps passe même quand le jeu est fermé. À 100 %, approche-toi et appuie sur E. Tu touches tes pièces et le carré se libère.",
+   "Un sachet prend un carré. Tu en as neuf. À 100 %, récolte avec E. Tu peux aussi revenir dans trois hivers, rien ne fane ici."
+  ],
+  "gardenWater": [
+   "Prends mon arrosoir ici ou sur l’établi dehors. Place un carré devant toi et clique à gauche. Ça fait gagner cinq secondes à la plante. Laisse-moi trois secondes entre deux averses, tout de même !"
+  ],
+  "gardenBye": [
+   "À bientôt ! Fais attention à la marche. Je n’en ai pas mis, mais on ne sait jamais.",
+   "Salut, Amber. Je dirai à la sauge que tu sais garder un secret.",
+   "Bonne promenade ! Moi, j’ai une fougère à rappeler."
+  ]
+ },
  "Aboubakar": {
   "hello": [
    "Hé, Amber ! On se fait quelques tirs ? J’ai mis mes gants invisibles.",
@@ -91,6 +142,37 @@ const AmberDialogues={
   ]
  },
  "Amber": {
+  "seeds": [
+   "Tu me montres tes graines ?",
+   "Je voudrais faire pousser un truc. De préférence, plus grand que moi."
+  ],
+  "lendCan": [
+   "Tu peux me prêter ton arrosoir ?",
+   "J’ai deux mains et zéro arrosoir. On peut arranger ça ?"
+  ],
+  "giveBack": [
+   "Tiens, je te le rends. Il reste encore un peu d’eau.",
+   "J’ai fini ma tournée !"
+  ],
+  "gardenApp": [
+   "Comment je fais pour surveiller les fleurs depuis la place ?",
+   "Tu as une appli pour ça ?"
+  ],
+  "gardenWho": [
+   "Tu t’appelles comment ? Et tu parles toujours à tes plantes ?",
+   "Dis, c’est toi qui fais tout pousser ici ?"
+  ],
+  "gardenHow": [
+   "Je commence par quoi ?",
+   "Ça pousse même quand je dors ?"
+  ],
+  "gardenWater": [
+   "Ça sert à quoi de les arroser ?"
+  ],
+  "gardenBye": [
+   "À plus, Antoine !",
+   "Je file, j’ai rendez-vous avec une ortie."
+  ],
   "playSport": [
    "À mon tour ! Tu me passes le ballon ?",
    "Je peux essayer ? Je te promets de te le rendre. Enfin, si je le retrouve."
@@ -225,6 +307,17 @@ const AmberDialogues={
   ]
  },
  "Choix": {
+  "seeds": "Voir les graines",
+  "lendCan": "Ton arrosoir ?",
+  "giveBack": "Rendre l’arrosoir",
+  "gardenApp": "Appli Jardin",
+  "gardenInfo": "Une question…",
+  "gardenWho": "T’es qui ?",
+  "gardenHow": "Comment planter ?",
+  "gardenWater": "Comment arroser ?",
+  "gardenBack": "Retour",
+  "gardenInstall": "Installer · {prix} pièces",
+  "gardenCancel": "Plus tard",
   "playSport": "Tu me le prêtes ?",
   "endSport": "J’arrête",
   "sportWho": "T’es qui ?",

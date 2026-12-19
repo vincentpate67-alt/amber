@@ -13,6 +13,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  try{
    const data=JSON.parse(localStorage.getItem(keyName));
    if(data&&Array.isArray(data.owned)){
+     hooks.plantation.load(data.garden);
      if(Number.isSafeInteger(data.coins)&&data.coins>=0)coins=data.coins;
      for(const id of data.owned)if(typeof id==='string'&&Object.hasOwn(byId,id))owned.add(id);
      if(Array.isArray(data.favorites))for(const id of data.favorites)if(owned.has(id))favorites.add(id);
@@ -22,10 +23,11 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
      }
    }
  }catch{unsaved=true}
- function save(p){
-   coins=p.coins;
-   try{localStorage.setItem(keyName,JSON.stringify({coins,owned:[...owned],outfit,favorites:[...favorites]}));unsaved=false}
-   catch{unsaved=true}
+ function save(p,transaction=false){
+   const last=coins;coins=p.coins;
+   try{localStorage.setItem(keyName,JSON.stringify({coins,garden:hooks.plantation.data,owned:[...owned],outfit,favorites:[...favorites]}));unsaved=false}
+   catch{unsaved=true;if(transaction)coins=last}
+   return !unsaved;
  }
  function wear(p,selection){
    p.shoes=selection.P;p.mask=selection.V;p.wrap=selection.C;
@@ -75,11 +77,11 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
    }
    return true;
  }
- function present(dt,t){
-   view.update(markerInfo||(here?.panel?{slot:here}:null),!!trial,dt,t);
+ function present(dt,t,prompt){
+   view.update(prompt||markerInfo||(here?.panel?{slot:here}:null),!!trial,dt,t);
  }
- function hit(x,y){
-   if(!here||!markerInfo||trial||change)return false;
+ function hit(x,y,prompt){
+   if((!prompt&&(!here||!markerInfo))||trial||change)return false;
    const code=view.hit(x,y);
    if(!code)return false;
    if(code==='KeyE')hooks.interact();else key(code);
@@ -111,12 +113,17 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
      }
    }
  }
+ function travel(inside,house=false){
+   if(change||trial)return false;
+   hide();change={inside,house,age:0,swapped:false};fade.hidden=false;fade.style.opacity='0';
+   hooks.halt(false);audio.fx('door');return true;
+ }
  function action(p){
    if(trial||change)return true;
    const f=nearby(p);if(!f)return false;
    here=f;
    if(f.kind==='enter'||f.kind==='exit'){
-     hide();change={inside:!p.indoor,age:0,swapped:false};fade.hidden=false;fade.style.opacity='0';hooks.halt(false);audio.fx('door');return true;
+     return travel(!p.indoor);
    }
    if(f.kind==='page')return flipPage(1);
    if(f.kind==='booth'){openWardrobe(p,f);return true}
@@ -259,7 +266,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
      const t=change.age;
      fade.style.opacity=String(clamp(min(t/.208,(.628-t)/.306),0,1));
      if(!change.swapped&&t>=.226){
-       change.swapped=true;hooks.where(change.inside);change.age=.231;
+       change.swapped=true;hooks.where(change.inside,change.house);change.age=.231;
      }else if(t>.628){change=null;fade.hidden=true;hooks.resume(false)}
    }
    if(!trial)return;
@@ -310,10 +317,10 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }
  function erase(p){
    // Settings belong to a separate store.
-   owned.clear();favorites.clear();Object.assign(outfit,defaults);
+   hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
    for(const id of Object.values(defaults))owned.add(id);
    p.coins=0;save(p);restore(p);sort=page=0;only=false;category='V';return !unsaved;
  }
- return {reset,save,restore,marker,tick,frame,action,key,owned,outfit,favorites,erase,present,racks,hit,
+ return {reset,travel,save,restore,marker,tick,frame,action,key,owned,outfit,favorites,erase,present,racks,hit,
    get target(){return markerInfo?.slot},get busy(){return !!(trial||change)},get fitting(){return !!trial},get failed(){return unsaved}};
 }

@@ -9,6 +9,7 @@ function AmberClic(canvas,album,audio,hooks){
  let zoom=1,usedPose=false;
  let started=0,deadline=0,revision='',token=0,wasHidden=false;
  function location(p){
+   if(p.greenhouse)return p.z< -5.2?'Jardin d’Antoine':'Chez Antoine';
    if(p.indoor)return 'Chez Jacobin';
    if(p.z<-48)return p.x<-3?'Pelouse du village':p.x>3?'Terrain de basket':'Les deux terrains';
    if(p.z<-32)return 'Chemin des sports';

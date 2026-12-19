@@ -40,17 +40,21 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
    }
    return !!b;
  }
- function use(p){
+ function use(p,seat=null){
    if(state){state.leaving=true;return true}
-   const b=find(p);if(!b)return false;
-   state={b,x:p.x,z:p.z,y:p.y,base:p.ground,object:p.object,face:p.face,amount:0,age:0,sip:0,next:2.08,leaving:false};
+   const b=seat||find(p);if(!b)return false;
+   state={b,x:p.x,z:p.z,y:p.y,base:p.ground,object:p.object,face:p.face,amount:0,age:0,sip:0,next:2.08,level:1,startLevel:1,refill:0,leaving:false};
    Object.assign(p,{vx:0,vz:0,vy:0,speed:0,walk:0,idle:0,sit:0,turn:0,low:0,lowTime:0,pivot:0,punchQ:0,
      jumpQ:0,windup:0,attackHold:0,impact:0,flipTime:0,slide:false,chain:0,chainWindow:0,bounce:0});
    audio.fx('bench');return true;
  }
  function sip(p){
-   if(!state||state.leaving||state.amount<.99||state.sip>0||p.hi)return;
-   state.sip=1.53;state.next=state.age+7.8;audio.fx('cocoa');
+   if(!state||state.leaving||state.amount<.99||state.sip>0||state.refill>0||p.hi)return;
+   if(state.level<.001){
+     state.refill=1.414;state.next=state.age+4.78;audio.fx('cocoaRefill');
+     return;
+   }
+   state.startLevel=state.level;state.sip=1.53;state.next=state.age+7.8;audio.fx('cocoa');
  }
  function end(p){
    if(!state)return;
@@ -75,12 +79,20 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
    o.age+=dt;p.clock+=dt;p.idle=0;p.dashCD=max(0,p.dashCD-dt);
    if(input.phone||p.hi)o.sip=0;
    else if(!o.leaving&&o.age>o.next)sip(p);
-   o.sip=max(0,o.sip-dt);
-   const from=ease(o.amount),hop=sin(PI*from),shift=b.sideline?.448:1.034;
+   if(o.sip>0){
+     o.sip=max(0,o.sip-dt);
+     // Une gorgée dure un quart de tasse, seulement lorsqu’elle atteint les lèvres.
+     o.level=max(0,o.startLevel-.25*ease((1.068-o.sip)/.545));
+   }
+   if(o.refill>0){
+     o.refill=max(0,o.refill-dt);o.level=ease((1.246-o.refill)/.907);
+   }
+   const from=ease(o.amount),hop=sin(PI*from),shift=b.kind==='sofa'?0:b.sideline?.448:1.034;
    // Porto utilise le milieu et le côté gauche. Amber laisse une place à côté d'elle.
    p.x=mix(o.x,b.x+shift*b.c-.264*b.s,from);
    p.z=mix(o.z,b.z-shift*b.s-.264*b.c,from);
    p.y=mix(o.y,b.top-.11,from)+.333*hop;
+   if(b.kind==='sofa')p.y-=.054*ease((o.amount-.24)/.76);
    p.ground=mix(o.base,b.top,from);p.object=b;p.chair=b;
    p.goal=p.face=o.face+angle(b.yaw+PI-o.face)*from;
    p.sit=p.rest=ease((o.amount-.24)/.76);
@@ -91,27 +103,43 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
 
  // Mug émaillé, chocolat, biscuit à la cannelle, guimauves et motif de houx.
  const cup=new T.Group(),utensils=new T.Group();cup.add(utensils);
+ const cocoa=new T.Group(),foam=new T.Group();cup.add(cocoa);cocoa.add(foam);
  const box=new T.BoxGeometry(),puff=new T.DodecahedronGeometry(1),glaze=0xfff0cc,red=0xc63048;
  function part(g,c,x,y,z,w=1,h=1,d=1){
    const m=new T.Mesh(g,new T.MeshLambertMaterial({color:c,flatShading:true}));
    m.position.set(x,y,z);m.scale.set(w,h,d);utensils.add(m);return m;
  }
- const lathe=(r,b,h,c,y)=>part(new T.CylinderGeometry(r,b,h,12),c,0,y,0);
- lathe(.18,.14,.275,red,0);lathe(.145,.132,.029,glaze,-.135);
- lathe(.186,.186,.033,glaze,.14);lathe(.167,.167,.006,0x652c31,.158);
- part(new T.TorusGeometry(.098,.032,5,10),red,-.187,.012,0);
+ // Profil continu du pied, de l’émail et de l’intérieur de la tasse ouverte.
+ const spin=(points,color)=>part(new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),12),color,0,0,0);
+ spin([[0,-.139],[.135,-.139],[.145,-.113],[.179,.126],[.179,.145]],red);
+ spin([[0,-.153],[.129,-.153],[.142,-.139],[.142,-.119]],glaze);
+ spin([[.177,.122],[.186,.127],[.186,.146],[.18,.157],[.159,.157],[.156,.146],[.12,-.107],[0,-.107]],glaze);
+ part(new T.TorusGeometry(.098,.032,5,8,PI),red,-.156,.012,0).rotation.z=PI/2;
+ const surface=part(new T.CylinderGeometry(.156,.152,.006,12),0x642e24,0,0,0);
+ cocoa.add(surface);
  for(let j=0;j<3;j++){
    const a=j*2.39;
-   part(box,0xffefd7,.085*sin(a),.177,.075*cos(a),.069,.048,.057).rotation.set(.23,a,.16);
+   const sweet=part(box,0xffefd7,.083*sin(a),.018,.074*cos(a),.059,.039,.052);
+   sweet.rotation.set(.23,a,.16);foam.add(sweet);
  }
- const stick=new T.CylinderGeometry(.019,.019,.249,7);
- part(stick,0xba6640,.119,.205,-.027).rotation.z=-.42;
+ for(let j=0;j<11;j++){
+   const a=j*2.81,r=.129+.008*cos(j*1.72);
+   const bubble=part(puff,j%3?0xc47743:0xffe6a8,r*sin(a),.004,r*cos(a),.016,.005,.009);
+   bubble.rotation.y=a;foam.add(bubble);
+ }
+ AmberAtelier.rigid(foam);
+ const stick=new T.CylinderGeometry(.019,.019,.431,7);
+ part(stick,0xba6640,.083,.122,-.027).rotation.z=-.42;
  for(let j=0;j<3;j++)part(box,0xffae5f,.12+j*.026,.203+j*.059,-.012,.045,.017,.024).rotation.z=-.12;
  for(const side of [-1,1]){
    part(puff,0x277567,side*.063,.024,.153,.069,.037,.023).rotation.z=side*.45;
    part(puff,0xffbd3f,side*.026,-.011,.168,.03,.031,.019);
  }
  AmberAtelier.rigid(utensils);
+ const flecks=Array.from({length:6},(_,i)=>{
+   const m=new T.Mesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:i%2?0xffd25c:0xfff6cf}));
+   cup.add(m);return m;
+ });
  const curls=Array.from({length:4},()=>{
    const mat=new T.MeshBasicMaterial({color:0xfff7e5,transparent:true,depthWrite:false});
    const q=new T.Mesh(puff,mat);cup.add(q);return q;
@@ -121,15 +149,27 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
    const show=(p.cup||0)*(1-ease(phone*2));
    cup.visible=show>.02;
    if(!cup.visible)return;
+   const amount=state?.level??1,refill=state?.refill||0;
    const k=p.drink||0,s=sin(t*2.1),parent=fp?avatar.eyeHands:avatar.body;
    if(cup.parent!==parent)parent.add(cup);
    const f=clamp(camera.aspect*1.12,.54,1);
    if(fp){
-     cup.position.set((.123-.084*k)*f,-.161+.079*k+.006*s,-.589+.175*k);
-     cup.scale.setScalar(show*.54);cup.rotation.set(.05+.39*k,.13,-.049);
+     cup.position.set((.119-.098*k)*f,-.164+.071*k+.006*s,-.568+.197*k);
+     cup.scale.setScalar(show*.54);cup.rotation.set(.306+.372*k+.103*(1-amount),.09,-.049);
    }else{
      cup.position.set(-.061-.035*k,-.106+.294*k+.012*s,.628+.027*k);
-     cup.scale.setScalar(show);cup.rotation.set(-.067-.56*k,.12,-.061);
+     cup.scale.setScalar(show);cup.rotation.set(-.067-(.56+.106*(1-amount))*k,.12,-.061);
+   }
+   const level=mix(-.098,.124,amount),r=(.121+.142*(level+.107))/.156;
+   cocoa.visible=amount>.002;cocoa.position.y=level;
+   cocoa.scale.set(r,1,r);foam.rotation.y=.076*t+.33*k;
+   foam.position.y=.003*sin(t*4.27+k*2.32);foam.scale.y=ease(amount*7);
+   // Quelques éclats qui retombent dans le chocolat quand la tasse se remplit.
+   for(let j=0;j<flecks.length;j++){
+     const m=flecks[j],u=(1.414-refill-j*.119)/.687,a=j*2.4+t*3.71;
+     m.visible=refill>0&&u>0&&u<1;if(!m.visible)continue;
+     m.position.set(.103*cos(a),.44-.285*u,.103*sin(a));
+     const w=sin(u*PI)*.019;m.scale.set(w,.032*sin(u*PI),w);
    }
    const hands=fp?avatar.fpsHands:avatar.hands;
    for(let j=0;j<2;j++){
@@ -142,7 +182,7 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
      const m=curls[j],u=(t*.83+j/4)%1;
      at.set(.05*sin(t*3+u*5)+.055*cos(j),.193+.39*u,.037*sin(j*2.1));
      m.position.copy(at);m.scale.setScalar(.024+.05*u);m.scale.y*=1.28;
-     m.material.opacity=.42*sin(PI*u)*(1-k*.7);
+     m.material.opacity=.42*sin(PI*u)*(1-k*.7)*ease(amount*2.683);
    }
  }
  return {get active(){return !!state},end,marker,use,sip,tick,pose};

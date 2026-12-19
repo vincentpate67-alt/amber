@@ -13,8 +13,9 @@ function ground(x,z){
     +mound(27,8,6,2.2)+mound(-28,-3,6,2.1)+mound(10,27,6,1.25);
   // Level the shop threshold and grade the trail gently into both clearings.
   const west=clamp((-x-22)/5,0,1)*clamp((10-abs(z))/5,0,1);
+  const east=clamp((x-21)/5.5,0,1)*clamp((9-abs(z))/4,0,1);
   const north=clamp((-z-24)/10,0,1)*clamp((19-abs(x))/11,0,1);
-  return (h*(1-north)*(1-west)+west*.43)*clamp((z+45)/8,0,1);
+  return (h*(1-north)*(1-west-east)+west*.43+east*.59)*clamp((z+45)/8,0,1);
 }
 function inPark(x,z){
   if(x*x+z*z<=extent*extent)return true;

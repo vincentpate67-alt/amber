@@ -65,3 +65,34 @@ Je peux gagner combien de pièces ici ?
 [Quitter le joueur]
 Bon, je te laisse. À plus !
 À tout à l’heure, champion !
+
+[Graines]
+Tu me montres tes graines ?
+Je voudrais faire pousser un truc. De préférence, plus grand que moi.
+
+[Emprunter l’arrosoir]
+Tu peux me prêter ton arrosoir ?
+J’ai deux mains et zéro arrosoir. On peut arranger ça ?
+
+[Rendre l’arrosoir]
+Tiens, je te le rends. Il reste encore un peu d’eau.
+J’ai fini ma tournée !
+
+[Application Jardin]
+Comment je fais pour surveiller les fleurs depuis la place ?
+Tu as une appli pour ça ?
+
+[Qui est Antoine]
+Tu t’appelles comment ? Et tu parles toujours à tes plantes ?
+Dis, c’est toi qui fais tout pousser ici ?
+
+[Les plantations]
+Je commence par quoi ?
+Ça pousse même quand je dors ?
+
+[L’arrosage]
+Ça sert à quoi de les arroser ?
+
+[Au revoir Antoine]
+À plus, Antoine !
+Je file, j’ai rendez-vous avec une ortie.

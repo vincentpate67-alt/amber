@@ -429,16 +429,20 @@ function shack(a,r,w,d,h,col,roofCol){
  const [xx,,zz]=at(0,0,d*.5+.5);snowLight(xx,zz,2.35);
  physics.add(x,z,w*.5+.19,d*.5+.27,y-2,y+h+.24,rot,false,'house',ridge);
 }
-const houses=[.46,1.02,1.61,2.11,2.73,3.45,3.94,PI*1.5,5.24,5.83];
+const houses=[.46,1.02,PI*.5,2.11,2.73,3.45,3.94,PI*1.5,5.24,5.83];
 for(let j=0;j<houses.length;j++){
  const a=houses[j],r=j%3===0?32.8:32.1;
  // La boutique remplace le chalet à l’ouest.
- if(j===7){for(let i=0;i<6;i++)rand()}else shack(a,r,range(6.5,8.35),range(5,6.15),range(3.43,4.24),pick([0xb86b55,0xad5951,0xd48a57,0x886086,0x58889a]),pick([0xb53554,0x285473,0x673860]));
+ if(j===7){for(let i=0;i<6;i++)rand()}
+ else if(j===2){
+   for(let i=0;i<5;i++)rand();
+   shack(a,32.4,9.42,6.2,4.35,0x89a66b,0x1d6659);
+ }else shack(a,r,range(6.5,8.35),range(5,6.15),range(3.43,4.24),pick([0xb86b55,0xad5951,0xd48a57,0x886086,0x58889a]),pick([0xb53554,0x285473,0x673860]));
  let b=j===4?2.82:a+.218,x=sin(b)*30,z=cos(b)*30;
  fir(x,z,range(6.4,9.3),ground(x,z)-.15,true);
  x=sin(b+.092)*28;z=cos(b+.092)*28;
  fir(x,z,range(3.55,5.41),ground(x,z)-.1,true);
- const lampAngle=a-(j===7?.244:.095);
+ const lampAngle=a-(j===7?.244:j===2?.198:.095);
  lamp(sin(lampAngle)*26.55,cos(lampAngle)*26.55,a);
 }
 
@@ -494,7 +498,7 @@ for(let j=0;j<12;j++){
  }
 }
 lamp(-7.23,16.43,-.44);
-snowman(-5.83,16.7,.32);snowman(-24.4,-9,1.16);snowman(11,-15,-.72);snowman(25,2,-1.45);
+snowman(-5.83,16.7,.32);snowman(-24.4,-9,1.16);snowman(11,-15,-.72);snowman(24.6,3.8,-1.45);
 gift(5.78,16.3,1.32,-.25,0xb72d56,0xffcc46);gift(4.95,17.1,.88,.25,0x149a97,ivory);
 gift(6.56,17.3,.73,.11,0xffbd3f,red);
 parcels.build();

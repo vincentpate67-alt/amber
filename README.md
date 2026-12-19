@@ -14,6 +14,12 @@ Ouvre l’appareil avec **P** ou depuis **Album**. Utilise **← →** pour chan
 
 L’album conserve jusqu’à 12 photos dans ton navigateur. Feuillette-les avec les flèches, la molette ou les miniatures. Tu peux choisir un fond d’écran ou exporter un cliché en PNG.
 
+## Le jardin d’Antoine
+
+À droite du grand sapin, entre chez Antoine avec **E**. Achète des graines pour les planter dans ses neuf carrés de terre. Les plantes continuent de pousser même quand tu fermes le jeu.
+
+Appuie sur **E** pour prendre l’arrosoir qu’Antoine te tend. Face à une plante, un clic gauche lance un arrosage de trois secondes et réduit le temps de pousse de cinq secondes. **Tab** range l’arrosoir. Quand la plante scintille, récolte-la avec **E**. Antoine peut aussi installer **Jardin** sur ton téléphone pour suivre tes plantations.
+
 ## Modifier les dialogues
 
 Modifie les fichiers texte dans `Dialogues/` en conservant les titres entre crochets. À la racine du projet, lance `node relire-dialogues.cjs` avec Node.js. Publie ensuite les fichiers modifiés et le nouveau `repliques.js` sur la branche `main`.

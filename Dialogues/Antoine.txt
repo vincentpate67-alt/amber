@@ -1,0 +1,50 @@
+# Les variantes sont sur des lignes séparées. Conserve {prix} et {manque} dans les phrases qui les utilisent.
+
+[Accueil]
+Chut… La sauge vient de me raconter un truc sur Porto. Ah, salut Amber !
+Bienvenue ! Essuie tes baskets. La dernière fois, j’ai retrouvé un sapin dans le canapé.
+Je te préviens, j’ai déjà arrosé le tapis. On attend de voir ce que ça donne.
+Tu tombes bien. La mandragore veut un deuxième avis.
+
+[Graines]
+Tiens, choisis un sachet. Je le sème dans le premier carré libre. C’est moi qui ai les pouces verts, après tout.
+J’ai rangé les graines par prix. Par ordre de gentillesse, on s’y retrouvait moins.
+
+[Emprunter l’arrosoir]
+Tiens, appuie sur E pour le prendre. L’eau vient de nulle part. J’ai cherché, c’est vraiment très loin.
+Prends-le avec E. Clic gauche pour verser, Tab pour me le rendre. Si tu repars sur la place, il revient tout seul.
+
+[Rendre l’arrosoir]
+Encore plein ? Tu as vraiment fait de ton mieux, hein ?
+Merci. Je vais le ranger sur l’établi du jardin. Entre nous, il connaît le chemin.
+
+[Application Jardin]
+Pour {prix} pièces, je t’installe Jardin. Les neuf carrés et leurs minuteries sur ton téléphone, plus un petit son quand c’est prêt. Ça te dit ?
+
+[Installer Jardin]
+Voilà ! Cherche la petite pousse sur ton téléphone. Pour la récolte, il faudra quand même venir. Les paniers ne passent pas dans le câble.
+
+[Appli déjà installée]
+Tu as déjà Jardin ! Ouvre la petite pousse sur ton téléphone. Même mes lunettes ne me donnent pas autant de détails.
+
+[Pièces manquantes]
+Il te manque {manque} pour l’appli. Les plantes acceptent les compliments. Moi, j’ai un loyer.
+
+[Installation impossible]
+Ton téléphone a refusé l’installation. Je te laisse tes pièces, promis.
+
+[Qui est Antoine]
+Antoine, jardinier. Je m’occupe des plantes, elles s’occupent de ma santé mentale. Les résultats sont mitigés.
+Antoine ! Spécialiste des racines et médiateur dans les conflits de voisinage entre les trèfles et les orties.
+
+[Les plantations]
+Achète une graine, je la plante. Le temps passe même quand le jeu est fermé. À 100 %, approche-toi et appuie sur E. Tu touches tes pièces et le carré se libère.
+Un sachet prend un carré. Tu en as neuf. À 100 %, récolte avec E. Tu peux aussi revenir dans trois hivers, rien ne fane ici.
+
+[L’arrosage]
+Prends mon arrosoir ici ou sur l’établi dehors. Place un carré devant toi et clique à gauche. Ça fait gagner cinq secondes à la plante. Laisse-moi trois secondes entre deux averses, tout de même !
+
+[Au revoir Antoine]
+À bientôt ! Fais attention à la marche. Je n’en ai pas mis, mais on ne sait jamais.
+Salut, Amber. Je dirai à la sauge que tu sais garder un secret.
+Bonne promenade ! Moi, j’ai une fougère à rappeler.

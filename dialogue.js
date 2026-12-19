@@ -13,7 +13,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    const name=npc.name||(seller?'Jacobin':'Porto');
    prompt.setAttribute('aria-label','Parler à '+name+' avec E');
    ui.setAttribute('aria-label','Discussion avec '+name);
-   ui.classList.toggle('seller',seller);ui.dataset.sport=npc.field?.id||'';
+   ui.classList.toggle('gardener',!!npc.gardener);ui.classList.toggle('seller',seller);ui.dataset.sport=npc.field?.id||'';
  }
  const project=new T.Vector3(),eye=new T.Vector3(),aim=new T.Vector3(),home=new T.Vector3(),defaultRot=new T.Quaternion();
  // All lines and choice labels come from the editable Dialogues folder.
@@ -119,14 +119,56 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    keys.forEach((b,j)=>{
      const entry=choices[ids[j]];b.hidden=!entry;
      if(!entry)return;
-     b.querySelector('span').textContent=entry;b.dataset.kind=ids[j];
+     b.querySelector('span').textContent=entry.replace('{prix}',Herbier.appPrice);b.dataset.kind=ids[j];
      b.classList.toggle('wide',j===ids.length-1&&ids.length%2===1);
    });
    highlight(0,false);audio.fx('portoChoice');
  }
+ let customer,seedMenu;
+ const garden=hooks.garden,plots=garden.plantation;
+ const gardenHome=()=>menu(['seeds',garden.held?'giveBack':'lendCan','gardenApp','gardenInfo','bye']);
+ const gardenInfo=()=>menu(['gardenWho','gardenHow','gardenWater','gardenBack']);
+ function antoine(id,done=gardenHome,pose='explain'){
+   const missing=Herbier.appPrice-customer.coins;
+   const phrase=pick('Antoine',id).replace('{prix}',Herbier.appPrice).replace('{manque}',missing+(missing===1?' pièce':' pièces'));
+   say('Antoine',phrase,pose,done);
+ }
+ function showSeeds(){
+   state='seeds';after=null;bubble.hidden=replies.hidden=true;
+   chat.amber=chat.choosing=chat.portoSpeaking=false;chat.syllable=0;chat.gesture='rest';
+   ui.classList.remove('selecting','amberLine');
+   seedMenu??=AmberGraineterie(T,hooks.renderer,garden,audio,gardenHome);
+   seedMenu.open(customer);
+ }
+ function chooseGarden(id){
+   if(id==='gardenInfo'){gardenInfo();return}
+   if(id==='gardenBack'||id==='gardenCancel'){gardenHome();return}
+   if(id==='gardenInstall'){
+     if(plots.data.installed){antoine('gardenCheck');return}
+     if(customer.coins<Herbier.appPrice){antoine('gardenShort');return}
+     if(!plots.install()){antoine('gardenError');return}
+     audio.fx('gardenInstall');antoine('gardenInstall');return;
+   }
+   const topic=id==='bye'?'gardenBye':id;
+   say('Amber',pick('Amber',topic),'rest',()=>{
+     switch(id){
+       case 'seeds':antoine('seeds',showSeeds);break;
+       case 'lendCan':case 'giveBack':
+         if(id==='lendCan')garden.offer();else garden.putAway();
+         antoine(id,()=>close(),'joke');break;
+       case 'gardenApp':
+         if(plots.data.installed)antoine('gardenCheck');
+         else antoine(id,()=>menu(['gardenInstall','gardenCancel']));
+         break;
+       case 'bye':antoine(topic,()=>close(),'bye');break;
+       default:antoine(id,gardenInfo);
+     }
+   });
+ }
  function choose(j){
    if(state!=='choose'||j>=branch.length||j<0||buttonLock>0)return;
    const id=branch[j];audio.fx('tap');chat.kind=id;
+   if(porto.gardener){chooseGarden(id);return}
    if(porto.field){
      const key=id==='bye'?'sportBye':id;
      say('Amber',pick('Amber',key),'rest',()=>say(porto.name,pick(porto.name,key),
@@ -167,7 +209,22 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    state='out';ui.classList.add('closing');buttonLock=.2;audio.fx('back');
  }
  function sight(x,y,z,a,d){
-   return world.cameraDistance(x,y,z,sin(a),.045,cos(a),d);
+   return (world.orbit||world.cameraDistance)(x,y,z,sin(a),.045,cos(a),d);
+ }
+ let gardenAngle=0;
+ function safeAngle(p,base){
+   const initial=.606+clamp((2.26-porto.distance(p))*.285,0,.373);
+   let best=initial,clearance=0;
+   // Une seule recherche au début du dialogue. Si la baie est dans le dos
+   // d’un des deux personnages, on les filme un peu plus de profil.
+   for(let i=0;i<7;i++){
+     const a=initial+i*.084;
+     const free=min(sight(n.x,n.y+1.6,n.z,base+side*a,4.2),
+                    sight(p.x,p.y+1.53,p.z,base+side*(PI-a),4.2));
+     if(free>clearance){best=a;clearance=free}
+     if(free>=3.29)break;
+   }
+   return best;
  }
  function open(p){
    if(chat.active||!porto.reachable(p))return false;
@@ -178,15 +235,17 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
        +.6*sight((n.x+p.x)*.5,p.y+1.64,(n.z+p.z)*.5,base+s*PI/2,4.2)
        +.13*cos(base+s*.65-atan2(camera.position.x-n.x,camera.position.z-n.z));
    side=score(1)>score(-1)+.27?1:-1;chat.angle=side;blend=reverse=headroom=0;arrive=.45;exitTime=0;
+   gardenAngle=porto.gardener?safeAngle(p,base):0;
    ui.hidden=false;ui.classList.remove('closing');document.body.classList.add('talking');
    audio.fx('portoOpen');
-   if(porto.field)say(porto.name,pick(porto.name,'hello'),'greet',sportsMenu);
+   if(porto.gardener){customer=p;antoine('hello',gardenHome,'greet')}
+   else if(porto.field)say(porto.name,pick(porto.name,'hello'),'greet',sportsMenu);
    else if(seller)say('Jacobin',pick('Jacobin','hello'),'greet',()=>menu(questions));
    else say('Porto',pick('Porto','hello'),'greet',()=>menu(['who','gift','rude','bye']));
    return true;
  }
  function reset(){
-   gifts.clear();giftShot=0;after=null;line=words.textContent=rest.textContent='';bubble.removeAttribute('aria-label');
+   seedMenu?.hide();customer=null;gifts.clear();giftShot=0;after=null;line=words.textContent=rest.textContent='';bubble.removeAttribute('aria-label');
    state='idle';chat.active=chat.leaving=chat.choosing=chat.amber=chat.portoSpeaking=false;chat.syllable=0;
    showPrompt(false);ui.hidden=true;document.body.classList.remove('talking');
  }
@@ -202,6 +261,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
      p.goal=atan2(n.x-p.x,n.z-p.z);p.face+=angle(p.goal-p.face)*(1-Math.exp(-dt*13));p.idle=0;
    }
    chat.syllable=damp(chat.syllable,0,16,dt);
+   if(state==='seeds')seedMenu.tick(dt);
    if(state==='gifts'){
      chat.portoSpeaking=false;gifts.update(dt);
    }
@@ -215,7 +275,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
        idx+=ch.length;
        if(sound){
          if(chat.amber&&p.mask==='V02'&&idx%8===1)audio.fx('pacifier');
-         audio.letter(ch,chat.amber,idx,porto.field&&!chat.amber?porto.field.id:seller&&!chat.amber?'seller':chat.gesture,max(0,delay+.019));
+         audio.letter(ch,chat.amber,idx,porto.gardener&&!chat.amber?'gardener':porto.field&&!chat.amber?porto.field.id:seller&&!chat.amber?'seller':chat.gesture,max(0,delay+.019));
          chat.portoSpeaking=!chat.amber;chat.syllable=.9+.1*sin(idx*4.8);
        }
        delay+=/[.?!…]/.test(ch)?.178:/[,]/.test(ch)?.109:sound?.035+.007*sin(idx*3):.019;
@@ -235,7 +295,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
  function frame(p){
    if(!chat.active)return;
    const u=ease(reverse),above=ease(headroom),strength=ease(blend)*(1-ease(exitTime/.435));
-   const range=porto.distance(p),base=atan2(p.x-n.x,p.z-n.z),offset=.606+clamp((2.26-range)*.285,0,.373);
+   const range=porto.distance(p),base=atan2(p.x-n.x,p.z-n.z),offset=gardenAngle||.606+clamp((2.26-range)*.285,0,.373);
    const a=base+side*(offset+(PI-2*offset)*u),ratio=camera.aspect;
    const vertical=clamp((1.06-ratio)/.55,0,1),fov=41+vertical*10;
    const shot=giftShot*(1-u)*strength;
@@ -243,9 +303,10 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    const r=4.02+.32*sin(PI*u)+vertical*.49+.18*above+shot*(.35+clamp(2-ratio,0,.8)*1.13);
    aim.set(n.x+(p.x-n.x)*u,n.y+(p.y-n.y)*u+1.53-.39*u+.93*above,n.z+(p.z-n.z)*u);
    const y=n.y+(p.y-n.y)*u+2.04-.23*u+.154*above;
-   const space=world.cameraDistance(aim.x,aim.y,aim.z,sin(a),(y-aim.y)/r,cos(a),r);
-   const actual=max(2.42,space);
-   eye.set(aim.x+sin(a)*actual,y,aim.z+cos(a)*actual);
+   const space=(world.orbit||world.cameraDistance)(aim.x,aim.y,aim.z,sin(a),(y-aim.y)/r,cos(a),r);
+   const actual=porto.gardener?(space>=r?r:space*r/hypot(r,y-aim.y)):max(2.42,space);
+   const height=porto.gardener?aim.y+(y-aim.y)*actual/r:y;
+   eye.set(aim.x+sin(a)*actual,height,aim.z+cos(a)*actual);
    home.copy(camera.position);defaultRot.copy(camera.quaternion);
    camera.position.copy(eye);camera.lookAt(aim);
    camera.position.lerp(home,1-strength);camera.quaternion.slerp(defaultRot,1-strength);
@@ -263,13 +324,14 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    camera.updateMatrixWorld();
    if(state==='choose'){
      project.set(p.x,p.y+2.1,p.z).project(camera);
-     const anchor=clamp((.5-.5*project.y)*100,seller?48:41,57);
+     const anchor=clamp((.5-.5*project.y)*100,seller||porto.gardener?48:41,57);
      replies.style.bottom=(100-anchor).toFixed(2)+'%';
      replies.style.left=(clamp(.5+.5*project.x,.46,.54)*100).toFixed(2)+'%';
    }
  }
  function key(code,key){
    if(chat.leaving)return;
+   if(state==='seeds'){seedMenu.key(code);return}
    if(code==='Escape'){close();return}
    if(state==='choose'){
      let index=/^(Digit|Numpad)[1-5]$/.test(code)?Number(code.slice(-1))-1:/^[1-5]$/.test(key||'')?Number(key)-1:-1;

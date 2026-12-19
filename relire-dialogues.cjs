@@ -3,6 +3,21 @@
 // Publish a single static data script only after checking every source file.
 const fs=require('node:fs'),path=require('node:path');
 const rubriques={
+ seeds:"Graines",
+ lendCan:"Emprunter l’arrosoir",
+ giveBack:"Rendre l’arrosoir",
+ gardenApp:"Application Jardin",
+ gardenInstall:"Installer Jardin",
+ gardenInfo:"Le jardinier",
+ gardenWho:"Qui est Antoine",
+ gardenHow:"Les plantations",
+ gardenWater:"L’arrosage",
+ gardenBye:"Au revoir Antoine",
+ gardenBack:"Retour au jardinier",
+ gardenCancel:"Refuser l’installation",
+ gardenCheck:"Appli déjà installée",
+ gardenShort:"Pièces manquantes",
+ gardenError:"Installation impossible",
  playSport:"Prêter le ballon", endSport:"Rendre le ballon", sportWho:"Le joueur",
  sportBye:"Quitter le joueur", rules:"Règles", winnings:"Récompenses",
  hello: "Accueil",
@@ -49,12 +64,13 @@ const interfaceRoue={
 };
 const sport=['playSport','endSport','sportWho','rules','winnings'];
 const sources={
+ "Antoine":["hello","seeds","lendCan","giveBack","gardenApp","gardenInstall","gardenCheck","gardenShort","gardenError","gardenWho","gardenHow","gardenWater","gardenBye"],
  "Aboubakar":["hello",...sport,"sportBye"],
  "Kevin Garnett":["hello",...sport,"sportBye"],
  "Jacobin": ["hello","coins","tryOn","buy","store","shopBye"],
- "Amber": [...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
+ "Amber": [...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
  "Porto": ["hello","who","rude","sack","phone","joke","bye","names","single","multiple","winner","more","done"],
- "Choix": [...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
+ "Choix": [...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
 };
 function lire(fichier){
  const file=path.join(__dirname,'Dialogues',fichier+'.txt');

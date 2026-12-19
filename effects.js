@@ -75,6 +75,8 @@ function SnowSounds(config){
    if(material==='basket'){
      tone(201*k,66,.067,s*.17,'sine',0,pan);rush(.048,.108*s,2234,719,0,pan);
      if(strength>.56&&random()<.137)tone(1299*k,968,.058,.022*s,'sine',.009,pan);
+   }else if(material==='soil'){
+     rush(.132,.137*s,2186,711,0,pan);tone(137*k,85,.094,s*.112,'sine',0,pan);
    }else if(material==='foot'){
      rush(.107,.182*s,1266,624,0,pan);tone(106*k,61,.083,s*.121,'sine',0,pan);
    }else if(['house','post','bench','fence','wood'].includes(material)){
@@ -94,7 +96,7 @@ function SnowSounds(config){
      if(!packed)rush(.182,.086*s,970,2750,.044,pan);
    }
  }
- const surface=p=>p.indoor?(abs(p.x)<1.61&&p.z>=-7.3&&!p.object?'carpet':'wood'):p.object?.kind||AmberPark.surface(p.x,p.z)||(abs(hypot(p.x,p.z)-21.7)<2.78?'path':'snow');
+ const surface=p=>p.greenhouse?(p.object?.kind||(p.z< -5.2?'soil':p.x< -3&&p.z>0?'carpet':'wood')):p.indoor?(abs(p.x)<1.61&&p.z>=-7.3&&!p.object?'carpet':'wood'):p.object?.kind||AmberPark.surface(p.x,p.z)||(abs(hypot(p.x,p.z)-21.7)<2.78?'path':'snow');
  // Short vowel-like chirps with formants and a gently bending pitch.
  function babble(kind,chance=1){
     const t=ac.currentTime;
@@ -197,7 +199,7 @@ function SnowSounds(config){
    const code=ch.normalize('NFD')[0].toLowerCase(),v='aeiou'.indexOf(code);
    const source=ac.createBufferSource();
    source.buffer=syllable(v<0?(code.charCodeAt(0)+index)%5:v,small);
-   const shape=emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
+   const shape=emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
    source.playbackRate.value=shape*(1+.085*sin(index*1.721)+.051*sin(index*.63)+pick(-.041,.041));
    source.connect(bus(baby,(v<0?.29:.41)*(small?.83:1)));source.start(ac.currentTime+delay);
  }
@@ -249,6 +251,46 @@ function SnowSounds(config){
     case 'score':for(let i=0;i<3;i++)crystal([659,831,1244][i],.091,i*.17-.17,.073*i);break;
     case 'pacifier':
       tone(517,251,.049,.036,'sine',0,-.083,baby);tone(713,381,.04,.019,'triangle',.046,.023,baby);break;
+    case 'gardenDoor':{
+      const side=v?1:-1;
+      tone(647,282,.059,.079,'triangle',0,-.17*side);
+      rush(.385,.137,v?540:1570,v?1740:590,.022,-.16*side,fx,.078,'bandpass');
+      rush(.338,.119,v?1400:2610,v?2770:798,.265,.19*side,fx,.05,'bandpass');
+      for(let j=0;j<4;j++)tone(215+r*29,119,.04,.021,'sine',.169+j*.104,(j-1.5)*.123*side);
+      break;
+    }
+    case 'gardenStop':
+      tone(v?345:242,111,.106,.102,'triangle');rush(.051,.114,3051,715);
+      if(v)tone(769,770,.104,.026,'sine',.042);
+      else tone(434,210,.078,.073,'triangle',.061);break;
+    case 'gardenLatch':
+      tone(298*r,138,.08,.095,'triangle');rush(.052,.13,3450,841);tone(381,249,.05,.05,'sine',.04);break;
+    case 'gardenSnip':
+      rush(.055,.105,4150,1695);tone(819,423,.038,.034,'triangle',.019);rush(.067,.093,3390,1540,.168);break;
+    case 'gardenTake':
+      tone(433,599,.069,.094,'triangle');crystal(1278,.061,.16,.065);break;
+    case 'gardenStream':
+      rush(.315,.078,2554,1299,0,.112,fx,.066,'bandpass');
+      for(let j=0;j<3;j++)tone(pick(412,654),pick(765,1103),.076,.023,'sine',.083*j,pick(-.17,.17));break;
+    case 'gardenWater':
+      rush(.342,.064,3260,895,.04,.12,fx,.052,'bandpass');
+      for(let j=0;j<4;j++)tone(395*r+j*63,725*r+j*88,.068,.025,'sine',.091*j+pick(.039,.088),pick(-.16,.16));break;
+    case 'gardenSow':
+      rush(.174,.132,2920,412);tone(309,159,.072,.118,'triangle');
+      tone(516,784,.103,.069,'sine',.11);crystal(1180,.059,.03,.18);break;
+    case 'gardenInstall':
+      for(let j=0;j<4;j++)crystal([587,784,988,1175][j],.072,j*.08-.128,j*.087);break;
+    case 'gardenBloom':
+      crystal(988,.059,-.12);crystal(1480,.053,.106,.084);crystal(1976,.037,.018,.205);break;
+    case 'gardenReady':
+      crystal(1175,.049,-.13);crystal(1568,.045,.085,.117);break;
+    case 'gardenPick':
+      tone(302*r,626,.092,.121,'triangle');tone(587*r,906,.086,.073,'sine',.068);break;
+    case 'gardenFrost':
+      for(let j=0;j<4;j++)crystal(1568*(1.12246**j),.051,j%2?.175:-.175,.093*j);break;
+    case 'mandrake':
+      tone(471,892,.111,.072,'triangle');tone(917,421,.213,.049,'triangle',.114);
+      rush(.231,.053,2150,1020,.04);break;
     case 'door':
       tone(169,89,.094,.17,'triangle');rush(.248,.122,1400,308);
       crystal(1175,.084,-.18,.075);crystal(1568,.061,.14,.171);break;
@@ -381,6 +423,10 @@ function SnowSounds(config){
     case 'bench':
        rush(.145,.076,1041,314);tone(215,138,.128,.071,'triangle',.29);
        crystal(1148,.052,.04,.529);break;
+    case 'cocoaRefill':
+       rush(.718,.066,870,2630,.15,.105,fx,.13,'bandpass');
+       for(let j=0;j<5;j++)tone(462+91*j,694+131*j,.112,.043,'sine',.119+j*.132);
+       crystal(1175,.035,.057,.96);break;
     case 'cocoa':
        tone(1366,1380,.145,.041,'sine',.04,-.125);rush(.29,.06,1108,2323,.416,0,fx,.08,'bandpass');
        tone(377,197,.105,.068,'sine',.674);tone(212,264,.093,.044,'sine',.751);
@@ -405,6 +451,27 @@ function SnowSounds(config){
     case 'view':rush(.155,.124,1728,429);tone(236,120,.075,.082,'triangle');break;
    }
  }
+ let hearthAt=0,birdAt=0;
+ function gardenAmbience(p,t,yaw){
+   // Feu à gauche du salon, mésanges derrière les massifs. Le volume suit la distance.
+   if(p.z> -5.2&&t>hearthAt){
+     hearthAt=t+pick(.368,1.45);
+     const dx=-7.566-p.x,dz=-1.342-p.z;
+     const near=max(0,1-Math.hypot(dx,dz)*.107);
+     if(near>.015){
+       const pan=Math.max(-.84,min(.84,(dx*cos(yaw)+dz*sin(yaw))*.17));
+       rush(.132,.043*near,1783,331,0,pan,amb,.007,'bandpass');
+       tone(173,78,.061,.035*near,'triangle',.019,pan,amb);
+       rush(.041,.045*near,3832,1220,.111,pan,amb);
+     }
+   }else if(p.z< -5.2&&t>birdAt){
+     birdAt=t+pick(10,21);
+     const pan=pick(-.62,.62),pitch=pick(.836,1.11);
+     for(const [a,b,at] of [[1762,2427,0],[2637,1905,.132],[2112,2527,.283]]){
+       tone(a*pitch,b*pitch,.083,.012,'sine',at,pan,amb,.027);
+     }
+   }
+ }
  function update(p,paused,yaw,isFirst,title=false){
    if(!ac||!awake||config.mute)return;
    const t=ac.currentTime;if(t-tickAt<.025)return;tickAt=t;
@@ -412,12 +479,13 @@ function SnowSounds(config){
    tension(paused||title?0:p.sportPower||p.windup||0);
    const gain=(g,a,dt=.08)=>g.gain.setTargetAtTime(a,t,dt);
    const speed=p.speed,swish=min(speed,20),r=hypot(p.x,p.z);
-   gain(air,p.indoor?.006:paused?.023:.045+.009*sin(t*.71)+.011*sin(t*.29)+max(0,p.y)*.0027,.36);
+   gain(air,p.greenhouse&&p.z< -5.2?.026:p.indoor?.006:paused?.023:.045+.009*sin(t*.71)+.011*sin(t*.29)+max(0,p.y)*.0027,.36);
    airFilter.frequency.setTargetAtTime(353+sin(t*.54)*72+swish*13,t,.24);
    gain(cloth,paused?0:swish*.004+max(0,-p.vy-5)*.0034,.067);
    gain(snow,p.indoor||paused?0:p.slide?.061+swish*.009:p.wallSlide?.059:0,.055);
    if(paused)return;
    const from=(x,z)=>{let a=x-p.x,b=z-p.z;return lim((a*cos(yaw)+b*sin(yaw))/max(1,hypot(a,b)),-1,1)};
+   if(!paused&&p.greenhouse)gardenAmbience(p,t,yaw);
    if(!p.indoor&&t>nextGust){nextGust=t+pick(5,11);rush(2.22,.065,560,245,0,pick(-.85,.85),amb,.58)}
    if(!p.indoor&&t>nextOwl){
       nextOwl=t+pick(19,41);const pan=from(-25,-20),f=pick(385,495);

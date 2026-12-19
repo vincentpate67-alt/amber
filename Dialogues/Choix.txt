@@ -51,3 +51,36 @@ T’es qui ?
 Comment jouer ?
 [Récompenses]
 Je gagne quoi ?
+
+[Graines]
+Voir les graines
+
+[Emprunter l’arrosoir]
+Ton arrosoir ?
+
+[Rendre l’arrosoir]
+Rendre l’arrosoir
+
+[Application Jardin]
+Appli Jardin
+
+[Le jardinier]
+Une question…
+
+[Qui est Antoine]
+T’es qui ?
+
+[Les plantations]
+Comment planter ?
+
+[L’arrosage]
+Comment arroser ?
+
+[Retour au jardinier]
+Retour
+
+[Installer Jardin]
+Installer · {prix} pièces
+
+[Refuser l’installation]
+Plus tard
