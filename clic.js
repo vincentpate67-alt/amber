@@ -10,7 +10,10 @@ function AmberClic(canvas,album,audio,hooks){
  let started=0,deadline=0,revision='',token=0,wasHidden=false;
  function location(p){
    if(p.greenhouse)return p.z< -5.2?'Jardin d’Antoine':'Chez Antoine';
+   if(p.cavern==='camp')return 'Refuge d’Arthur';
+   if(p.club)return 'Chez Charles';
    if(p.indoor)return 'Chez Jacobin';
+   if(p.z< -65.83&&Math.abs(p.x)<4.384)return 'Les cinq passages';
    if(p.z<-48)return p.x<-3?'Pelouse du village':p.x>3?'Terrain de basket':'Les deux terrains';
    if(p.z<-32)return 'Chemin des sports';
    if(p.chair)return 'Pause chocolat';

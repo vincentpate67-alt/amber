@@ -1,8 +1,98 @@
 'use strict';
+// Mémoire de match. Un tir n'influence que les tentatives suivantes.
+// Gauche et droite sont relatives au but attaqué, même si on change de côté.
+function AmberKeeper(){
+ const {clamp}=SnowMotion,{abs,max,min}=Math;
+ const {goal,mouth,z:Z,crossbar}=AmberPark;
+ const recent=[];
+ let time=0,pressure=0,forecast={z:0,y:0,trust:0},last=0;
+ function tick(dt){
+   time+=dt;
+   pressure=max(0,pressure-dt/100);
+   if(recent.length&&time-last>90){recent.length=0;forecast.trust=0}
+ }
+ function trust(){return forecast.trust*clamp((90-time+last)/65,0,1)}
+ function lean(k){return k*clamp(forecast.z*.58,-1.7,1.7)*trust()}
+ function similarity(a,b){
+   if(!a||!b)return 0;
+   const dz=(a.z-b.z)/1.62,dy=(a.y-b.y)/1.82;
+   return max(0,1-dz*dz-.75*dy*dy);
+ }
+ function record(s){
+   const {shot:a,side:k,f}=s;
+   const t=k*a.vx>.001?(f.x+k*goal-a.x)/a.vx:-1;
+   const z=k*(a.z+t*a.vz-Z),y=max(.35,a.y+t*(a.vy-.5*a.g*t));
+   // Un centre raté ou une remise latérale efface peu à peu l'habitude.
+   const onTarget=t>0&&t<2.8&&abs(z)<mouth+.18&&y<crossbar+.16;
+   recent.unshift(onTarget?{z,y,time}:null);
+   if(recent.length>7)recent.pop();
+   let best=0;
+   for(const aim of recent){
+     if(!aim)continue;
+     let score=0,weight=1;
+     for(const entry of recent){
+       if(entry){
+         score+=weight*similarity(entry,aim)*clamp((90-time+entry.time)/65,0,1);
+       }
+       weight*=.77;
+     }
+     if(score>best){
+       best=score;
+       forecast={z:aim.z,y:aim.y,trust:clamp((score-.78)/2.54,0,1)};
+     }
+   }
+   if(!best)forecast.trust=0;
+   // Pour anticiper une alternance, exiger deux cycles complets et récents.
+   const [first,second,third,fourth,fifth,sixth]=recent;
+   if(fourth&&time-fourth.time<35&&similarity(first,second)<.1){
+     const cycle=min(similarity(first,third),similarity(second,fourth));
+     if(cycle>.68){
+       const repeats=min(similarity(third,fifth),similarity(fourth,sixth));
+       forecast={z:second.z,y:second.y,trust:cycle*(.17+.19*repeats)};
+     }
+   }
+   last=time;
+   if(!s.tackled)pressure*=.56;
+   s.tackled=false;
+ }
+ function prepare(s){
+   // La posture, le délai et la précision sont fixés au départ du tir.
+   // Le gardien ne reçoit jamais les angles de caméra ni l'état de la visée.
+   const read={z:forecast.z*s.side,y:forecast.y,trust:trust(),
+     delay:.184+Math.random()*.123,error:Math.random()*2-1,
+     spring:Math.random(),reach:Math.random(),footwork:Math.random()};
+   record(s);
+   return read;
+ }
+ function tackle(s){
+   pressure=min(1,pressure+.39);s.tackled=true;
+ }
+ return {tick,prepare,lean,tackle,get pressure(){return pressure},
+   get height(){return clamp(forecast.y-1.42,-1,1)*trust()}
+ };
+}
+
 function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
  const {max,min,sin,cos,hypot,PI,atan2,abs,sqrt}=Math,{damp,clamp,angle}=SnowMotion;
  const {foot,basket,z:Z,height:H,ring,rim,goal,mouth,crossbar}=AmberPark;
+ const keeper=AmberKeeper();
  const players=[foot,basket].map(f=>AmberAthlete(T,outside,f,audio,fx,world));
+ // Ballons de prêt au bord du terrain. Le PNJ garde son ballon d’entraînement jusqu'à la prise.
+ const spares=players.map(npc=>{
+   const {x,z}=AmberPark.bench(npc.field),ball=npc.ball.clone(),shadow=npc.spot.clone();
+   ball.position.set(x-2.67,npc.field.r+.035,z+.61);
+   ball.rotation.set(.21,.52,-.37);
+   shadow.position.set(ball.position.x,.053,ball.position.z);shadow.scale.set(.49,.4,1);
+   outside.add(ball,shadow);
+   return {npc,ball,shadow};
+ });
+ function nearbyBall(p){
+   if(s||p.indoor||p.chair||!p.grounded||p.smash||p.y>.7)return;
+   for(const spare of spares){
+     const a=spare.ball.position;
+     if(hypot(a.x-p.x,a.z-p.z)<1.9)return spare;
+   }
+ }
  const sound=(k,v=1)=>audio.fx(k,v),$=id=>document.getElementById(id);
  const message=$('sportWin'),pin=$('sportE'),meter=$('sportPower'),fill=$('sportFill');
  const vector=new T.Vector3(),local=new T.Vector3(),point=new T.Vector3();
@@ -130,6 +220,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    if(s){
      const n=s.npc.n;
      Object.assign(n,{session:null,dive:0,jump:0,moving:false,react:0});
+     if(s.rack)s.rack.ball.visible=s.rack.shadow.visible=true;
      s.npc.ball.scale.setScalar(1);
      s.npc.ball.position.set(n.x,1,n.z);
      s.npc.finish();stat.flush();
@@ -146,6 +237,8 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    s={npc,f,B,r:f.r,state:'offer',age:0,run:0,side:npc.n.x>=f.x?1:-1,
      b:{x:0,y:0,z:0,vx:0,vy:0,vz:0},lastDribble:-1,ready:B,guardAge:0,
      turns:[],spinTime:0,backTime:0,bypass:0,shotPose:0,reward:0,idle:0,hand:0};
+   s.rack=spares.find(r=>r.npc===npc);
+   if(s.rack)s.rack.ball.visible=s.rack.shadow.visible=false;
    npc.n.session=s;
  }
  function outsideZone(p){return abs(p.x-s.f.x)>s.f.w+3.72||abs(p.z-Z)>s.f.d+3.74}
@@ -155,7 +248,11 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    return s.state==='loose'&&hypot(p.x-s.b.x,p.z-s.b.z)<2.06&&abs(p.y-s.b.y)<1.9;
  }
  function take(p){
-   if(!canTake(p))return false;
+   const spare=nearbyBall(p);
+   if(spare){
+     offer(spare.npc);
+     spare.npc.ball.position.copy(spare.ball.position);
+   }else if(!canTake(p))return false;
    const first=s.state==='offer';
    const ball=s.npc.ball.position;
    Object.assign(s.b,{x:ball.x,y:ball.y,z:ball.z,vx:0,vy:0,vz:0});
@@ -198,8 +295,11 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
  function startShot(p,power){
    const {B,b,f}=s;
    s.spin=s.spinTime>0;s.reverse=s.backTime>0;s.lob=s.bar=s.post=s.board=s.iron=s.sprung=false;
-   s.dust=false;s.keeperDelay=.225+Math.random()*.093;s.diveTime=0;
+   s.dust=false;s.diveTime=0;
    s.shot=AmberBall.aim(s,p,look,lift,power,s.grip);
+   if(!B){
+     s.read=keeper.prepare(s);s.cut=null;s.stepped=0;
+   }
    s.dunk=dunkable(p);s.shot.blind=!s.aimed&&!s.dunk;s.shot.fromEye=B&&s.first;
    s.aimed=false;
    s.shotPose=B?.43:.34;s.power=power;charge=0;
@@ -267,7 +367,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
        const n=npc.n;
        s.caught={x:b.x,y:b.y,z:b.z,dive:n.dive,jump:n.jump,face:n.direction};
        b.vx=b.vy=b.vz=0;s.ready=false;n.moving=false;
-       s.chasing=false;transition('catch');sound('save');stat.count('steals');stat.flush();
+       s.chasing=false;s.cut=null;transition('catch');sound('save');stat.count('steals');stat.flush();
      }else npc.react('oops');
      return;
    }
@@ -275,7 +375,9 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    const tricks=B?[]:AmberBall.trick(s,b);
    if(s.shot.blind)tricks.push(['Sans visée',2]);
    const points=B?(s.dunk?1:s.shot.value):3;
-   const amount=Math.round(points*tricks.reduce((v,t)=>v*t[1],1));
+   // Le tableau et les statistiques gardent les points sportifs, les pièces sont distinctes.
+   const base=B?[0,2,3,5][points]:points;
+   const amount=Math.round(base*tricks.reduce((v,t)=>v*t[1],1));
    const clean=B&&!s.iron&&!s.board&&!s.dunk;
    stat.score(f.id,amount,s.run,s.dunk,clean,points);hooks.earn(amount);
    hooks.board(B,B?(s.dunk?'DUNK !':clean?'FICELLE !':points===3?'3 POINTS !':'PANIER !'):tricks.some(t=>t[0]==='Lucarne')?'LUCARNE !':'BUUUUT !');
@@ -324,14 +426,48 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    tackleWait=max(0,tackleWait-dt);
    if(p.indoor||s&&(s.B||!s.ready||s.state!=='held'&&s.state!=='loose'))return;
    const npc=players[0],n=npc.n;
-   if(tackleWait||!p.grounded||!p.slide||p.dashCD<.16||p.speed<5.4||p.y>.34)return;
+   if(s)s.readRun=max(0,(s.readRun||0)-dt);
+   if(tackleWait||!p.grounded||p.speed<5.4||p.y>.34)return;
    const dx=n.x-p.x,dz=n.z-p.z,dist=hypot(dx,dz);
-   if(dist>1.61||dx*p.vx+dz*p.vz<dist*p.speed*.45)return;
-   // One contact per slide. Knock the keeper sideways to clear Amber's path.
+   const closing=(dx*p.vx+dz*p.vz)/p.speed;
+   const slide=p.slide&&p.dashCD>=.16;
+   const alert=s?keeper.pressure:0;
+   // Une seule décision par course. Anticiper un sprint frontal laisse
+   // un côté libre et ne protège pas d'un vrai contact à courte distance.
+   if(s&&alert>.12&&!s.readRun&&dist<5.65&&dist>1.8&&closing>dist*.88&&(slide||p.speed>7)){
+     s.readRun=.84;
+     if(Math.random()<.95*alert){
+       const ux=p.vx/p.speed,uz=p.vz/p.speed;
+       const side=(s.b.x-n.x)*uz-(s.b.z-n.z)*ux;
+       // Ne jamais recroiser la trajectoire pour rejoindre un ballon laissé derrière.
+       const lane=dx*uz-dz*ux;
+       const sign=abs(lane)>.18?Math.sign(lane):abs(side)>.32?Math.sign(side):Math.random()<.5?-1:1;
+       const lateral=clamp(2.22-abs(lane)*.78,.74,2.22);
+       // Avec le ballon, reculer en diagonale pour rester entre Amber et le but.
+       const carrying=s.state==='held'||closeBall(p);
+       const retreat=slide&&carrying&&ux*s.side>.58;
+       const back=retreat?2.54:.52;
+       const duration=slide?(retreat?.34:.26):(carrying?.37:.56);
+       s.cut={
+         x:clamp(n.x+lateral*uz*sign+back*ux,foot.x-goal+.57,foot.x+goal-.57),
+         z:clamp(n.z-lateral*ux*sign+back*uz,Z-foot.d+.58,Z+foot.d-.58),
+         age:0,duration
+       };
+     }
+   }
+   if(!slide)return;
+   if(s&&s.cut&&!s.cut.noted){
+     keeper.tackle(s);s.cut.noted=true;
+   }
+   if(dist>1.61||closing<dist*.45)return;
    const dir=dx*p.vz-dz*p.vx<0?-1:1;
    shoveX=dir*p.vz/p.speed;shoveZ=-dir*p.vx/p.speed;
-   tackleWait=1.28;npc.tackle(p);hooks.kick(.21);
-   if(s){s.bypass=1.08;s.evaded=true;s.guardAge=0}
+   const recovery=1.08-.48*alert;
+   tackleWait=1.28;npc.tackle(p,recovery);hooks.kick(.21);
+   if(s){
+     if(!s.cut?.noted)keeper.tackle(s);
+     s.cut=null;s.stun=s.bypass=recovery;s.evaded=true;s.guardAge=0;
+   }
  }
  // A ball that can still cross the mouth of the goal needs a save. Everything
  // else on the keeper's side is collectable, even if Amber stays at midfield.
@@ -348,6 +484,54 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    const bounces=impact>1?2*impact*.392/(14.5*(1-.392)):0;
    return t<air+bounces+1/1.94;
  }
+ function saveAttempt(k,n,b,dt,move){
+   const read=s.read;
+   // Réagir à la balle en vol, puis garder le saut pour son arrivée devant les gants.
+   if(!s.sprung&&s.age>=read.delay-read.trust*.075){
+     const t=clamp((n.x-b.x)/b.vx,0,2.4);
+     const z=b.z+b.vz*t,y=max(.35,b.y+t*(b.vy-7.25*t));
+     const h=(s.f.x+k*goal-b.x)/b.vx;
+     const near=clamp(1-abs(b.z+h*b.vz-Z-read.z)*.61,0,1);
+     const same=near*clamp(1-abs(max(.35,b.y+h*(b.vy-7.25*h))-read.y)*.46,0,1);
+     const match=read.trust*same;
+     // Estimer l'erreur une fois. Les pas d'appui ne changent pas la lecture du tir.
+     if(read.errorZ===undefined)read.errorZ=read.error*(1.12-.14*match)*clamp(abs(z-n.z)*1.6,.4,1);
+     const target=z+read.errorZ;
+     const peak=.233+.045*(read.spring-.5);
+     if(t>peak){
+       // Petits pas d'appui avant la détente. Changer de côté prend du temps.
+       const budget=.06+.42*read.footwork+.42*match;
+       const left=max(0,budget-s.stepped),step=clamp(target-n.z,-left,left);
+       const old=n.z;
+       move(n.x,n.z+step,3.8+1.6*match);
+       s.stepped+=abs(n.z-old);
+       return;
+     }
+     const push=.63+.86*read.reach+.48*match;
+     // Le corps précède les bras. Les gants finissent le mouvement vers le ballon.
+     const reach=clamp((target-n.z)*.39,-.415,.415);
+     s.sprung=true;s.startZ=n.z;s.diveZ=clamp(target-reach,n.z-push,n.z+push);
+     s.takeoff=atan2(-k,clamp(-b.vz/abs(b.vx),-.48,.48));
+     s.gloveZ=clamp(z,s.diveZ-1.08,s.diveZ+1.08);
+     s.gloveY=clamp(y,.4,3.12);
+     s.peak=peak;s.diveTime=0;
+     s.leap=clamp((y-1.64)*1.34,0,.42+.65*read.spring+.17*match);
+   }
+   if(s.sprung)dive(k,n,dt);
+   else n.moving=false;
+ }
+ function dive(k,n,dt){
+   s.diveTime+=dt;
+   const u=clamp(s.diveTime/s.peak,0,2),v=sin(PI*.5*u);
+   const offset=s.diveZ-s.startZ;
+   n.z=s.startZ+offset*smooth(u*.96);
+   n.dive=k*clamp(offset*.95,-1,1)*v;
+   n.jump=s.leap*v;
+   n.direction=s.takeoff;n.moving=false;
+   if(u>1.72&&!s.dust){
+     s.dust=true;fx.spray(n.x,.08,n.z,13,.47);sound('grass',.6);
+   }
+ }
  function goalie(p,dt){
    const {npc,b,side:k,ready,f,state}=s,n=npc.n;
    const C=f.x+k*goal,base=C-k*1.04;
@@ -356,7 +540,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    const inHalf=k*((state==='held'?p.x:b.x)-f.x)>.04;
    const closing=ready&&inHalf&&!defend&&(state==='held'||state==='loose'||live);
    const inReach=ready&&(closing||live);
-   s.chasing=false;
+   s.chasing=false;s.stance=0;
    const move=(x,z,v)=>{
      n.moving=!npc.move(x,z,v,dt);n.direction=atan2(b.x-n.x,b.z-n.z);
    };
@@ -365,7 +549,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    n.jump=0;n.dive=0;
    if(s.bypass>0){
      s.bypass=max(0,s.bypass-dt);n.moving=false;
-     const push=dt*9*clamp((s.bypass-.84)/.24,0,1);
+     const push=dt*9*clamp(1-(s.stun-s.bypass)/.24,0,1);
      n.x=clamp(n.x+shoveX*push,f.x-goal+.83,f.x+goal-.83);
      n.z=clamp(n.z+shoveZ*push,Z-f.d+.58,Z+f.d-.58);
      n.direction=atan2(p.x-n.x,p.z-n.z);
@@ -376,49 +560,43 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
      n.direction=atan2(f.x-n.x,Z-n.z);
      return;
    }
+   if(state==='result'&&s.sprung&&s.diveTime<2*s.peak){
+     // Même sur un but, finir la détente avant de reprendre sa place.
+     dive(k,n,dt);return;
+   }
    if(!ready||state==='result'||state==='return'){
-     move(base,Z,11.3);
+     move(base,Z,state==='result'?6.9:11.3);
+     if(state==='result')n.direction=atan2(p.x-n.x,p.z-n.z);
      if(!ready&&!n.moving&&(state==='loose'||s.guardAge>.26)){s.ready=true;s.guardAge=0;sound('ui')}
      return;
    }
-   if(defend){
-     if(!s.sprung&&s.age>=s.keeperDelay){
-       s.sprung=true;
-       const t=clamp((n.x-b.x)/(b.vx||.001),0,1.3);
-       const predicted=b.z+b.vz*t;
-       s.diveZ=clamp(predicted+(Math.random()-.5)*1.32,n.z-1.42,n.z+1.42);
-       s.high=b.y+b.vy*t-7.25*t*t>2.16;s.startZ=n.z;
-       s.diveTime=0;
-     }
-     if(s.sprung){
-       s.diveTime+=dt;
-       const u=clamp(s.diveTime/.49,0,1),v=sin(PI*u);
-       n.dive=k*clamp((s.diveZ-s.startZ)*1.09,-1,1)*v;
-       n.jump=s.high?.558*v:0;
-       n.z=damp(n.z,s.diveZ,5.74,dt);
-       if(u>.84&&!s.dust){
-         s.dust=true;fx.spray(n.x,.08,n.z,13,.47);sound('grass',.6);
-       }
-     }
-     n.moving=false;
+   if(s.cut&&!live){
+     const a=s.cut;
+     s.chasing=true;a.age+=dt;
+     move(a.x,a.z,10.3);
+     if(a.age>=a.duration)s.cut=null;
+   }else if(defend){
+     saveAttempt(k,n,b,dt,move);
    }else if(closing){
      s.dust=s.sprung=false;s.chasing=true;
      if(!live&&distance<k*(C-n.x)-.65)s.evaded=true;
      // Close down a controlled ball cautiously, sprint after an unattended one.
-     const speed=(state==='held'||(!live&&closeBall(p)))?5.25:7.25;
+     const controlled=state==='held'||(!live&&closeBall(p));
+     const speed=controlled?5.25+.94*keeper.pressure:7.25+1.6*keeper.pressure;
      const lead=min(.32,hypot(n.x-b.x,n.z-b.z)/(speed+hypot(b.vx,b.vz)));
      const x=clamp(k*(b.x-f.x+b.vx*lead),.05,goal-.34);
      move(f.x+k*x,clamp(b.z+b.vz*lead,Z-f.d-1,Z+f.d+1),speed);
    }else{
      s.guardAge=0;
-     move(base,Z+clamp((b.z-Z)*.29,-1.62,1.62),4.58);
+     if(!live)s.stance=keeper.height;
+     move(base,Z+clamp((b.z-Z)*.24+keeper.lean(k),-1.82,1.82),4.58);
    }
-   n.direction=atan2(b.x-n.x,b.z-n.z);
+   if(!defend||!s.sprung)n.direction=atan2(b.x-n.x,b.z-n.z);
    if(!inReach)return;
    const dx=abs(b.x-n.x),dz=abs(b.z-n.z),extension=abs(n.dive);
    if(live&&dx<.52&&dz<1.4&&b.y>2.57)s.lob=true;
-   const high=2.28+n.jump-.65*extension;
-   if(dx<.71&&dz<.73+extension*.44&&b.y<high&&(!live||s.age>.026)){
+   const high=2.28+n.jump-.58*extension*max(0,1-n.jump);
+   if(dx<.71&&dz<.73+extension*.44&&b.y<high&&b.y>=n.jump-.33&&(!live||s.age>.026)){
      if(!live){s.shot={g:14.5};s.dunk=false}
      endShot(false,true);return;
    }
@@ -490,6 +668,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    if(outsideZone(b)||s.abandoned>8&&s.manualDrop)finish();
  }
  function tick(p,dt){
+   keeper.tick(dt);
    tackle(p,dt);
    if(!s)return;
    if(outsideZone(p)){finish();return}
@@ -811,18 +990,26 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
  }
  function draw(p,t,dt,fp,phone,enabled){
    spring(dt);
-   if(!s){powerArc(t,dt,false);return false}
-   if(s.state!=='offer')renderBall(p,t,dt,fp,phone);
-   star.visible=!s.B&&s.state!=='offer';
-   if(star.visible){star.position.set(s.f.x+s.side*goal,4.01+.095*sin(t*3),Z);star.rotation.y=t*1.8}
-   const get=canTake(p)&&enabled&&!s.view&&!charge;
+   const spare=enabled&&nearbyBall(p);
+   const get=!!spare||enabled&&canTake(p)&&!s.view&&!charge;
    pin.hidden=!get;
    if(get){
-     point.copy(s.npc.ball.position);point.y+=.604+.035*sin(t*4);
+     point.copy((spare||s.npc).ball.position);
+     point.y+=(spare?.76:.604)+.035*sin(t*4);
      point.project(camera);
+     if(spare&&!fp){
+       // De face, remonter la touche juste au-dessus du crâne d'Amber.
+       local.set(p.x,p.y+2.18,p.z).project(camera);
+       const gap=abs(point.x-local.x)*camera.aspect;
+       point.y+=max(0,local.y-point.y)*(1-smooth((gap-.2)/.16));
+     }
      if(point.z>1||point.z< -1)pin.hidden=true;
      pin.style.left=clamp(.5+.5*point.x,.055,.945)*100+'%';pin.style.top=clamp(.5-.5*point.y,.1,.9)*100+'%';
    }
+   if(!s){powerArc(t,dt,false);return get}
+   if(s.state!=='offer')renderBall(p,t,dt,fp,phone);
+   star.visible=!s.B&&s.state!=='offer';
+   if(star.visible){star.position.set(s.f.x+s.side*goal,4.01+.095*sin(t*3),Z);star.rotation.y=t*1.8}
    winTime=max(0,winTime-dt);message.hidden=!winTime;
    const charging=enabled&&charge>.009&&playable(p);
    powerArc(t,dt,charging);

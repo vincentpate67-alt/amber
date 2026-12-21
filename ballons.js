@@ -22,7 +22,7 @@ const AmberBall=(()=>{
      v=speed*cos(elev);vy=speed*sin(elev);
    }
    return {x:o.x,y:o.y,z:o.z,vx:v*sin(yaw),vy,vz:-v*cos(yaw),g,
-     releaseX:dx,releaseZ:dz,side,close:!B&&goal-(b.x-x)*s.side<=4.8&&abs(b.z-Z)<=5.45};
+     releaseX:dx,releaseZ:dz,side,close:!B&&AmberPark.inBox(b.x,b.z,s.side)};
  }
  // A basketball guide covers the same fraction of free flight everywhere.
  // Only a football preview stops at the goal plane.
@@ -49,6 +49,8 @@ const AmberBall=(()=>{
    if(s.bar)list.push(['Barre',1.25]);
    if(s.lob)list.push(['Lob',1.25]);
    if(s.evaded)list.push(['Esquive',1.25]);
+   // Rectangle blanc de la surface opposée, mesuré au départ du ballon.
+   if(AmberPark.inBox(s.shot.x,s.shot.z,-s.side))list.push(['D’un but à l’autre',1.25]);
    if(s.shot.close)list.push(['Tir proche',1.5]);
    if(s.spin)list.push(['360°',1.5]);
    if(s.reverse)list.push(['Retourné',1.5]);

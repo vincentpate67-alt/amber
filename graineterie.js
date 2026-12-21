@@ -93,7 +93,8 @@ function AmberGraineterie(T,renderer,garden,audio,back){
    portrait.animate([{opacity:.32,transform:'scale(.64,.8) translateY(9%)'},{opacity:1,transform:'scale(1.065,.975)'},{transform:'scale(1)'}],{duration:245,easing:'ease-out'});
    $('seedName').textContent=seed.name;$('seedHint').textContent=seed.hint;
    $('seedDelay').textContent=Herbier.duration(seed.min);$('seedValue').textContent=seed.price;
-   $('seedProfit').textContent='Bénéfice de '+(seed.price-seed.cost)+' pièces';
+   const net=seed.price-seed.cost;
+   $('seedProfit').textContent='Net +'+net+'  ·  '+Math.round(net*60/seed.min)+' pièces/h';
    update();
  }
  function update(){

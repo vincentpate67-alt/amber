@@ -15,9 +15,11 @@ Aboubakar ! Le numéro 67. J’ai choisi le seul maillot qui allait avec mes cha
 [Règles]
 Pose la balle avec Tab, pousse-la du pied ou reprends-la avec E. Vise au clic droit, charge au gauche et relâche pour frapper. Passe le milieu et je te fonce dessus !
 Je défends la cage marquée d’une étoile. Tu peux me sauter par-dessus ou me tacler avec un dash accroupi. Si tu rates, tu peux refrapper. Si je l’attrape, je te le renvoie au centre.
+Deux fois la même lucarne ? La troisième, j’y serai peut-être déjà. Même chose pour tes tacles, Amber !
 [Récompenses]
 Trois pièces par but. Une lucarne, un lob, un tour complet… les multiplicateurs se combinent ! Sans visée, tu doubles la mise !
 Trois pièces par but. Dans ma surface, c’est ×1,5. Et sans visée, encore ×2. Il faudra d’abord me passer !
+Trois pièces de base. Si tu marques depuis le rectangle blanc devant la cage opposée, c’est ×1,25. D’un but à l’autre !
 [Quitter le joueur]
 À plus ! Fais gaffe au verglas devant la boutique.
 Si tu croises Kevin, dis-lui que je sais aussi marquer avec les mains !

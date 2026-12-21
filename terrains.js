@@ -2,13 +2,19 @@
 // Same landmarks for paint, rigid contacts, keepers, scoring and the scripted practice shots.
 const AmberPark={
  z:-61, goal:15, mouth:3.58, crossbar:3.14, rim:12.45, ring:.68, height:3.6,
- paint:8.6, lane:2.74, arc:8.45,
+ paint:8.6, lane:2.74, arc:8.45, boxDepth:4.8, boxHalf:5.45,
+ inBox(x,z,k){
+   // Inclure les lignes, y compris si la soustraction arrondit 4,8 vers le haut.
+   const depth=this.goal-k*(x-this.foot.x),epsilon=1e-6;
+   return depth>=-epsilon&&depth<=this.boxDepth+epsilon&&Math.abs(z-this.z)<=this.boxHalf+epsilon;
+ },
  foot:{id:'foot',name:'Aboubakar',x:-19,w:15,d:9,r:.305},
+ bench(f){return {x:f.x+3.9,z:this.z-f.d-1.91}},
  surface(x,z){if(Math.abs(z-this.z)>10.2)return '';for(const f of [this.foot,this.basket])if(Math.abs(x-f.x)<f.w+1.35&&Math.abs(z-this.z)<f.d+1.19)return f.id;return ''},
  basket:{id:'basket',name:'Kevin Garnett',x:19,w:14,d:8,r:.278}
 };
 function AmberCourts(T,scene,physics,kit){
- const {z,foot,basket,paint,lane,arc,rim,ring,height,mouth,crossbar}=AmberPark;
+ const {z,foot,basket,paint,lane,arc,rim,ring,height,mouth,crossbar,goal,boxDepth,boxHalf}=AmberPark;
  const {batch,box,cone,solid,bulbs,unlit,line,round,cube,ball,circleGeo,matte,lamp,glow,fir,rocks,snow,wood,red,amber}=kit;
  const {sin,cos,PI,abs,sqrt}=Math,{ground}=SnowMotion;
  const rail=(a,b,r,col)=>{rod(a,b,r,col);physics.beam(a,b,r)};
@@ -19,7 +25,7 @@ function AmberCourts(T,scene,physics,kit){
  coat.add(cube,0,-.55,-80,184,1,88,snowbank);
  for(let i=0;i<35;i++){
    const x=i*3.1-52;
-   const setback=abs(abs(x)-19)<10?4.6:0;
+   const setback=abs(x)<6?6.87:abs(abs(x)-19)<10?4.6:0;
    fir(x,-79-rand()*5-setback,5+rand()*7,-.58);
    fir(x+2,-88,7+rand()*9,-.72,false,1);
    rocks(x,-79-setback,1.3+rand()*3.4,-.14);
@@ -35,7 +41,12 @@ function AmberCourts(T,scene,physics,kit){
      fir(X,Z,5+rand()*4,ground(X,Z)-.27,true);
      rocks(X,Z-1.6,1+rand(),ground(X,Z-1.6)-.4,true);
    }
-   for(let i=0;i<6;i++)fir(s*(.55+rand()*.65),-48-i*5,4.2+rand()*3.7,-.38,true);
+   // Une trouée sépare les terrains. Les deux arbres du milieu reculeraient
+   // dans le filet, on les reporte sur les épaules enneigées de la grotte.
+   for(let i=0;i<6;i++){
+     const x=[3.04,2.77,7.36,9.25,2.91,5.27][i]+rand()*.24;
+     fir(s*x,[-48,-53,-75.71,-76.3,-67.6,-74.7][i],4.2+rand()*3.7,-.38,true);
+   }
    for(let i=0;i<14;i++){
      const x=s*(i<9?3.16:3.16+(i-8)*3.25),Z=i<9?-26-1.42*i:-37.36-(i-8)*2;
      if(i%4===0)lamp(x,Z,0,i===4);
@@ -75,7 +86,7 @@ function AmberCourts(T,scene,physics,kit){
  }
  for(let j=0;j<19;j++){
    const X=-48+j*5.25;
-   coat.add(round,X,-.76,-84,6.9,3.5+rand()*2,7.2,0xe6ecff);
+   coat.add(round,X,-.76,abs(X)<9?-89:-84,6.9,3.5+rand()*2,7.2,0xe6ecff);
    fir(X+1,-84-rand(),8+rand()*6,1.88,false,1);
  }
  // Wooden directional signs with hand-painted football and basketball pictograms.
@@ -215,10 +226,10 @@ function AmberCourts(T,scene,physics,kit){
        solid.add(new T.TorusGeometry(ring,.065,6,24),X,Y,z,1,1,1,orange,0,PI/2);
      }else{
        for(let k of [-1,1]){
-         stripe(12.6*s,k*5.45,4.8,.115);
+         stripe((goal-boxDepth/2)*s,k*boxHalf,boxDepth,.115);
          curve(15*s,9*k,.67,s>0?(k>0?PI:PI/2):(k>0?1.5*PI:0),s>0?(k>0?1.5*PI:PI):(k>0?2*PI:PI/2),8);
        }
-       stripe(s*10.2,0,.12,10.96);
+       stripe(s*(goal-boxDepth),0,.12,2*boxHalf+.06);
        const X=x+s*w;
        for(let k of [-1,1]){
          const Z=z+k*mouth;
@@ -244,7 +255,7 @@ function AmberCourts(T,scene,physics,kit){
    fence(x-16.9,z-12.47,x+16.9,z-12.47,12);
    fence(x+(B?18:-18),z-12.47,x+(B?18:-18),z+11.7,8);
    // Rest bench, a two-tone duffel bag and a water bottle.
-   const bx=x+3.9,bz=z-d-1.91;
+   const {x:bx,z:bz}=AmberPark.bench(field);
    for(let s of [-1,1]){
       box(bx+1.36*s,.42,bz,.21,.81,.76,wood);box(bx+s*1.36,.98,bz-.37,.15,1.23,.15,wood);
       box(bx,.773,bz+.231*s,3.69,.122,.415,0xc57954);

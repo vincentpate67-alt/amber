@@ -1,14 +1,15 @@
 'use strict';
 // Durées en minutes. L’identifiant d’une graine reste stable dans la sauvegarde.
 const Herbier=(()=>{
+ // À durée normale, bénéfice net par carré et par heure croissant, de 30 à 60 pièces.
  const list=[
-   ['ortie','Ortie',10,15,2,'Ses feuilles piquent. Avec des moufles, ça passe.',0x8dd556],
-   ['sauge','Sauge',20,32,10,'Des épis mauves qui sentent le thé du chalet.',0xc6a0ff],
-   ['trefle','Trèfle à cinq feuilles',35,60,30,'Une feuille de secours, au cas où.',0x78ed8e],
-   ['orchidee','Orchidée freyesque',60,110,90,'Ses pétales roses prennent la couleur du soir.',0xff8dad],
-   ['belladone','Belladone',90,180,240,'Des clochettes et des baies couleur minuit.',0xab86ed],
-   ['mandragore','Mandragore',140,310,600,'Cette racine a de la voix. Tu es prévenue.',0xffb46a],
-   ['perce','Perce-neige',200,500,1440,'Un grelot de givre au bout de chaque tige.',0x87f1ff]
+   ['ortie','Ortie',10,11,2,'Ses feuilles piquent. Avec des moufles, ça passe.',0x8dd556],
+   ['sauge','Sauge',20,26,10,'Des épis mauves qui sentent le thé du chalet.',0xc6a0ff],
+   ['trefle','Trèfle à cinq feuilles',35,55,30,'Une feuille de secours, au cas où.',0x78ed8e],
+   ['orchidee','Orchidée freyesque',60,126,90,'Ses pétales roses prennent la couleur du soir.',0xff8dad],
+   ['belladone','Belladone',90,282,240,'Des clochettes et des baies couleur minuit.',0xab86ed],
+   ['mandragore','Mandragore',140,680,600,'Cette racine a de la voix. Tu es prévenue.',0xffb46a],
+   ['perce','Perce-neige',200,1640,1440,'Un grelot de givre au bout de chaque tige.',0x87f1ff]
  ].map(([id,name,cost,price,min,hint,tint])=>({id,name,cost,price,min,hint,tint,ms:min*60000}));
  const byId=Object.fromEntries(list.map(x=>[x.id,x]));
  const duration=m=>m>=1440?'24 h':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60:'');
@@ -20,6 +21,12 @@ const Herbier=(()=>{
    const t=Math.max(0,Math.ceil(ms/1000));
    return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':');
  }
+ // Conserver le prix annoncé pour les anciennes cultures si le nouveau tarif est inférieur.
+ const anciensPrix={ortie:15,sauge:32,trefle:60};
+ function crop(bed){
+   const type=byId[bed.id],price=anciensPrix[bed.id];
+   return bed.tarif!==2&&price>type.price?{...type,price}:type;
+ }
  function fresh(){return {installed:false,beds:Array(9).fill(null)}}
  function read(input){
    const saved=fresh();if(!input)return saved;
@@ -27,12 +34,12 @@ const Herbier=(()=>{
    for(let j=0;j<9;j++){
      const item=input.beds?.[j];
      if(item&&Object.hasOwn(byId,item.id)&&Number.isSafeInteger(item.end)&&item.end>0){
-       saved.beds[j]={id:item.id,end:item.end,seen:item.seen===true};
+       saved.beds[j]={id:item.id,end:item.end,seen:item.seen===true,tarif:item.tarif===2?2:1};
      }
    }
    return saved;
  }
- return {list,byId,read,fresh,duration,clock,remaining,progress,appPrice:50};
+ return {list,byId,crop,read,fresh,duration,clock,remaining,progress,appPrice:50};
 })();
 
 // Même géométrie pour les vignettes de la graineterie, les pots du salon et les cultures.

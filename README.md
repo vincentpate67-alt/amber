@@ -30,7 +30,13 @@ Utilise **E** devant une table, la machine, l’ordinateur ou une banquette du b
 - Une colonne ou une douzaine rapporte **×3**.
 - Rouge, noir, pair, impair, 1–18 ou 19–36 rapportent **×2**. Le zéro ne fait partie d’aucun groupe.
 
-Charles peut installer l’application Casino pour conserver les objets des caisses et en épingler jusqu’à quatre en vitrine.
+Charles peut installer l’application **Inventaire** pour conserver les objets des caisses et des coffres et en épingler jusqu’à quatre en vitrine.
+
+## Le refuge d’Arthur
+
+Passe entre les terrains de foot et de basket pour trouver la grotte. Achète une clé à Arthur, puis franchis la porte correspondante. **Clic droit** suit le gardien, **clic gauche** frappe et **Ctrl** en l’air permet de plonger. **Échap** met le duel en pause et affiche les conseils d’Arthur.
+
+Une défaite rétrograde la clé d’un rang. La clé verte se brise. Après une victoire, ouvre ton coffre au camp avec **E**. Approche-toi de chaque objet et appuie sur **E** pour le vendre ou sur **F** pour le garder si Charles a installé **Inventaire**. Les objets laissés au sol t’attendent au prochain passage.
 
 ## Modifier les dialogues
 

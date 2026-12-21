@@ -16,8 +16,8 @@ On m’appelle Kevin. Les deux paniers, c’est moi qui les ai montés. Celui de
 Maintiens le clic droit pour voir le départ du tir. Garde le gauche enfoncé pour charger, puis relâche. La balle revient toute seule !
 Tu peux tirer en sautant. Près du cercle, un clic en plein saut et tu dunkes ! Et tu peux viser les deux paniers.
 [Récompenses]
-Une pièce dans la raquette orange, deux à mi-distance, trois au-delà de l’arc. Sans visée, c’est le double, sauf pour les dunks !
-De une à trois pièces selon la ligne de tir. Un tir sans visée vaut le double. Un dunk, c’est toujours une pièce !
+Deux pièces dans la raquette, trois à mi-distance et cinq derrière l’arc. Sans visée, tu doubles le gain, sauf sur un dunk !
+Un dunk, c’est deux pièces. Pour les tirs à un, deux et trois points, tu gagnes deux, trois et cinq pièces. Sans viser, c’est le double !
 [Quitter le joueur]
 À plus, Amber. Les lacets bien serrés, hein !
 Si tu vois mon bonnet sur le chemin, c’est le vent qui me l’a dunké.

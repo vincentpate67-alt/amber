@@ -74,7 +74,7 @@ function AmberPoche({ctx,rect,tile,text,pixel,glyph,button,plantation}){
      tile(17,414,286,54,ms?dark:green,5);
      text(ms?(date?'Récolte':'Encore'):'À récolter !',29,442,22,'#bbf299');
      text(ms?countdown:'100 %',290,443,date&&ms?25:32,ms?milk:sun,'right',176);
-     text('Récolte de '+Herbier.byId[bed.id].price+' pièces',21,492,20,ink,'left',158);
+     text('Récolte de '+Herbier.crop(bed).price+' pièces',21,492,20,ink,'left',158);
      if(ms){
        const on=button(179,471,130,45,()=>{date=!date;select(cursor)});
        tile(182,476,118,32,on?sun:'#bfe58e',5);

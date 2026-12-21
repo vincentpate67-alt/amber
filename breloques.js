@@ -5,9 +5,10 @@ function AmberBreloques(T,renderer){
  const {PI,sin,cos}=Math,J=AmberJeux;
  const variants=[
   [0x33b5ec,0xfdf6e3,0x354eaa],[0xb385ff,0xffcb73,0x6232a5],[0xff6694,0xfff0cc,0xc43864],
-  [0xf44235,0xff9f33,0x28182f],[0xffb521,0xffed79,0xb45619]
+  [0xf44235,0xff9f33,0x28182f],[0xffb521,0xffed79,0xb45619],[0x39cedd,0xc0fffb,0x35336c]
  ];
  function model(item){
+  if(item.shape==='Clef')return item.build();
   const g=new T.Group(),[base,light,dark]=variants[item.tier],black=0x251936,white=0xfff6df;
   const {tier,shape}=item;
   function crown(y){
@@ -15,7 +16,35 @@ function AmberBreloques(T,renderer){
    for(let i=0;i<6;i++)cyl(g,0xffe26b,.282*sin(i*PI/3),y+.113,.282*cos(i*PI/3),.104,.219,0,4);
    box(g,0xee2651,0,y,.354,.116,.116,.064,PI/4)
   }
-  if(shape==='Biberon'){
+  if(shape==='Relique'){
+   const gold=0xffbb39;
+   if(item.id===20){
+    ball(g,dark,0,.1,0,.72,.74,.62);
+    cyl(g,base,0,-.17,0,.69,.79,.92,10);
+    box(g,black,0,-.06,.646,1.04,.228,.087);
+    for(const s of [-1,1]){
+     box(g,gold,.42*s,.1,.564,.78,.163,.186,s*.16);
+     box(g,light,.64*s,.52,0,.265,.788,.236,-s*.54);
+     for(let j=0;j<3;j++)box(g,dark,s*(.205+j*.104),-.394,.618,.044,.229,.077);
+    }
+    box(g,gold,0,-.19,.727,.124,.741,.14);star(g,0,.339,.676,.284,white);
+   }else if(item.id===21){
+    for(const [c,z,r] of [[gold,0,.968],[dark,.066,.829],[base,.106,.699],[dark,.122,.594]]){
+     cyl(g,c,0,0,z,r,.203,1,12).rotation.x=PI/2;
+    }
+    star(g,0,0,.264,.678,light);box(g,gold,0,0,.298,.304,.304,.114,PI/4);
+    for(let i=0;i<8;i++)ball(g,white,.883*sin(i*PI/4),.883*cos(i*PI/4),.113,.065);
+   }else{
+    const h=group(g,0,0,0);h.rotation.z=-.582;
+    box(h,dark,0,-.778,0,.152,.59,.131);
+    ball(h,gold,0,-1.013,0,.144);box(h,gold,0,-.49,0,1.109,.168,.204);
+    for(const s of [-1,1])box(h,gold,.517*s,-.424,0,.136,.342,.196,-s*.552);
+    cyl(h,light,0,.271,0,.253,1.409,.69,4);
+    cyl(h,light,0,1.054,0,.178,.276,0,4);
+    box(h,base,0,.166,.206,.104,1.221,.056);
+    star(h,0,-.452,.257,.337,gold);ball(h,base,0,-.452,.287,.151);
+   }
+  }else if(shape==='Biberon'){
    cyl(g,tier===4?base:white,0,-.196,0,.464,1.066,.963);
    cyl(g,base,0,-.747,0,.485,.132,.949);
    cyl(g,light,0,.393,0,.45,.149,.808);
@@ -106,10 +135,13 @@ function AmberBreloques(T,renderer){
  return {picture,model};
 }
 function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
- const J=AmberJeux,navy='#332037',gold='#ffd46b',cream='#fff0ce',berry='#b72a4a',teal='#176456';
+ const J=AmberJeux,navy='#28233f',gold='#ffd675',cream='#fff0cd',berry='#974439',teal='#32495f';
  let page=0,selected=0,confirm=false,message='';
  function icon(x,y){
-  pixel(['....dddd....','..ddrrrrdd..','.dwwrrrrwwd.','.dwrddddrwd.','drrdgwwgdrrd','drrdwwwwdrrd','drrdwwwwdrrd','drrdgwwgdrrd','.dwrddddrwd.','.dwwrrrrwwd.','..ddrrrrdd..','....dddd....'],x-18,y-18,3,{d:navy,r:'#e9354f',w:cream,g:gold})
+  pixel(['.....kkkk.....','....kgwwgk....','...kkkddkkk...','..krllllllrk..',
+   '.krlwlrrrrrdk.','.klrrrgggrrdk.','kkdrkgwggkddkk','krkddkkkkddkrk',
+   'krkddddddddkrk','kdkggggggggkdk','kdkdrrrrrrdkdk','.kkdrggggrdkk.',
+   '..kddrrrrddk..','...kkkkkkkk...'],x-21,y-22,3,{k:navy,r:'#b75239',d:'#713947',l:'#ef9555',g:gold,w:cream});
  }
  function star(x,y,active){
   pixel(['....n....','...nln...','...nln...','nnnlllnnn','nllljllln','.nojjjon.','..njjjn..','..njojn..','.njn.njn.','.nn...nn.'],x,y,2,
@@ -128,15 +160,20 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
   page=Math.floor(selected/6);
   const pages=Math.ceil(owned.length/6),entries=owned.slice(page*6,page*6+6);
   rect(0,33,320,495,teal);
-  for(let i=0;i<42;i++)for(let j=0;j<20;j++)rect(j*17+i%2*8,82+i*11,3,2,'#287969');
-  rect(0,33,320,47,berry);rect(0,76,320,3,gold);rect(0,79,320,3,navy);
-  text('‹',18,53,43,cream);text('Casino',50,57,29,cream);
-  tile(208,39,99,30,navy);text(owned.length+' / '+J.items.length,256,55,23,gold,'center');
+  // Toile matelassée, rabat cousu, poches bordées de cuir.
+  for(let i=0;i<28;i++)for(let j=0;j<16;j++){
+   const x=j*22+(i%2)*11,y=78+i*17;
+   rect(x,y,6,2,'#446078');rect(x+2,y-2,2,6,'#446078');
+  }
+  rect(0,33,320,48,navy);rect(0,33,320,41,berry);rect(0,71,320,4,'#653750');
+  for(let x=2;x<320;x+=9)rect(x,68,5,2,'#e2935e');
+  text('‹',18,52,43,cream);icon(66,56);text('Inventaire',97,53,28,cream);
+  tile(208,38,100,27,navy);text(owned.length+' / '+J.items.length,256,53,21,gold,'center');
   if(!owned.length){
    tile(14,167,292,206,navy,8);tile(18,171,284,198,cream,6);
-   icon(160,206);text('Ta vitrine est vide',160,252,31,navy,'center');
-   text('Ouvre une caisse au casino.',160,292,22,berry,'center');
-   text('Choisis « Garder » pour',160,326,21,navy,'center');text('exposer ton lot ici.',160,351,21,navy,'center');return;
+   icon(160,206);text('Ton sac est vide',160,252,31,navy,'center');
+   text('Casino ou coffre d’Arthur,',160,292,22,berry,'center');
+   text('choisis « Garder » pour',160,326,21,navy,'center');text('ranger un objet ici.',160,351,21,navy,'center');return;
   }
   const pick=i=>{confirm=false;message='';selected=i;page=Math.floor(i/6);select(i%6)};
   const item=owned[selected],pinned=featured.includes(item.id);
@@ -147,15 +184,26 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
    rect(x,y,2,2,i%3?cream:item.color);
    if(i%4===0){rect(x-2,y,6,2,gold);rect(x,y-2,2,6,gold)}
   }
+  for(let j=0;j<3;j++)rect(22+j*4,204-j*4,2,8,item.color);
   rect(27,219,101,4,'#291936');rect(38,216,79,3,item.color);
   ctx.drawImage(toys.picture(item,Math.sin(t*.002)*.68-.24),16,99,122,122);
   tile(145,99,154,25,navy,4);text(item.label.toUpperCase(),222,112,19,item.color,'center',145);
   text(item.name,222,144,26,navy,'center',155);
   text(item.price+' pièces   × '+all[item.id],222,174,21,berry,'center',152);
+  // Les six poches restent alignées, même quand la dernière page est incomplète.
+  for(let i=entries.length;i<6;i++){
+   const x=13+(i%3)*100,y=250+Math.floor(i/3)*86;
+   tile(x,y+3,93,76,'#527188',6);tile(x,y,93,76,'#233a54',6);
+   tile(x+4,y+5,85,67,'#2c455d',4);
+   for(let j=0;j<8;j++)rect(x+9+10*j,y+13,5,2,'#61819a');
+   rect(x+41,y+40,11,3,'#4b6986');rect(x+45,y+36,3,11,'#4b6986');
+  }
   entries.forEach((it,i)=>{
    const x=13+(i%3)*100,y=250+Math.floor(i/3)*86,on=button(x,y,93,80,()=>pick(page*6+i)),a=selected===page*6+i;
    tile(x,y+2,93,79,navy,6);tile(x,y,93,77,on?cream:a?gold:it.color,6);
-   tile(x+4,y+4,85,69,a?'#613159':'#362743');
+   tile(x+4,y+4,85,69,a?'#614053':'#25344c');
+   rect(x+7,y+6,79,4,'#191a32');rect(x+14,y+64,65,3,it.color);
+   if(a)for(const d of [6,80]){rect(x+d,y+5,7,3,cream);rect(x+d+(d===6?0:4),y+5,3,7,cream)}
    ctx.drawImage(toys.picture(it),x+11,y+1,73,73);
    if(featured.includes(it.id))star(x+5,y+5,true);
    if(all[it.id]>1){tile(x+51,y+53,37,19,navy,3);text('×'+all[it.id],x+84,y+63,18,cream,'right',33)}
@@ -170,7 +218,7 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
   }else{
    const on=button(143,191,158,41,()=>{
     if(cash.feature(item.id)){
-     message=pinned?'Priorité retirée':'En tête de vitrine au casino';
+     message=pinned?'Épingle retirée':'En tête de vitrine au casino';
      sfx(pinned?'ui':'favorite')
     }else{message=cash.error;sfx('back')}
    });
@@ -181,7 +229,7 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
    control(70,180,'Vendre un objet',()=>{confirm=true;message='';select(entries.length)},cream);
    if(pages>1)control(258,49,'›',()=>turn(1),cream);
   }
-  text(message||('Favoris   '+featured.length+' / 4       Page   '+(page+1)+' / '+pages),160,501,20,cream,'center',304)
+  text(message||('Épinglés   '+featured.length+' / 4      Poche   '+(page+1)+' / '+pages),160,501,20,cream,'center',304)
  }
  return {icon,draw,reset};
 }

@@ -287,8 +287,8 @@ function AmberAthlete(T,parent,field,audio,fx,world){
    if(strong){guard=2.53;force=0}
    fx.event('portoHit',strong,{x:n.x,y:1.27,z:n.z,face:a},world);audio.fx('portoHurt',strong);
  }
- function tackle(p){
-   hurt=.45;guard=1.05;shock=force=0;offX=offZ=0;
+ function tackle(p,recovery=1.08){
+   hurt=.45;guard=recovery-.03;shock=force=0;offX=offZ=0;
    fx.event('portoHit',false,{x:n.x,y:.66,z:n.z,face:p.face},world);
    fx.spray(n.x,.08,n.z,14,.62);audio.fx('portoHurt',false);audio.fx('grass',.85);
  }
@@ -333,7 +333,8 @@ function AmberAthlete(T,parent,field,audio,fx,world){
    root.visible=show;ball.visible=spot.visible=show;
    if(!show)return;
    n.age+=dt;
-   for(const k of ['react','jump'])n[k]=max(0,n[k]-dt);
+   n.react=max(0,n.react-dt);
+   if(!playing)n.jump=max(0,n.jump-dt);
    shock=max(0,shock-dt);if(!shock)force=0;
    guard=max(0,guard-dt);hurt=max(0,hurt-dt);
    const idle=!S&&!dialog&&!guard&&!hurt;
@@ -359,12 +360,14 @@ function AmberAthlete(T,parent,field,audio,fx,world){
    const act=idle?mode:'',age=n.age;
    const sleep=act==='sleep'||act==='bench',ready=playing&&!B&&!dialog;
    const catching=ready&&S.state==='catch',passing=ready&&S.state==='throw'&&S.age<.33;
+   const reaching=ready&&S.sprung&&S.diveTime<1.6*S.peak&&
+     (S.state==='flight'||S.state==='result');
    const load=catching?sin(clamp(S.age/.54,0,1)*PI):0;
    const follow=passing?1-S.age/.33:0;
    const crouch=guard>0||act==='laces',sad=hurt>0||guard>0;
    const cheer=n.react>0&&mood==='cheer',oops=n.react>0&&mood==='oops';
    const ballHand=act==='dribble'||(B&&act==='walk'),juggle=act==='juggle',spin=act==='spin',miss=act==='miss';
-   const dive=n.dive||0,tilt=-dive*1.23;
+   const dive=n.dive||0,tilt=-dive*(1.23-.62*n.jump);
    const shoot=act==='shot',throwing=shoot?clamp((age-.65)/1.62,0,1):0;
    const bounce=abs(sin(phase))*.069*n.walk;
    const blink=(t+(B?2:0))%4.8<.122;
@@ -463,6 +466,10 @@ function AmberAthlete(T,parent,field,audio,fx,world){
      else if(guard>0)h.set(s*.49,2.31+.018*sin(t*14),.21);
      else if(sad)h.set(s*.544,1.36,.453);
      else if(dialog&&!j)h.set(-.686,1.167+chat.syllable*.266,.482);
+     else if(reaching){
+       pose.worldToLocal(h.set(n.x-S.side*.54,S.gloveY,S.gloveZ));
+       h.x+=s*.238;h.z=max(h.z,.65);h.sub(shoulder).clampLength(0,1.08).add(shoulder);
+     }
      else if(catching){
        pose.worldToLocal(h.set(S.b.x,S.b.y,S.b.z));
        h.x+=s*.263;h.y-=.064;h.z-=.067;
@@ -470,7 +477,7 @@ function AmberAthlete(T,parent,field,audio,fx,world){
      else if(chasing)h.set(s*.62,.99+.174*step,.22+.445*step);
      else if(cheer)h.set(.247*s+.16*s*sin(t*22),1.312,.541);
      else if(oops)h.set(s*.579,1.78,.349);
-     else if(ready)h.set(s*(.87+.28*abs(dive)),1.02+.55*abs(dive)+n.jump*.74,.32);
+     else if(ready)h.set(s*.87,1.02+.36*(S.stance||0)+.066*sin(t*3.1),.32);
      else if(playing&&B&&j)h.set(.636,1.106+.093*sin(t*2),.15);
      else if(act==='phone'&&j){
        h.set(.33,1.172+.042*sin(t*4),.537);phone.position.copy(h);phone.position.y+=.16;phone.rotation.set(-.18,-.321,.05);
@@ -487,7 +494,7 @@ function AmberAthlete(T,parent,field,audio,fx,world){
        h.y+=(1.763+.062*cos(t*16)-h.y)*greeting;
        h.z+=(.427-h.z)*greeting;
      }
-     hand.position.lerp(h,catching?min(1,.38+S.age*6):1-Math.exp(-dt*16));
+     hand.position.lerp(h,catching?min(1,.38+S.age*6):1-Math.exp(-dt*(reaching?24:16)));
      elbow.lerpVectors(shoulder,hand.position,.5);
      elbow.x+=s*.091;elbow.z-=.121;elbow.y-=.107;
      bone(upper,shoulder,elbow);bone(lower,elbow,hand.position);

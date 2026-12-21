@@ -25,7 +25,7 @@ function inPark(x,z){
   if(z> -30||z< -75.4)return false;
   return abs(x)<=min(38.1,5.6+max(0,-z-37)*2.65);
 }
-function world(indoor=false){
+function world(indoor=false,ceiling=6.04){
  const objects=[], grid=new Map(),key=(x,z)=>Math.floor(x/5)*64+Math.floor(z/5);
  function add(x,z,w,d,bottom,top,yaw=0,circle=false,kind='wood',roof=0) {
    const o={x,z,w,d,bottom,top,c:cos(yaw),s:sin(yaw),circle,kind,roof,yaw};
@@ -118,7 +118,7 @@ function world(indoor=false){
  function cameraDistance(x,y,z,dx,dy,dz,maxD){
    for(let t=.28;t<maxD;t+=.14){
      const x1=x+dx*t,z1=z+dz*t,y1=y+dy*t;
-     if(indoor?(y1<.18||y1>6.04):y1<ground(x1,z1)+.18)return max(.25,t-.2);
+     if(indoor?(y1<.18||y1>ceiling):y1<ground(x1,z1)+.18)return max(.25,t-.2);
      for(const o of near(x1,z1)){
        const backrest=o.kind==='bench'?.825:0;
        if(o.top+o.roof+backrest<y1-.14||o.bottom>y1+.12)continue;
@@ -129,7 +129,7 @@ function world(indoor=false){
    }
    return maxD;
  }
- return {indoor,objects,near,add,beam,floor,intersect,sphere,cameraDistance};
+ return {indoor,ceiling,objects,near,add,beam,floor,intersect,sphere,cameraDistance};
 }
 function player(x=0,z=23.2){
  return {x,z,y:ground(x,z),vx:0,vz:0,vy:0,face:0,goal:0,clock:0,grounded:true,ground:ground(x,z),object:null,
@@ -258,7 +258,7 @@ function tick(p,i,w,dt,emit){
  if(sp>21){p.vx*=21/sp;p.vz*=21/sp}
  const prevY=p.y;
  let x=p.x+p.vx*dt,z=p.z+p.vz*dt,y=p.y+p.vy*dt;
- if(w.indoor&&y>4.18){y=4.18;p.vy=min(0,p.vy)}
+ if(w.indoor&&y>w.ceiling-1.86){y=w.ceiling-1.86;p.vy=min(0,p.vy)}
  const rr=hypot(x,z);
  if(rr>extent&&(w.indoor||!inPark(x,z))){
    if(!w.indoor&&hypot(p.x,p.z)>extent-.03&&p.z< -30){

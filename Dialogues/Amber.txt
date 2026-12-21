@@ -116,10 +116,30 @@ Et la bille ?
 Et ton ordinateur ?
 
 [Application Casino]
-Tu peux m’installer ton appli ?
+Tu peux m’installer Inventaire ?
 
 [Au revoir Charles]
 Je file, Charles !
 
 [Le bar]
 Un petit secret ?
+
+[Le gardien]
+Et toi, t’es qui ?
+C’est toi le grand chevalier ?
+
+[La grotte]
+C’est quoi, cet endroit ?
+Qu’est-ce qu’il y a derrière ces portes ?
+
+[Les clés]
+Montre-moi tes clés !
+Je voudrais tenter ma chance.
+
+[Les duels]
+Comment ça marche, les combats ?
+Tu as un conseil avant que j’y aille ?
+
+[Au revoir Arthur]
+À plus, Arthur !
+Garde-moi une place près du feu.

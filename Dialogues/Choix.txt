@@ -104,7 +104,7 @@ Machine à sous
 Caisses
 
 [Application Casino]
-Appli Casino
+Appli Inventaire
 
 [Confirmer Casino]
 Installer · {tarif} pièces
@@ -114,3 +114,15 @@ Retour
 
 [Le bar]
 Chocolat chaud
+
+[Le gardien]
+T’es qui ?
+
+[La grotte]
+C’est où, ici ?
+
+[Les clés]
+Acheter des clés
+
+[Les duels]
+Les combats

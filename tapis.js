@@ -199,12 +199,20 @@ function AmberTapis(cash,table,toys,npc,audio,hooks){
   },()=>{rouletteResult=result;cheer(result.gain,result.stake);refresh()})
  }
  function slotsUI(){
+  const hits=J.symbols.map(()=>0);
   if(spinResult){
    const {wins,gain,stake,mult}=spinResult;
-   const label=wins.length>1?wins.length+' trios':wins.length?J.symbols[wins[0].kind]+' ×'+mult:'Aucun trio';
-   stage.innerHTML=gain===stake?box('Mise rendue','payout'):result(gain,stake,label);
+   for(const w of wins)hits[w.kind]++;
+   const label=wins.length===1?J.symbols[wins[0].kind]+' · mise ×'+mult:
+     wins.length?wins.length+' trios · mise ×'+mult:'Aucun trio';
+   stage.innerHTML=result(gain,stake,label);
   }
-  dock.innerHTML=box(row(stakeInput()+main('roll','Lancer')),'wager')
+  const key=J.factors.map((n,i)=>{
+   const count=hits[i],times=count>1?count+'×':'';
+   return '<span class="'+(count?'hit':'')+'" aria-label="'+J.symbols[i]+', trio fois '+n+'">'+times+'<canvas width="16" height="16"></canvas>×'+n+'</span>'
+  }).join('');
+  dock.innerHTML=box('<div class="slot-key"><b>Par trio</b>'+key+'</div>'+row(stakeInput()+main('roll','Lancer')),'wager');
+  dock.querySelectorAll('.slot-key canvas').forEach((c,i)=>c.getContext('2d').drawImage(table.sprites[i],0,0))
  }
  function slots(){
   const spin=cash.slots(wager);if(!spin)return err();
@@ -236,7 +244,7 @@ function AmberTapis(cash,table,toys,npc,audio,hooks){
   }
   stage.innerHTML=box('<div class="case-caption"><i></i> 20 objets à collectionner <i></i></div>'+
    '<div class="case-preview">'+[0,6,9,14,18].map(i=>iconItem(J.items[i],true)).join('')+'</div>'+
-   '<div class="case-caption case-sub">'+(cash.data.installed?'Garde ton lot ou revends-le après le tirage.':'Vente immédiate. Pour garder les lots, demande l’appli Casino à Charles.')+'</div>','case-cover');
+   '<div class="case-caption case-sub">'+(cash.data.installed?'Garde ton lot ou revends-le après le tirage.':'Vente immédiate. Pour garder les lots, demande Inventaire à Charles.')+'</div>','case-cover');
   dock.innerHTML=box(row(main('unbox','Ouvrir '+amount(10))),'tiny');
   pictures()
  }

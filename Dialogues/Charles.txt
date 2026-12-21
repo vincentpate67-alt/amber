@@ -17,24 +17,24 @@ Approche-toi de 21 sans dépasser. Je tire jusqu’à 17. Un as vaut 1 ou 11. De
 Un numéro paie ×36. Rouge, noir, pair, impair ou une moitié du tapis, c’est ×2. Une douzaine ou une colonne, ×3. Le zéro joue en solo !
 
 [Les rouleaux]
-Une mise et tout joue ! Aligne trois symboles en ligne, en colonne ou en diagonale. Les étoiles servent de jokers et les gains se cumulent.
+Une mise pour toute la grille ! Trois symboles identiques en ligne, en colonne ou en diagonale. Même les étoiles jouent entre elles. Si tu fais plusieurs trios, leurs gains s’ajoutent !
 
 [Les trouvailles]
 Une caisse coûte 10 pièces. Sans l’appli, ton lot est vendu aussitôt. Avec elle tu peux aussi le garder. Les objets sont juste pour la collection.
 Le portable ouvre des caisses de babioles. J’ai déjà vu un canard en or. Il était mieux coiffé que moi.
 
 [Application Casino]
-Pour {tarif} pièces, je t’installe Casino une fois pour toutes. Tu pourras garder tes trouvailles, les regarder et les revendre depuis ton téléphone.
+Pour {tarif} pièces, je t’installe Inventaire. Garde tes trouvailles du casino et des duels, regarde-les et revends-les depuis ton téléphone.
 
 [Au revoir Charles]
 À plus, petite légende ! Fais du bruit dans la neige !
 La bise à Porto ! Et dis-lui de me rendre ma guitare.
 
 [Application installée]
-Tadaaa ! Casino est sur ton téléphone. La prochaine caisse te laissera le choix.
+Tadaaa ! Inventaire est sur ton téléphone. Le petit sac, là ! Pour les objets au refuge, appuie sur E pour vendre ou F pour garder.
 
 [Collection installée]
-Regarde dans ton téléphone, le jeton rouge. Ta collection est déjà là !
+Regarde dans ton téléphone, le sac à dos. Ta collection est déjà là !
 
 [Solde insuffisant]
 Il te manque {reste}. Un panier, quelques récoltes… et tu reviens me voir.

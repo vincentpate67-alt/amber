@@ -14,6 +14,13 @@ body.casino-play #cornerHUD{pointer-events:none}
 }
 #salonJeux canvas{image-rendering:pixelated}
 #salonJeux[data-game=slots]{touch-action:none}
+@media(min-aspect-ratio:1/1){#salonJeux[data-game=slots] .payout{top:12.95%;font-size:1.04em}}
+.slot-key{display:flex;align-items:center;justify-content:space-evenly;gap:.22em;padding:0 .2em .26em;font-size:min(.87em,4vw)}
+.slot-key b{font-weight:400;color:#fff4bb}
+.slot-key span{display:inline-flex;align-items:center;border-radius:.22em;gap:.05em;padding:0 .12em}
+.slot-key canvas{width:1.45em;height:1.45em}
+.slot-key .hit{background:#ffde7f;color:var(--b);box-shadow:0 2px var(--b),inset 0 2px #fff3ac}
+@media(max-width:470px){.slot-key b{display:none}}
 @keyframes club-in{from{opacity:0}}
 @keyframes club-up{from{opacity:.01;transform:translateY(.57em) scale(.97)}}
 @keyframes club-pulse{50%{opacity:.58}}

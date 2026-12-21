@@ -72,7 +72,10 @@ function SnowSounds(config){
  }
  function impact(material,strength,pan){
    const k=pick(.88,1.13),s=lim(strength,.25,1.85);
-   if(material==='basket'){
+   if(material==='stone'){
+     tone(237*k,84,.058,.108*s,'triangle',0,pan);rush(.059,.127*s,3146,1276,.006,pan);
+     tone(179*k,91,.066,.029*s,'sine',.12,-pan,amb);
+   }else if(material==='basket'){
      tone(201*k,66,.067,s*.17,'sine',0,pan);rush(.048,.108*s,2234,719,0,pan);
      if(strength>.56&&random()<.137)tone(1299*k,968,.058,.022*s,'sine',.009,pan);
    }else if(material==='soil'){
@@ -96,7 +99,7 @@ function SnowSounds(config){
      if(!packed)rush(.182,.086*s,970,2750,.044,pan);
    }
  }
- const surface=p=>p.greenhouse?(p.object?.kind||(p.z< -5.2?'soil':p.x< -3&&p.z>0?'carpet':'wood')):p.indoor?(abs(p.x)<1.61&&p.z>=-7.3&&!p.object?'carpet':'wood'):p.object?.kind||AmberPark.surface(p.x,p.z)||(abs(hypot(p.x,p.z)-21.7)<2.78?'path':'snow');
+ const surface=p=>p.cavern?(p.object?.kind||'stone'):p.greenhouse?(p.object?.kind||(p.z< -5.2?'soil':p.x< -3&&p.z>0?'carpet':'wood')):p.indoor?(abs(p.x)<1.61&&p.z>=-7.3&&!p.object?'carpet':'wood'):p.object?.kind||AmberPark.surface(p.x,p.z)||(abs(hypot(p.x,p.z)-21.7)<2.78?'path':'snow');
  // Short vowel-like chirps with formants and a gently bending pitch.
  function babble(kind,chance=1){
     const t=ac.currentTime;
@@ -199,7 +202,7 @@ function SnowSounds(config){
    const code=ch.normalize('NFD')[0].toLowerCase(),v='aeiou'.indexOf(code);
    const source=ac.createBufferSource();
    source.buffer=syllable(v<0?(code.charCodeAt(0)+index)%5:v,small);
-   const shape=emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
+   const shape=emotion==='star'?1.187+.119*sin(index*.511):emotion==='speed'?1.531+.128*cos(index*3.79):emotion==='gardenBoss'?.856+.077*sin(index*.462):emotion==='coast'?.985+.112*sin(index*.87):emotion==='infernal'?.51+.048*sin(index*.743):emotion==='teacher'?.701+.057*cos(index*.453):emotion==='guardian'?.791+.061*sin(index*.773):emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
    source.playbackRate.value=shape*(1+.085*sin(index*1.721)+.051*sin(index*.63)+pick(-.041,.041));
    source.connect(bus(baby,(v<0?.29:.41)*(small?.83:1)));source.start(ac.currentTime+delay);
  }
@@ -236,6 +239,215 @@ function SnowSounds(config){
    if(!awake||!ac||config.mute)return;
    const now=ac.currentTime,r=pick(.95,1.051);
    switch(k){
+    // Refuge, armures et coffres. Les échos respectent le volume d’ambiance.
+    case 'metalCall':
+      impact('wood',.36*v,-.12);
+      for(const [h,s] of [[462,.117],[945,.071],[2069,.038]])tone(h*r,h*.953,.411,s*v,'sine',0,-.17);
+      crystal(926,.029*v,.28,.18,amb);break;
+    case 'gate':
+      rush(.776,.28,842,236,.18,.12);tone(72,38,.824,.26,'triangle',.164);
+      for(let j=0;j<5;j++)impact('stone',.104,j*.11);
+      crystal(371+v*63,.11,.44,.74);break;
+    case 'seal':
+      rush(.372,.175,256,2451);tone(212,63,.179,.261,'sine');
+      crystal(420+v*41,.104,-.26,.048);crystal(630+v*63,.099,.46,.188);break;
+    case 'keyMade':
+      [494,740,987].forEach((f,i)=>crystal(f*(1+v*.035),.107,i*.286-.28,i*.086));break;
+    case 'sparkLock':
+      for(let j=0;j<3;j++){
+       const t=j*.069;
+       tone(139+j*72,110,.052,.109,'triangle',t);
+       rush(.021,.071,3227,962,t);
+      }
+      tone(96,699,.32,.11,'sine',.041);break;
+    case 'lootArc':
+      tone(250+32*v,743+102*v,.181,.078,'triangle',0,p);
+      rush(.154,.068,724,2308,.038,p);break;
+    case 'lootLand':
+      impact('wood',.223,p);
+      crystal(695*1.126**v,.076,p,.016);
+      if(v>1)crystal(1041*1.126**v,.047,p,.086);
+      rush(.03,.054,1836,698,.153,p);break;
+    case 'lootTick':
+      tone(813+v*75,1166+v*104,.057,.083,'triangle');
+      tone(1387,611,.024,.044,'sine',.052);break;
+    case 'lootSell':
+      tone(224,90,.091,.113,'triangle');
+      for(let i=0;i<3;i++)crystal(798+i*305,.062,i*.16-.171,i*.054);break;
+    case 'stow':
+      rush(.134,.124,1290,289);
+      tone(837,278,.117,.127,'triangle');crystal(1329,.074,-.1,.138);break;
+    case 'chestOpen':
+      rush(.127,.151,692,3267);tone(197,134,.183,.154,'triangle',.083);
+      rush(.523,.157,246,2647,.201);crystal(373,.055,-.33,.266);
+      break;
+    case 'treasure':
+      for(let j=0;j<4+v;j++)crystal([523,659,784,1046,1174,1318,1568,1976,2092][j],.092-j*.005,.42*sin(j*4),.088*j);
+      tone(261,262,.79,.095,'triangle',.071);break;
+    case 'cavern':{
+      const p=pick(-.8,.8),a=pick(375,670);
+      for(let j=0;j<3;j++)tone(a,a*1.651,.132+j*.034,.06/(1+j*1.55),'sine',1+j*.208,p*(j%2?-1:1),amb);
+      rush(.482,.071*v,682,2089,0,p,amb,.11,'bandpass');
+      for(let j=0;j<4;j++)rush(.03,.078*v,1760,461,.24*j,p,amb);
+      break;
+    }
+    case 'arenaAir':{
+      const s=pick(-.82,.82);
+      if(v===0){rush(1.47,.046,984,427,0,s,amb,.312);crystal(1184,.027,-s,.52,amb)}
+      if(v===1){rush(2.119,.092,1127,173,0,s,amb,.481,'bandpass');rush(1.151,.06,238,1081,.714,-s,amb,.35)}
+      if(v===2){
+       for(let j=0;j<4;j++)tone(j%2?1841:1669,2261-j*129,.138,.025,'sine',j*.138,s,amb);
+       rush(.897,.036,1721,340,.27,-s,amb,.25)
+      }
+      if(v===3){
+       rush(2.03,.083,489,1176,0,s,amb,.521);rush(1.572,.083,2744,467,.81,-s,amb,.42);
+       if(random()>.64)tone(689,381,.451,.026,'triangle',.311,s,amb)
+      }
+      if(v===4)for(let j=0;j<3;j++){tone(j%2?548:716,117,.049,.043,'triangle',j*.652,s,amb);rush(.037,.042,3700,2600,j*.652,s,amb)}
+      break
+    }
+    // Les sons de garde et de riposte sont courts pour rester audibles
+    // entre deux attaques et laisser de la place à la voix du gardien.
+    case 'steamCue':
+      rush(.487,.141,514,2480,.08,-.234);
+      for(let j=0;j<3;j++)tone(118+j*61,281+j*77,.156,.114,'sine',j*.124);break;
+    case 'ironFall':
+      tone(568+42*v,106,.273,.067,'triangle');
+      tone(1778+v*88,322,.29,.042,'sine');break;
+    case 'ironHit':
+      impact('stone',.783,.084);tone(81,35,.394,.156,'triangle');
+      tone(786,755,.284,.086,'sine');break;
+    case 'leap':
+      tone(126,412,.282,.076,'triangle');
+      rush(.364,.117,236,1986,.088,.173);break;
+    case 'openingCue':
+      crystal([704,836,664,578,452][v],.079,-.133);
+      tone(889,921,.162,.062,'triangle',.083,.174);break;
+    case 'block':
+      impact(v===3?'wood':'stone',.46,-.13);tone(241*r,113,.088,.137,'square');
+      tone(983*r,802,.173,.089,'triangle',.013);break;
+    case 'pruneBud':{
+      const n=[0,494,622,740,988][v]||660;
+      rush(.084,.083,3500,810);
+      tone(n,n*1.013,.152,.124,'triangle',.019);
+      tone(n*2,n*1.95,.094,.061,'sine',.043);break;
+    }
+    case 'crack':
+      rush(.14,.139,964,4809);
+      for(let j=0;j<3;j++)tone(1556-j*303,445,.082,.062,'triangle',j*.047,j*.221-.144);break;
+    case 'counterWind':
+      tone(117,381,.451,.122,'sawtooth');rush(.329,.126,195,2684);break;
+    case 'reversal':
+      for(let j=0;j<3;j++)rush(.116,.119,2887,461,.052*j,j*.56-.56);
+      tone(262,65,.268,.108,'triangle');break;
+    case 'opened':
+      rush(.204,.167,4587,614);tone(114,52,.391,.181);
+      [369,554,740].forEach((n,j)=>crystal(n,.093,j*.23-.23,j*.07));break;
+    case 'smashStar':
+      tone(129,43,.213,.141);rush(.119,.125,1679,395);
+      crystal(1174,.084,-.175);crystal(1566,.066,.235,.047);break;
+    case 'heartDrop':
+      [493,622,987].forEach((h,j)=>tone(h,h*1.013,.216,.103,'triangle',.109*j));break;
+    case 'lastHeart':
+      for(const dt of [0,.166])tone(93,52,.144,dt?.073:.109,'sine',dt);
+      break;
+    case 'melody':
+      tone(352*1.12246**[0,2,4,3,6,5,4,1,3][v%9],496,.182,.062,'triangle',0,.345*sin(v));break;
+    case 'charmFade':tone(1164,291,.196,.083,'sine');crystal(780,.047,.16,.088);break;
+    case 'bottleClink':crystal(991,.078,.073);tone(532,128,.067,.06,'triangle');break;
+    case 'burrow':
+      rush(.749,.162,885,223);for(let n=0;n<6;n++)impact('soil',.391,pick(-.411,.411));break;
+    case 'snack':
+      for(let j=0;j<3;j++){rush(.069,.122,4655,1977,j*.139);tone(442,228,.085,.077,'triangle',j*.139)}
+      break;
+    case 'vine':tone(242,576,.152,.096,'triangle');rush(.157,.088,881,3106);break;
+    case 'ringPhone':
+      for(const u of [0,.113,.391,.504]){
+       tone(686,695,.08,.063,'square',u);tone(914,876,.074,.054,'sine',u+.044)
+      }break;
+    case 'torrent':rush(.961,.246,v===3?340:822,4669,0,-.224,fx,.149);rush(.953,.161,3644,727,.571,.213);break;
+    case 'shatter':
+      rush(.413,.195,5559,734);
+      for(let i=0;i<8;i++)tone(1345*r+126*i,497,.16,.073,'triangle',i*.018,pick(-.671,.671));break;
+    case 'climax':
+      tone(123,36,.612,.234);rush(.67,.221,3119,167);
+      if(v)crystal(621,.119,.27,.273);
+      else tone(273,73,.637,.21,'triangle',.145);break;
+    case 'keyFall':
+      tone(695,406,.248,.082,'triangle');crystal(835,.074,.273,.058);
+      if(!v)rush(.279,.117,3431,1009,.031);break;
+    case 'callBoss':{
+     const [a,b]=[[271,403],[371,531],[116,156],[175,149],[93,65]][v];
+     for(let i=0;i<5;i++){
+      const n=(v===1?.851+.235*sin(i*1.72):1+i*.054);
+      tone(n*a,n*b,.126,.112,'triangle',i*.123,0,baby);
+      tone(n*a*2.39,n*b*2,.071,.036,'sine',i*.124,0,baby);
+     }
+     if(v===4){crystal(712,.088,0,.574);crystal(534,.085,0,.79)}
+     break;
+    }
+    case 'cue':
+     tone(244+v*45,372+v*53,.234,.102,'triangle');rush(.248,.104,285,1213);break;
+    case 'cast':
+     if(v===0){rush(.556,.249,714,4862);for(let i=0;i<7;i++)tone(381+77*i,744+80*i,.071,.062,'sine',.051*i,pick(-.61,.61))}
+     if(v===1){tone(467,812,.128,.077,'square');tone(692,173,.247,.111,'triangle',.086);rush(.263,.171,2170,641)}
+     if(v===2){for(const i of [0,.16]){rush(.138,.114,5782,1886,i);tone(1682,680,.08,.096,'triangle',i)}}
+     if(v===3){rush(.182,.214,1442,637);tone(343,219,.116,.188,'triangle');tone(1922,1271,.083,.051,'sine',.094)}
+     if(v===4){tone(126,46,.428,.216,'sine');tone(252,87,.294,.122,'triangle');rush(.326,.218,2481,261)}
+     break;
+    case 'disarm':
+     tone(882,1422,.093,.092,'triangle');crystal(1584,.067,.1,.063);
+     rush(.092,.082,4125,872);break;
+    case 'grenadeBoom':
+     rush(.132,.223,4344,320);tone(147,42,.342,.21,'sine');
+     rush(.478,.167,970,114,.051);tone(86,36,.562,.128,'triangle',.079);
+     for(const s of [-1,1])rush(.452,.076,671,1888,.111,s*.48);break;
+    case 'explosion':
+     rush(.337,.264,2612,128);tone(152,36,.357,.313);tone(78,39,.33,.173,'triangle',.036,.1);break;
+    case 'parry':
+     tone(165,683,.244,.118,'triangle');crystal(1067,.14);crystal(1567,.066,-.15,.082);rush(.192,.125,2701,433);break;
+    case 'punish':
+     tone(125*r,36,.146,.271);rush(.073,.25,2640,321);tone(367*r,126,.055,.188,'triangle');
+     if(v>1){tone(81,47,.283,.211);rush(.214,.159,2708,423,.042);crystal(774,.093,-.31,.026)}
+     break;
+    case 'ouch':
+     tone(475,171,.21,.133,'triangle',.026,0,baby);tone(615,293,.133,.071,'sine',.037,0,baby);
+     tone(145,53,.179,.172);rush(.16,.154,2109,718);break;
+    case 'healing':
+     for(let j=0;j<3;j++)crystal(624+j*206,.074,.115*j,j*.056);break;
+    case 'timber':
+      impact('wood',.66,-.16);rush(.13,.135,2449,346);
+      if(v>1)for(let i=0;i<4;i++){tone(267+i*48,91,.122,.083,'triangle',i*.053,pick(-.61,.61));rush(.069,.085,3221,1524,.054*i)}
+      break;
+    case 'seedWater':
+      for(let j=0;j<5;j++)tone(381+j*74,1071+114*j,.076,.056,'sine',j*.047,pick(-.29,.29));
+      rush(.338,.114,3854,1806);break;
+    case 'warningBell':
+     crystal(869,.102);crystal(744,.088,0,.206);break;
+    case 'landingBoss':
+     tone(124-v*9,44,.143,.11,'sine');rush(.118,.107,1594,371);break;
+    case 'fuse':
+     tone(v?960:738,v?648:994,.053,.074,'triangle');rush(.066,.065,5263,2338);break;
+    case 'falseBell':
+     crystal(523,.11);crystal(659,.106,.1,.132);crystal(784,.093,-.12,.294);
+     tone(1046,157,.563,.081,'triangle',.482);break;
+    case 'abyss':
+     rush(.582,.127,144,936);tone(96,42,.648,.161,'triangle');
+     tone(157,45,.417,.093,'sawtooth',.162);break;
+    case 'reignite':
+     tone(133,37,.719,.221);rush(.758,.191,2246,229);
+     for(const pan of [-.61,.61])rush(.643,.089,464,2689,.128,pan);
+     for(let j=0;j<4;j++)tone(79+j*17,44,.429,.073,'triangle',.116*j);break;
+    case 'recharge':
+     for(let j=0;j<8;j++)tone(144+39*j,212+43*j,.15,.044,'triangle',j*.085);
+     crystal(893,.072,0,.79);break;
+    case 'phaseUp':
+     tone(284,63,.492,.202,'triangle');rush(.611,.231,624,2345);crystal(622,.09,0,.264);break;
+    case 'defeat':
+     for(const [j,h] of [392,311,233,196].entries())tone(h,h*.913,.49,.14,'triangle',j*.244);break;
+    case 'victory':
+     for(const [j,h] of [392,523,659,784,1046].entries())crystal(h,.114,.34*sin(j),j*.129);
+     tone(196,196,.89,.091,'triangle',.3);break;
     case 'dribble':
       tone(161,54,.125,.23*v,'sine');tone(323,94,.049,.12*v,'triangle');rush(.042,.063*v,420,1630);break;
     case 'grass':tone(116,57,.091,.18*v,'sine');rush(.075,.104*v,1653,266);break;

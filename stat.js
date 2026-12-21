@@ -1,10 +1,10 @@
 'use strict';
 // Durées en secondes, distances en mètres. Jamais de coordonnées de téléportation.
-function AmberStat(warn){
+function AmberStat(warn,adventure){
  const key='amber-village-stat', data={
    time:0,distance:0,jump:0,dash:0,earned:0,spent:0,V:0,P:0,C:0,
    sown:0,waterings:0,harvests:0,gardenCoins:0,seedCost:0,
-   casinoCost:0,casinoPay:0,roulette:0,blackjack:0,slots:0,boxes:0,kept:0,
+   keyCost:0,lootCoins:0,casinoCost:0,casinoPay:0,roulette:0,blackjack:0,slots:0,boxes:0,kept:0,
    footTries:0,footWins:0,footCoins:0,footBest:0,steals:0,
    basketTries:0,basketWins:0,basketCoins:0,basketBest:0,dunks:0,swishes:0,threes:0
  };
@@ -59,9 +59,15 @@ function AmberStat(warn){
        ['Session en cours',time(session)],['Distance à pied',d.distance<1000?num(d.distance)+' m':(d.distance/1000).toFixed(2).replace('.',',')+' km'],
        ['Sauts',num(d.jump)],['Dashs',num(d.dash)],['Pièces gagnées',num(d.earned)],['Pièces dépensées',num(d.spent)]]];
      case 1:return ['Vestiaire','Achats',num(d.V+d.P+d.C),[
-       ['Visage et tête',num(d.V)],['Paires de chaussures',num(d.P)],['Cocons',num(d.C)],['Pièces dépensées',num(d.spent-d.seedCost-d.casinoCost)]]];
+       ['Visage et tête',num(d.V)],['Paires de chaussures',num(d.P)],['Cocons',num(d.C)],['Pièces dépensées',num(d.spent-d.seedCost-d.casinoCost-d.keyCost)]]];
      case 2:return ['Football','Buts',num(d.footWins),[
        ['Frappes',num(d.footTries)],['Réussite',pct('foot')],['Meilleure série',num(d.footBest)],['Interceptions',num(d.steals)],['Pièces gagnées',num(d.footCoins)]]];
+     case 6:{
+       const a=adventure(),sum=arr=>arr.reduce((v,n)=>v+n,0);
+       return ['Grotte','Victoires',num(sum(a.wins)),[
+        ...AmberGardiens.map((b,i)=>[b.name+'  × '+num(a.wins[i]),AmberTempsDuel(a.best[i])]),
+        ['Défaites',num(sum(a.lost))],['Pièces des coffres',num(d.lootCoins)]]];
+     }
      case 5:return ['Casino','Bilan en pièces',(d.casinoPay>d.casinoCost?'+':'')+num(d.casinoPay-d.casinoCost),[
        ['Mains terminées',num(d.blackjack)],['Roulette',num(d.roulette)],['Machine à sous',num(d.slots)],['Caisses ouvertes',num(d.boxes)],['Pièces versées',num(d.casinoCost)],['Pièces reçues',num(d.casinoPay)]]];
      case 4:return ['Potager','Récoltes',num(d.harvests),[

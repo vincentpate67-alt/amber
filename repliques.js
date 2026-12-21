@@ -1,5 +1,131 @@
 // Fichier automatique. Pour écrire les dialogues, ouvre le dossier Dialogues.
 const AmberDialogues={
+ "Arthur": {
+  "hello": [
+   "Bienvenue au refuge, Amber ! Pose tes bottes près du feu. Pas trop près. J’en suis à ma troisième paire.",
+   "Ah, enfin du renfort ! J’étais à deux doigts de… de finir mon goûter. Tu veux une clé ?",
+   "Silence ! Tu entends ce grondement derrière la porte dorée ? Moi non plus. Reste un peu, quand même."
+  ],
+  "returnWon": [
+   "{boss} ? Vaincu ? Évidemment. J’avais tout prévu, sauf la partie où tu réussis.",
+   "Et une victoire de plus ! Tu aurais vu ma parade au troisième coup. Comment ça, j’étais ici ?",
+   "{boss} a demandé une revanche. J’ai dit que tu étais occupée. Tu me dois une soupe."
+  ],
+  "returnLost": [
+   "Même moi, je me suis déjà fait avoir par {boss}. Une fois. Par semaine.",
+   "J’ai vu ton repli héroïque. Très belle sortie. Mon conseil pour {boss} est dans le carnet, en pause.",
+   "On souffle un peu ? La dernière fois que j’ai affronté {boss}, je me suis caché derrière le coffre."
+  ],
+  "returnFive": [
+   "Les cinq ! Même le prof ? Amber, je te nomme gardienne du refuge. Moi, je garde la soupe.",
+   "Cinq trophées et pas une place pour ma coupe de lancer de chaussette. Quelle injustice !"
+  ],
+  "returnPerfect": [
+   "Pas une égratignure contre {boss} ! Regarde ton trophée. J’ai astiqué les étoiles moi-même.",
+   "{boss} n’a même pas touché ta couverture. Tu voudras bien m’apprendre, quand les autres auront le dos tourné ?"
+  ],
+  "guardian": [
+   "Arthur, pour te servir ! J’ai vaincu treize dragons avec cette épée. Le quatorzième m’a demandé d’arrêter de raconter ça.",
+   "Je garde les cinq passages. Je suis aussi l’inventeur du repli héroïque. Ça ressemble beaucoup à une fuite, vu de dos."
+  ],
+  "origins": [
+   "Cinq portes, cinq mondes. Le feu au milieu, c’est ma cuisine. Les socles près des portes, c’est pour tes trophées.",
+   "Écoute la roche. Une chanson, des cisailles, une craie qui grince… Chaque porte donne sur un duel. Le feu, lui, donne sur ma soupe."
+  ],
+  "keyring": [
+   "Choisis la couleur qui te plaît. Tu peux avoir plusieurs clés, même de la même couleur. Une par victoire !",
+   "On peut commencer par la dorée. Personnellement, j’attends que le professeur soit en vacances."
+  ],
+  "trial": [
+   "Approche avec la bonne clé et franchis la porte. Maintiens le clic droit pour garder ton adversaire en vue. Saute au-dessus des ondes et fonce à travers le danger avec un dash. Si tu gagnes, ta clé disparaît et ton coffre t’attend au camp. Si tu perds, elle descend d’un rang. La verte se brise.",
+   "Quand sa garde cède, enchaîne les coups de poing ! Une seule charge au sol par ouverture. Au coffre, E pour vendre. Avec Inventaire, F te permet de garder un objet. Les objets restent ici tant que tu ne les touches pas."
+  ],
+  "guardianBye": [
+   "Que le courage t’accompagne ! Le mien reste ici. Il surveille le feu.",
+   "Je te couvre ! D’ici, j’ai une vue imprenable sur… les provisions."
+  ]
+ },
+ "Gardiens": {
+  "idol": [
+   "Cette chanson est pour toi !",
+   "Tout le monde avec moi !",
+   "Encore un rappel ? Je suis à sec…",
+   "J’ai comme une envie de bis !",
+   "Tout le monde avec moi !",
+   "Même refrain ? Je connais !",
+   "À toi le micro !",
+   "Une seconde… mon souffle !"
+  ],
+  "tahmed": [
+   "Manette branchée. Poulet croustillant. Prêt !",
+   "Deuxième manche, vitesse turbo !",
+   "Attends… J’ai de la sauce sur les boutons.",
+   "On se refait une partie ?",
+   "Deuxième manche, vitesse turbo !",
+   "Tu joues avec un bouton ?",
+   "Je passe sous la carte !",
+   "Ma manette !"
+  ],
+  "hamta": [
+   "Tu marches sur mes semis !",
+   "Tipus ! Apporte le grand sécateur !",
+   "Arrose les tomates en partant…",
+   "Beau planté. Mauvais atterrissage.",
+   "Tipus ! Apporte le grand sécateur !",
+   "Encore ? Ça tasse la terre !",
+   "Ça va bourgeonner !",
+   "Mes pauvres semis…"
+  ],
+  "victor": [
+   "Ma mère a dit de rentrer avant la marée !",
+   "Mon barrage, mes règles !",
+   "Trois mille jeux et je perds à celui-là…",
+   "Pause Plancoët. On remet ça ?",
+   "Même sans boulot, je fais des heures sup’ !",
+   "J’ai vu venir le coup !",
+   "Oui, maman ? Deux minutes !",
+   "Il était garanti, ce barrage !"
+  ],
+  "allard": [
+   "Au premier rang, toi !",
+   "Voyons si vous suivez le cours !",
+   "Vingt sur vingt. Ne le répétez pas.",
+   "Vous me referez cet exercice.",
+   "La récréation est terminée !",
+   "Anticiper. Première leçon.",
+   "Aujourd’hui, on passe à l’ébullition !",
+   "Ce n’était pas prévu…",
+   "La cloche a sonné…",
+   "QUI A DIT QUE LE COURS ÉTAIT FINI ?"
+  ]
+ },
+ "Conseils": {
+  "idol": [
+   "Renvoie sa bouteille d’un coup de poing.",
+   "Frappe sa bouteille juste avant le contact. Quand il chancelle, enchaîne les coups de poing !",
+   "Il renvoie la bouteille ! Vole-la d’un coup chargé ou frappe-la deux fois. Tourne le dos aux cœurs roses pour les dissiper."
+  ],
+  "tahmed": [
+   "Esquive sa ruée et frappe-le en mouvement.",
+   "Attaque en sautant ou prends-le de côté pendant sa ruée. Éclate une pastèque au poing, puis attire-le sur la peau.",
+   "Il rebondit sur les murs. Décale-toi une deuxième fois. Frappe-le avant qu’il mange pour l’empêcher de se soigner."
+  ],
+  "hamta": [
+   "Coupe ses racines pour le faire plier.",
+   "Frappe tous les bourgeons. Ils libèrent du pollen puis repoussent si tu les laisses éclore. Écrase-les pour rebondir.",
+   "Tipus accélère la pousse. Écarte-le ou coupe les bourgeons avant qu’il ne les arrose. Le dernier fait plier Hamta."
+  ],
+  "victor": [
+   "Brise toutes les planches du barrage.",
+   "Le barrage l’entoure. Trois coups de poing ou un coup chargé brisent une planche. Attaque Victor avant qu’il répare !",
+   "Frappe une grenade pour la désamorcer. Sinon sors du cercle puis saute l’onde de choc qui s’en échappe."
+  ],
+  "allard": [
+   "Seul son cou est vulnérable.",
+   "Saute pour lui frapper le cou. Après sa plongée, le cou reste bas et subit plus de dégâts. Écrase-le avec Ctrl en plein saut !",
+   "Saute au-dessus du cou pendant le balayage. Après une double inspection, frappe entre sa tête et ses épaules. Gare aux ondes !"
+  ]
+ },
  "Charles": {
   "hello": [
    "AMBER ! Ah pardon, réflexe de scène. Moi, c’est Charles. T’es prête à faire trembler les grelots ?",
@@ -20,24 +146,24 @@ const AmberDialogues={
    "Un numéro paie ×36. Rouge, noir, pair, impair ou une moitié du tapis, c’est ×2. Une douzaine ou une colonne, ×3. Le zéro joue en solo !"
   ],
   "reels": [
-   "Une mise et tout joue ! Aligne trois symboles en ligne, en colonne ou en diagonale. Les étoiles servent de jokers et les gains se cumulent."
+   "Une mise pour toute la grille ! Trois symboles identiques en ligne, en colonne ou en diagonale. Même les étoiles jouent entre elles. Si tu fais plusieurs trios, leurs gains s’ajoutent !"
   ],
   "box": [
    "Une caisse coûte 10 pièces. Sans l’appli, ton lot est vendu aussitôt. Avec elle tu peux aussi le garder. Les objets sont juste pour la collection.",
    "Le portable ouvre des caisses de babioles. J’ai déjà vu un canard en or. Il était mieux coiffé que moi."
   ],
   "clubApp": [
-   "Pour {tarif} pièces, je t’installe Casino une fois pour toutes. Tu pourras garder tes trouvailles, les regarder et les revendre depuis ton téléphone."
+   "Pour {tarif} pièces, je t’installe Inventaire. Garde tes trouvailles du casino et des duels, regarde-les et revends-les depuis ton téléphone."
   ],
   "clubBye": [
    "À plus, petite légende ! Fais du bruit dans la neige !",
    "La bise à Porto ! Et dis-lui de me rendre ma guitare."
   ],
   "clubReady": [
-   "Tadaaa ! Casino est sur ton téléphone. La prochaine caisse te laissera le choix."
+   "Tadaaa ! Inventaire est sur ton téléphone. Le petit sac, là ! Pour les objets au refuge, appuie sur E pour vendre ou F pour garder."
   ],
   "clubCheck": [
-   "Regarde dans ton téléphone, le jeton rouge. Ta collection est déjà là !"
+   "Regarde dans ton téléphone, le sac à dos. Ta collection est déjà là !"
   ],
   "clubShort": [
    "Il te manque {reste}. Un panier, quelques récoltes… et tu reviens me voir."
@@ -89,7 +215,8 @@ const AmberDialogues={
   ],
   "gardenHow": [
    "Achète une graine, je la plante. Le temps passe même quand le jeu est fermé. À 100 %, approche-toi et appuie sur E. Tu touches tes pièces et le carré se libère.",
-   "Un sachet prend un carré. Tu en as neuf. À 100 %, récolte avec E. Tu peux aussi revenir dans trois hivers, rien ne fane ici."
+   "Un sachet prend un carré. Tu en as neuf. À 100 %, récolte avec E. Tu peux aussi revenir dans trois hivers, rien ne fane ici.",
+   "Les orties sont pressées. Le perce-neige, lui, prend sa journée. Regarde le bénéfice par heure, tu verras qui travaille le plus !"
   ],
   "gardenWater": [
    "Prends mon arrosoir ici ou sur l’établi dehors. Place un carré devant toi et clique à gauche. Ça fait gagner cinq secondes à la plante. Laisse-moi trois secondes entre deux averses, tout de même !"
@@ -120,11 +247,13 @@ const AmberDialogues={
   ],
   "rules": [
    "Pose la balle avec Tab, pousse-la du pied ou reprends-la avec E. Vise au clic droit, charge au gauche et relâche pour frapper. Passe le milieu et je te fonce dessus !",
-   "Je défends la cage marquée d’une étoile. Tu peux me sauter par-dessus ou me tacler avec un dash accroupi. Si tu rates, tu peux refrapper. Si je l’attrape, je te le renvoie au centre."
+   "Je défends la cage marquée d’une étoile. Tu peux me sauter par-dessus ou me tacler avec un dash accroupi. Si tu rates, tu peux refrapper. Si je l’attrape, je te le renvoie au centre.",
+   "Deux fois la même lucarne ? La troisième, j’y serai peut-être déjà. Même chose pour tes tacles, Amber !"
   ],
   "winnings": [
    "Trois pièces par but. Une lucarne, un lob, un tour complet… les multiplicateurs se combinent ! Sans visée, tu doubles la mise !",
-   "Trois pièces par but. Dans ma surface, c’est ×1,5. Et sans visée, encore ×2. Il faudra d’abord me passer !"
+   "Trois pièces par but. Dans ma surface, c’est ×1,5. Et sans visée, encore ×2. Il faudra d’abord me passer !",
+   "Trois pièces de base. Si tu marques depuis le rectangle blanc devant la cage opposée, c’est ×1,25. D’un but à l’autre !"
   ],
   "sportBye": [
    "À plus ! Fais gaffe au verglas devant la boutique.",
@@ -154,8 +283,8 @@ const AmberDialogues={
    "Tu peux tirer en sautant. Près du cercle, un clic en plein saut et tu dunkes ! Et tu peux viser les deux paniers."
   ],
   "winnings": [
-   "Une pièce dans la raquette orange, deux à mi-distance, trois au-delà de l’arc. Sans visée, c’est le double, sauf pour les dunks !",
-   "De une à trois pièces selon la ligne de tir. Un tir sans visée vaut le double. Un dunk, c’est toujours une pièce !"
+   "Deux pièces dans la raquette, trois à mi-distance et cinq derrière l’arc. Sans visée, tu doubles le gain, sauf sur un dunk !",
+   "Un dunk, c’est deux pièces. Pour les tirs à un, deux et trois points, tu gagnes deux, trois et cinq pièces. Sans viser, c’est le double !"
   ],
   "sportBye": [
    "À plus, Amber. Les lacets bien serrés, hein !",
@@ -169,7 +298,7 @@ const AmberDialogues={
    "Bienvenue à la boutique ! Fais comme chez toi. Enfin, laisse-moi le comptoir."
   ],
   "coins": [
-   "Derrière le sapin, prends à gauche pour le foot et à droite pour le basket. Demande le ballon au joueur ! Trois pièces par but, une à trois par panier.",
+   "Derrière le sapin, foot à gauche et basket à droite. Prends le ballon près du banc avec E ou demande-le au joueur. Trois pièces par but et deux à cinq par panier !",
    "Pour gagner des pièces, explore les alentours du sapin. Les activités du village te rapporteront de quoi remplir ta tirelire !",
    "Va te balader sur la place. Les activités du village, c’est le meilleur moyen de gagner des pièces. Et de te réchauffer les pieds !"
   ],
@@ -191,6 +320,26 @@ const AmberDialogues={
   ]
  },
  "Amber": {
+  "guardian": [
+   "Et toi, t’es qui ?",
+   "C’est toi le grand chevalier ?"
+  ],
+  "origins": [
+   "C’est quoi, cet endroit ?",
+   "Qu’est-ce qu’il y a derrière ces portes ?"
+  ],
+  "keyring": [
+   "Montre-moi tes clés !",
+   "Je voudrais tenter ma chance."
+  ],
+  "trial": [
+   "Comment ça marche, les combats ?",
+   "Tu as un conseil avant que j’y aille ?"
+  ],
+  "guardianBye": [
+   "À plus, Arthur !",
+   "Garde-moi une place près du feu."
+  ],
   "rock": [
    "Et toi, tu joues dans quel groupe ?"
   ],
@@ -210,7 +359,7 @@ const AmberDialogues={
    "Et ton ordinateur ?"
   ],
   "clubApp": [
-   "Tu peux m’installer ton appli ?"
+   "Tu peux m’installer Inventaire ?"
   ],
   "clubBye": [
    "Je file, Charles !"
@@ -383,13 +532,17 @@ const AmberDialogues={
   ]
  },
  "Choix": {
+  "guardian": "T’es qui ?",
+  "origins": "C’est où, ici ?",
+  "keyring": "Acheter des clés",
+  "trial": "Les combats",
   "rock": "T’es qui ?",
   "games": "Comment jouer ?",
   "tables21": "Blackjack",
   "wheel": "Roulette",
   "reels": "Machine à sous",
   "box": "Caisses",
-  "clubApp": "Appli Casino",
+  "clubApp": "Appli Inventaire",
   "clubBuy": "Installer · {tarif} pièces",
   "clubBack": "Retour",
   "cocoa": "Chocolat chaud",

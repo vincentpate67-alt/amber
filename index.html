@@ -13,7 +13,8 @@
 <link rel="stylesheet" href="sports.css?v=3d284947be03">
 <link rel="stylesheet" href="photos.css?v=1d29bde3ff98">
 <link rel="stylesheet" href="jardin.css?v=e8b7c5db1d5e">
-<link rel="stylesheet" href="casino.css?v=8e8c58f8e77d">
+<link rel="stylesheet" href="casino.css?v=32d359860d52">
+<link rel="stylesheet" href="grotte.css?v=a4509c5a139c">
 </head>
 <body data-mode="title">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -336,7 +337,7 @@
    <button id="resetUnlock" aria-label="Étoile d’Amber" type="button"><svg viewBox="0 0 16 16"><use href="#starlet"/></svg></button>
    <button id="resetButton" type="button" hidden>Réinitialiser la progression</button>
    <div id="resetConfirm" hidden>
-    <p>Effacer les pièces, les achats, les favoris, la tenue d’Amber, le potager, les applis Jardin et Casino, la collection du casino, les parties et toutes les statistiques sur ce navigateur ? Cette action est définitive.</p>
+    <p>Effacer les pièces, les achats, les favoris, la tenue d’Amber, le potager, les applis Jardin et Inventaire, la collection, les clés, les trophées, les coffres, les parties en cours et toutes les statistiques sur ce navigateur ? Cette action est définitive.</p>
     <div><button id="resetCancel" type="button">Annuler</button><button id="resetYes" type="button">Tout effacer</button></div>
    </div>
    <div id="resetResult" role="status" hidden></div>
@@ -349,63 +350,73 @@
 <noscript>Active JavaScript pour jouer.</noscript>
 <script>window.addEventListener('error',function(e){let el=document.getElementById('loading');el.hidden=false;el.querySelector('span').textContent='Le jeu a rencontré un souci. '+(e.message||'Vérifie que tous les fichiers sont présents.')})</script>
 <script src="three.min.js?v=170c6789f432"></script>
-<script src="motion.js?v=09917c305e49"></script>
+<script src="motion.js?v=4cb784f5921e"></script>
 <script src="atelier.js?v=598c04d13ae1"></script>
 <script src="hiver.js?v=2161bfa6a928"></script>
 <script src="paquets.js?v=0206e333a023"></script>
 <script src="chalets.js?v=6935d7c2d236"></script>
 <script src="rougegorges.js?v=b91ac4da7761"></script>
-<script src="terrains.js?v=fed03eda53d9"></script>
-<script src="joueurs.js?v=570e76a7c0e9"></script>
-<script src="ballons.js?v=8da74d1e5226"></script>
-<script src="stat.js?v=0a53fbcf3aed"></script>
-<script src="sports.js?v=d299948f12a9"></script>
+<script src="terrains.js?v=e660bfaf562d"></script>
+<script src="joueurs.js?v=bb213b061174"></script>
+<script src="ballons.js?v=4c1c273a118f"></script>
+<script src="stat.js?v=0964098e4094"></script>
+<script src="sports.js?v=3bd9130ca25b"></script>
 <script src="cretes.js?v=946ffb19ff62"></script>
 <script src="scenery.js?v=73878b6e88b7"></script>
 <script src="tenues.js?v=290672a69590"></script>
 <script src="decor-boutique.js?v=c32ff1c50adb"></script>
 <script src="jacobin.js?v=8e6ada8d9364"></script>
 <script src="vitrine.js?v=1176b1b73986"></script>
-<script src="boutique.js?v=61d62835f137"></script>
-<script src="avatar.js?v=cbc5a63a53ee"></script>
+<script src="boutique.js?v=84b84b63b43d"></script>
+<script src="avatar.js?v=f1aa5a74e37e"></script>
 <script src="poudreuse.js?v=d6fd8403a05b"></script>
-<script src="effects.js?v=7004a73ffcfa"></script>
+<script src="effects.js?v=c11d6d72c40b"></script>
 <script src="bibliotheque.js?v=7defc29b35b6"></script>
 <script src="catalogue.js?v=0990253cc97c"></script>
 <script src="wallpaper.js?v=49c4571dd754"></script>
 <script src="aboubatify.js?v=c9162afbf4ce"></script>
-<script src="telephone.js?v=241d5e052bf8"></script>
+<script src="telephone.js?v=31f5033ec426"></script>
 <script src="titre.js?v=149e114ce561"></script>
 <script src="hud.js?v=77487d6708c7"></script>
 <script src="porto.js?v=b8a0009ea66e"></script>
 <script src="promenade.js?v=006fe0f6b7f1"></script>
-<script src="repliques.js?v=7acefa956015"></script>
+<script src="repliques.js?v=5332b28318ec"></script>
 <script src="cadeaux.js?v=ea7b60d60154"></script>
-<script src="dialogue.js?v=70ca467aa019"></script>
+<script src="dialogue.js?v=d306d1528f9b"></script>
 <script src="album.js?v=ec1a0cb97b9d"></script>
 <script src="mercerie.js?v=6ae0731f1d75"></script>
-<script src="clic.js?v=50df709298b7"></script>
+<script src="clic.js?v=4ce739751cab"></script>
 <script src="bancs.js?v=3765a3487970"></script>
 <script src="boules.js?v=da76342c8d00"></script>
-<script src="plantes.js?v=16ce0d3ba70b"></script>
-<script src="recoltes.js?v=ea93007a4621"></script>
+<script src="plantes.js?v=77b182a1ea0d"></script>
+<script src="recoltes.js?v=24d9e96c3f2f"></script>
 <script src="maison.js?v=2120bb90a416"></script>
 <script src="antoine.js?v=ab5db340fc4d"></script>
 <script src="parcelles.js?v=a00647b85949"></script>
-<script src="potager.js?v=2bb58380c15e"></script>
-<script src="graineterie.js?v=f0a95ba08aff"></script>
-<script src="appli-jardin.js?v=87b3dddc70a7"></script>
-<script src="jetons.js?v=d30ef6c9480a"></script>
+<script src="potager.js?v=a9610c34321b"></script>
+<script src="graineterie.js?v=ac537b0ccf70"></script>
+<script src="appli-jardin.js?v=5e3f82328920"></script>
+<script src="jetons.js?v=aa17ac8e7774"></script>
 <script src="relief.js?v=4c0897a368e7"></script>
 <script src="enseigne.js?v=2a1048370ab5"></script>
-<script src="breloques.js?v=0f1bd43b0739"></script>
+<script src="breloques.js?v=9c5684adb770"></script>
 <script src="charles.js?v=1deaa3085792"></script>
 <script src="salon.js?v=45a2bc5eddeb"></script>
-<script src="tables.js?v=28f934821211"></script>
+<script src="tables.js?v=c3754ab18775"></script>
 <script src="eclats.js?v=015fcff7d212"></script>
-<script src="tapis.js?v=7c05f4a4b330"></script>
+<script src="tapis.js?v=5dc18b3caa74"></script>
 <script src="casino.js?v=79d25756be2c"></script>
 <script src="express.js?v=c1cba4e09bb3"></script>
 <script src="biscotte.js?v=547234a30caa"></script>
-<script src="game.js?v=7675870c26c6"></script>
+<script src="aventure.js?v=afe2ac0834bd"></script>
+<script src="taillerie.js?v=8980b764e887"></script>
+<script src="chevaliers.js?v=26c2b197e8c9"></script>
+<script src="refuge.js?v=6da38028cb6f"></script>
+<script src="arenes.js?v=039bd62c87d0"></script>
+<script src="duel.js?v=d4cab116d361"></script>
+<script src="spectacle.js?v=440a8b99d35d"></script>
+<script src="grimoire.js?v=0c3977c217f1"></script>
+<script src="butin.js?v=d1a6c0a25c23"></script>
+<script src="grotte.js?v=6acd38246a65"></script>
+<script src="game.js?v=308f53db8c2c"></script>
 </body></html>

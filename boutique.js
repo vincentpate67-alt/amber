@@ -13,7 +13,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  try{
    const data=JSON.parse(localStorage.getItem(keyName));
    if(data&&Array.isArray(data.owned)){
-     hooks.plantation.load(data.garden);hooks.cash.load(data.casino);
+     hooks.plantation.load(data.garden);hooks.cash.load(data.casino);hooks.quest.load(data.cave);
      if(Number.isSafeInteger(data.coins)&&data.coins>=0)coins=data.coins;
      for(const id of data.owned)if(typeof id==='string'&&Object.hasOwn(byId,id))owned.add(id);
      if(Array.isArray(data.favorites))for(const id of data.favorites)if(owned.has(id))favorites.add(id);
@@ -25,7 +25,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }catch{unsaved=true}
  function save(p,transaction=false){
    const last=coins;coins=p.coins;
-   try{localStorage.setItem(keyName,JSON.stringify({coins,garden:hooks.plantation.data,casino:hooks.cash.data,owned:[...owned],outfit,favorites:[...favorites]}));unsaved=false}
+   try{localStorage.setItem(keyName,JSON.stringify({coins,garden:hooks.plantation.data,casino:hooks.cash.data,cave:hooks.quest.data,owned:[...owned],outfit,favorites:[...favorites]}));unsaved=false}
    catch{unsaved=true;if(transaction)coins=last}
    return !unsaved;
  }
@@ -317,7 +317,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }
  function erase(p){
    // Settings belong to a separate store.
-   hooks.cash.load(null);hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
+   hooks.cash.load(null);hooks.quest.load(null);hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
    for(const id of Object.values(defaults))owned.add(id);
    p.coins=0;save(p);restore(p);sort=page=0;only=false;category='V';return !unsaved;
  }

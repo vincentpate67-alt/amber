@@ -14,7 +14,7 @@ function AmberPlantation(commit){
    const i=empty();
    if(i<0||!Object.hasOwn(Herbier.byId,id))return -1;
    const type=Herbier.byId[id];
-   return replace(i,{id,end:now+type.ms,seen:false},-type.cost,'sown')?i:-1;
+   return replace(i,{id,end:now+type.ms,seen:false,tarif:2},-type.cost,'sown')?i:-1;
  }
  function install(){
    if(state.installed)return false;
@@ -32,7 +32,7 @@ function AmberPlantation(commit){
  function harvest(i,now=Date.now()){
    const bed=state.beds[i];
    if(!bed||Herbier.remaining(bed,now))return null;
-   const type=Herbier.byId[bed.id];
+   const type=Herbier.crop(bed);
    return replace(i,null,type.price,'harvests')?type:null;
  }
  function report(now=Date.now()){

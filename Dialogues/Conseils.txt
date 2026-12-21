@@ -1,0 +1,25 @@
+# Les trois lignes sont la fiche de la clé et les conseils des phases I puis II et III.
+[Super Idol]
+Renvoie sa bouteille d’un coup de poing.
+Frappe sa bouteille juste avant le contact. Quand il chancelle, enchaîne les coups de poing !
+Il renvoie la bouteille ! Vole-la d’un coup chargé ou frappe-la deux fois. Tourne le dos aux cœurs roses pour les dissiper.
+
+[Tahmed]
+Esquive sa ruée et frappe-le en mouvement.
+Attaque en sautant ou prends-le de côté pendant sa ruée. Éclate une pastèque au poing, puis attire-le sur la peau.
+Il rebondit sur les murs. Décale-toi une deuxième fois. Frappe-le avant qu’il mange pour l’empêcher de se soigner.
+
+[Hamta]
+Coupe ses racines pour le faire plier.
+Frappe tous les bourgeons. Ils libèrent du pollen puis repoussent si tu les laisses éclore. Écrase-les pour rebondir.
+Tipus accélère la pousse. Écarte-le ou coupe les bourgeons avant qu’il ne les arrose. Le dernier fait plier Hamta.
+
+[Victor]
+Brise toutes les planches du barrage.
+Le barrage l’entoure. Trois coups de poing ou un coup chargé brisent une planche. Attaque Victor avant qu’il répare !
+Frappe une grenade pour la désamorcer. Sinon sors du cercle puis saute l’onde de choc qui s’en échappe.
+
+[Allard]
+Seul son cou est vulnérable.
+Saute pour lui frapper le cou. Après sa plongée, le cou reste bas et subit plus de dégâts. Écrase-le avec Ctrl en plein saut !
+Saute au-dessus du cou pendant le balayage. Après une double inspection, frappe entre sa tête et ses épaules. Gare aux ondes !

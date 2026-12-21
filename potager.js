@@ -388,7 +388,7 @@ function AmberJardin(T,scene,outside,plaza,camera,avatar,fx,audio,plantation,hoo
      }
      slot.x=x;slot.z=z;slot.lift=lift;slot.third=avatar.root.visible;
      if(slot.flat)slot.angle=p.z< -5.216?PI:0;
-     const crop=kind==='pick'?Herbier.byId[plantation.data.beds[i].id]:null;
+     const crop=kind==='pick'?Herbier.crop(plantation.data.beds[i]):null;
      prompt={slot,label,crop,index:i,key:'garden/'+id+label+(crop?.id||'')};
    }
    return !!q;

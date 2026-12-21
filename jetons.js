@@ -13,6 +13,10 @@ const AmberJeux=(()=>{
  const items=lots.flatMap(([label,weight,prices,names],tier)=>names.map((name,i)=>({
   id:tier*4+i,name,label,tier,color:couleurs[tier],price:prices[i],weight:weight/4,shape:name.split(' ')[0]
  })));
+ // Souvenirs du dernier gardien. Poids nul dans la caisse du casino.
+ ['Heaume de l’aube','Égide de givre','Lame du zénith'].forEach((name,i)=>items.push({
+  id:20+i,name,label:'Relique',tier:5,color:'#90fff2',price:[1420,1650,2000][i],weight:0,shape:'Relique'
+ }));
  const roll=n=>Math.floor(Math.random()*n);
  function draw(ticket=roll(10000)){
   for(const item of items)if((ticket-=item.weight)<0)return item;
@@ -46,19 +50,17 @@ const AmberJeux=(()=>{
  },0);
 
  // Un tirage paie les huit alignements, pour une seule mise.
- // L’étoile complète un trio. Trois étoiles ne comptent qu’une fois.
  const symbols=['Cerises','Citron','Cloche','Diamant','Sept','Étoile'];
- const factors=[1,1,2,4,7,15];
+ const factors=[2,3,4,5,7,10];
  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[6,4,2]];
- const star=5;
- // 30 positions équiprobables par case. Retour moyen, mise comprise,
- // 8 × (511 + 511 + 342×2 + 215×4 + 124×7 + 15) / 30³ = 1,02193.
- const stops=[7,7,6,5,4,1].flatMap((weight,id)=>Array(weight).fill(id));
+ // 8 × (9³×2 + 7³×3 + 5³×4 + 4³×5 + 3³×7 + 2³×10) / 30³.
+ // L’espérance brute vaut 1,05956 même quand les trios se croisent.
+ const stops=[9,7,5,4,3,2].flatMap((weight,id)=>Array(weight).fill(id));
  function slots(grid=Array.from({length:9},()=>stops[roll(stops.length)])){
   const wins=[];
   lines.forEach((line,i)=>{
-   const a=line.map(j=>grid[j]),kind=a.find(x=>x!==star)??star;
-   if(a.every(x=>x===star||x===kind))wins.push({line:i,kind,pay:factors[kind]});
+   const [a,b,c]=line,kind=grid[a];
+   if(kind===grid[b]&&kind===grid[c])wins.push({line:i,kind,pay:factors[kind]});
   });
   return {grid,wins,mult:wins.reduce((s,w)=>s+w.pay,0)};
  }
@@ -130,7 +132,7 @@ const AmberJeux=(()=>{
   while(g.turn<g.hands.length&&(g.hands[g.turn].stop||score(g.hands[g.turn].cards)>=21))g.turn++;
   if(g.turn>=g.hands.length)finish(g);
  }
- return {items,lots,draw,roll,wheel,red,bets,outside,total,payout,slots,symbols,lines,rank,score,actions,advance,deal};
+ return {items,lots,draw,roll,wheel,red,bets,outside,total,payout,slots,symbols,factors,lines,rank,score,actions,advance,deal};
 })();
 
 function AmberCaisse(commit,balance){

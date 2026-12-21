@@ -236,28 +236,47 @@ function AmberTables(T,B,scene,toys,npc,audio){
   gem.material=B.mat(lit>.5?0xfff89e:berry,false);
   gem.scale.setScalar(.063+.022*lit+.026*sin(lit*PI))
  }
- const colors=['#d42d54','#ffd04f','#ffb229','#4baad9','#ef3651','#fbcd41'];
+ // Une seule série de sprites pour la grille, la légende et les résultats.
+ const sprites=[
+   [["#397642","#83ce58","#922143","#e82b50","#ff7181","#fff6cf"],[
+    '        11  ','      11221 ','     11 1221','     11  11 ',
+    '    1  1    ','   1    1   ','  444  444  ',' 46554 4654 ',
+    '446544446544','344443344443',' 3443  3443 ','  33    33  ']],
+   [["#128463","#77ca55","#ab692f","#ffb127","#ffe842","#fffbd3"],[
+    '       11   ','       1211 ','     4451221','   45555511 ',
+    '  455655554 ',' 4556555544 ',' 4565555543 ',' 4555555443 ',
+    ' 455555443  ',' 45544433   ',' 444333     ','  33        ']],
+   [["#934131","#d06527","#ff9e38","#fffecc","#ffe37f","#ef8031"],[
+    '     33     ','     11     ','    5555    ','   344533   ',
+    '  34433332  ','  34333332  ','  34333332  ','  33333332  ',
+    ' 3333333322 ',' 5555555555 ',' 1111111111 ','     22     ']],
+   [["#403394","#305fde","#198fea","#36d6ff","#a9fbff","#ffffff"],[
+    '            ','   555555   ','  65433454  ',' 6444333444 ',
+    '555555555544',' 3443333342 ','  34333342  ','   243342   ',
+    '    2442    ','     44     ','     22     ','            ']],
+   [["#732181","#ba2b90","#fa3da8","#ff91e1","#fff7cd","#662f7c"],[
+    ' 4444444444 ',' 3555533333 ',' 3333333322 ',' 3211123221 ',
+    ' 1   43221  ','     3321   ','    43321   ','    3321    ',
+    '   43321    ','   3321     ','   3321     ','   1111     ']],
+   [["#006967","#049787","#27cd9c","#7af4b5","#edffc2","#e1ffa3"],[
+    '     44     ','     43     ','    4532    ','    5532    ',
+    '444455333333',' 3555333332 ','  33333322  ','   333332   ',
+    '  33333322  ','  332  322  ','  32    21  ','  1      1  ']]
+ ].map(([palette,rows])=>{
+   const tile=document.createElement('canvas');
+   tile.width=tile.height=16;
+   const c=tile.getContext('2d');
+   rows.forEach((row,y)=>[...row].forEach((v,x)=>{
+     if(+v)rect(c,x+1,y+1,3,3,ink)
+   }));
+   rows.forEach((row,y)=>[...row].forEach((v,x)=>{
+     if(+v)rect(c,x+2,y+2,1,1,palette[v-1])
+   }));
+   return tile;
+ });
  function symbol(c,id,x,y,size){
-  c.save();c.translate(x,y);c.scale(size/64,size/64);
-  if(id===0){
-   for(const s of [-1,1]){
-    c.strokeStyle=green;c.lineWidth=5;c.beginPath();c.moveTo(s*13,8);c.lineTo(5,-22);c.stroke();
-    dot(c,13*s,10,14,ink);dot(c,13*s,9,12,red);dot(c,13*s-4,5,4,cream)
-   }rect(c,4,-25,19,8,green)
-  }else if(id===1){c.rotate(-.64);c.scale(1.16,.842);dot(c,0,0,23,ink);dot(c,0,0,20,'#ffb825');dot(c,2,-3,16,'#ffe43b');rect(c,-9,-11,16,5,cream);rect(c,19,-9,7,12,green)}
-  else if(id===2){
-   dot(c,0,19,8,ink);dot(c,0,-19,7,ink);
-   for(let i=0;i<2;i++){const w=18-4*i;dot(c,0,-4,w,i?gold:ink);rect(c,-w,-4,w*2,21,i?'#ffb427':ink);rect(c,-w-6,9,2*w+12,i?6:11,i?gold:ink)}
-   rect(c,-9,-10,5,15,cream)
-  }else if(id===4){text(c,'7',1,5,82,ink);text(c,'7',0,0,76,'#ef2547')}
-  else{
-   const sides=id===3?4:10;
-   c.beginPath();
-   for(let i=0;i<sides;i++){const a=i*TAU/sides,r=id===3?25:i%2?14:28;c.lineTo(sin(a)*r,-cos(a)*r)}
-   c.closePath();c.lineWidth=4;c.strokeStyle=ink;c.stroke();c.fillStyle=colors[id];c.fill();
-   rect(c,-4,-11,5,9,cream)
-  }
-  c.restore()
+   const w=Math.round(size);
+   c.drawImage(sprites[id],Math.round(x-w/2),Math.round(y-w/2),w,w)
  }
  const lcd=paint(360,225,()=>{}),slotCtx=lcd.map.image.getContext('2d');
  panel(scene,lcd,-5.7,1.991,4.087,1.98,1.252);
@@ -304,7 +323,7 @@ function AmberTables(T,B,scene,toys,npc,audio){
  const idle={grid:[1,5,4,0,2,5,4,3,0],wins:[]};
  function reels(res,t){
   if(!t){from=lever.rotation.x;moving=true;shine=stopped=0}
-  const c=slotCtx;rect(c,0,0,360,225,ink);
+  const c=slotCtx;c.imageSmoothingEnabled=false;rect(c,0,0,360,225,ink);
   const flashing=res.wins.length&&t>2.44;
   const settled=flashing?e((t-2.44)/.31):0;
   const hit=flashing?new Set(res.wins.flatMap(w=>J.lines[w.line])):null;
@@ -334,23 +353,30 @@ function AmberTables(T,B,scene,toys,npc,audio){
     rect(c,x+3,220-j*5,114,5,'rgba(87,23,59,'+(.35-j*.053)+')')
    }
   }
-  // Après le dernier arrêt, relier uniquement les trios gagnants.
+  // Les traits restent dans les intervalles pour ne jamais barrer un symbole.
   if(flashing){
    const progress=settled;
    const cx=k=>60+120*(k%3),cy=k=>37.5+75*floor(k/3);
    c.save();c.lineCap='round';
-   for(const {line} of res.wins){
-    const path=J.lines[line],[from,,to]=path;
-    c.beginPath();c.moveTo(cx(from),cy(from));
-    c.lineTo(cx(from)+(cx(to)-cx(from))*progress,cy(from)+(cy(to)-cy(from))*progress);
-    c.strokeStyle='#6920449c';c.lineWidth=7;c.stroke();
-    c.strokeStyle='#fff477';c.lineWidth=3;c.stroke()
-   }
    c.globalAlpha=progress;
    for(const k of hit){
     const x=cx(k)-53,y=cy(k)-35;
     c.lineWidth=5;c.strokeStyle='#ba3650';c.strokeRect(x,y,106,70);
     c.lineWidth=2;c.strokeStyle='#ffd260';c.strokeRect(x+3,y+3,100,64)
+   }
+
+   for(const {line} of res.wins){
+    const path=J.lines[line];
+    for(let i=0;i<2;i++){
+      const a=path[i],b=path[i+1],dx=cx(b)-cx(a),dy=cy(b)-cy(a);
+      const gap=dx?.289:.424,u=cap(progress*2-i);
+      if(u<=0)continue;
+      c.beginPath();c.moveTo(cx(a)+gap*dx,cy(a)+gap*dy);
+      const f=gap+(1-2*gap)*u;
+      c.lineTo(cx(a)+f*dx,cy(a)+f*dy);
+      c.strokeStyle='#692044';c.lineWidth=8;c.stroke();
+      c.strokeStyle='#fff477';c.lineWidth=4;c.stroke()
+    }
    }
    c.restore()
   }
@@ -372,7 +398,7 @@ function AmberTables(T,B,scene,toys,npc,audio){
   text(c,'10 pièces',120,130,21,cream)
  });
  panel(scene,screen,5.7,1.89,3.106,1.615,.995);
- return {resetCards,cardTick,wagers,reels,spin,cabinet,onHandle,pull,clear(){
-  held=moving=false;lever.rotation.x=shine=0;hideTrail();audio.wheelMotion(0);resetCards(sample);wagers('',0)
+ return {resetCards,cardTick,wagers,sprites,reels,spin,cabinet,onHandle,pull,clear(){
+  held=moving=false;lever.rotation.x=shine=0;reels(idle,3);hideTrail();audio.wheelMotion(0);resetCards(sample);wagers('',0)
  }};
 }

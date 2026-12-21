@@ -40,6 +40,7 @@ Antoine ! Spécialiste des racines et médiateur dans les conflits de voisinage 
 [Les plantations]
 Achète une graine, je la plante. Le temps passe même quand le jeu est fermé. À 100 %, approche-toi et appuie sur E. Tu touches tes pièces et le carré se libère.
 Un sachet prend un carré. Tu en as neuf. À 100 %, récolte avec E. Tu peux aussi revenir dans trois hivers, rien ne fane ici.
+Les orties sont pressées. Le perce-neige, lui, prend sa journée. Regarde le bénéfice par heure, tu verras qui travaille le plus !
 
 [L’arrosage]
 Prends mon arrosoir ici ou sur l’établi dehors. Place un carré devant toi et clique à gauche. Ça fait gagner cinq secondes à la plante. Laisse-moi trois secondes entre deux averses, tout de même !

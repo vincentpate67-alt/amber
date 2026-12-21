@@ -1,0 +1,44 @@
+# Une variante par ligne. Édite les phrases puis lance Jouer.cmd.
+[Accueil]
+Bienvenue au refuge, Amber ! Pose tes bottes près du feu. Pas trop près. J’en suis à ma troisième paire.
+Ah, enfin du renfort ! J’étais à deux doigts de… de finir mon goûter. Tu veux une clé ?
+Silence ! Tu entends ce grondement derrière la porte dorée ? Moi non plus. Reste un peu, quand même.
+
+# Au retour d’un duel, {boss} est remplacé par le nom du gardien.
+[Au retour]
+{boss} ? Vaincu ? Évidemment. J’avais tout prévu, sauf la partie où tu réussis.
+Et une victoire de plus ! Tu aurais vu ma parade au troisième coup. Comment ça, j’étais ici ?
+{boss} a demandé une revanche. J’ai dit que tu étais occupée. Tu me dois une soupe.
+
+[Après une défaite]
+Même moi, je me suis déjà fait avoir par {boss}. Une fois. Par semaine.
+J’ai vu ton repli héroïque. Très belle sortie. Mon conseil pour {boss} est dans le carnet, en pause.
+On souffle un peu ? La dernière fois que j’ai affronté {boss}, je me suis caché derrière le coffre.
+
+[Les cinq trophées]
+Les cinq ! Même le prof ? Amber, je te nomme gardienne du refuge. Moi, je garde la soupe.
+Cinq trophées et pas une place pour ma coupe de lancer de chaussette. Quelle injustice !
+
+[Sans dégâts]
+Pas une égratignure contre {boss} ! Regarde ton trophée. J’ai astiqué les étoiles moi-même.
+{boss} n’a même pas touché ta couverture. Tu voudras bien m’apprendre, quand les autres auront le dos tourné ?
+
+[Le gardien]
+Arthur, pour te servir ! J’ai vaincu treize dragons avec cette épée. Le quatorzième m’a demandé d’arrêter de raconter ça.
+Je garde les cinq passages. Je suis aussi l’inventeur du repli héroïque. Ça ressemble beaucoup à une fuite, vu de dos.
+
+[La grotte]
+Cinq portes, cinq mondes. Le feu au milieu, c’est ma cuisine. Les socles près des portes, c’est pour tes trophées.
+Écoute la roche. Une chanson, des cisailles, une craie qui grince… Chaque porte donne sur un duel. Le feu, lui, donne sur ma soupe.
+
+[Les clés]
+Choisis la couleur qui te plaît. Tu peux avoir plusieurs clés, même de la même couleur. Une par victoire !
+On peut commencer par la dorée. Personnellement, j’attends que le professeur soit en vacances.
+
+[Les duels]
+Approche avec la bonne clé et franchis la porte. Maintiens le clic droit pour garder ton adversaire en vue. Saute au-dessus des ondes et fonce à travers le danger avec un dash. Si tu gagnes, ta clé disparaît et ton coffre t’attend au camp. Si tu perds, elle descend d’un rang. La verte se brise.
+Quand sa garde cède, enchaîne les coups de poing ! Une seule charge au sol par ouverture. Au coffre, E pour vendre. Avec Inventaire, F te permet de garder un objet. Les objets restent ici tant que tu ne les touches pas.
+
+[Au revoir Arthur]
+Que le courage t’accompagne ! Le mien reste ici. Il surveille le feu.
+Je te couvre ! D’ici, j’ai une vue imprenable sur… les provisions.

@@ -54,7 +54,7 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
    const sleepy=state==='smug'||state==='bored'||state==='sit';
    let gaze=state==='look'?3:state==='wall'?-2:0;
    for(let j=0;j<3;j++){mark(1+j*3,50,2,2,'#df7066');mark(2+j*3,48,2,2,'#df7066')}
-   for(let j=0;j<6;j++) mark(j-3, (sleepy?29:26)+floor(j/4)+(state==='mad'?2-floor(j/2):0),2,2,'#9b5447');
+   for(let j=0;j<6;j++) mark(j-3, (sleepy?29:26)+floor(j/4)+(state==='mad'?2-floor(j/2):state==='defeat'?floor(j/2):0),2,2,'#9b5447');
    if(state==='blink'||state==='sleep'||state==='yawn'||state==='joy'||((state==='hit'||state==='wink')&&s===1)){
      const up=state==='joy'||state==='hit'||state==='wink';
      for(let x=-7;x<7;x++)mark(x,42+(up?-1:1)*floor((49-x*x)/17),2,2,pen);
@@ -80,6 +80,10 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
      if(!sleepy){mark(-3+gaze*s,33,3,3,'#fffefa');mark(1+gaze*s,41,2,1,'#bcf0ff')}
      else mark(-2,40,4,1,'#efffff');
      mark(9,sleepy?34:35,2,2,pen);
+     if(state==='defeat'){
+       mark(3,44,4,3,'#9bdefb');mark(4,45,2,1,'#f3ffff');
+       mark(-2,35,3,3,'#fffefe');mark(2,39,2,2,'#c8f6ff');
+     }
    }
    a.restore();
   }
@@ -91,6 +95,7 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
     mark(91,52,10,3,pen);mark(92,55,8,2,pen);mark(93,56,6,2,'#f77b76');
   }else if(state==='mad'||state==='hit'){mark(93,54,6,2,pen);mark(92,55,2,2,pen)}
   else if(state==='sleep'){mark(95,54,3,2,pen)}
+  else if(state==='defeat'){mark(92,56,2,2,pen);mark(94,55,5,2,pen);mark(99,56,2,2,pen)}
   else {mark(90,53,2,2,pen);mark(91,55,4,1,pen);mark(94,54,3,1,pen);mark(96,53,2,1,pen);mark(97,54,4,1,pen);mark(100,53,2,1,pen)}
   map.needsUpdate=true;
  }
@@ -326,6 +331,7 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
    head.position.set(0,.468+breath-.028*p.impact,.018+(p.slide?.019:0));
    head.rotation.set(nod-lean*.41+(p.listening?.051*sin(t*7.4):0),headYaw-twist*.63+pivot*p.pivotSign*.24,-.06*sin(t*1.75)-turn*.1+(asleep?.18:0)+(yawn?-.15:0));
    head.rotation.z+=.155*hello+.052*shake;
+   if(p.sportFace==='defeat')head.rotation.x+=.113+.046*sin(t*4.391);
    head.rotation.x+=(p.rest||0)*(.129+.063*sin(t*1.5))-(p.drink||0)*.33;
    head.rotation.x+=magic*(-.29+.57*ease((p.idle-4.9)/.88))+.059*hello*sin(hi*11);
    if(p.converse){
@@ -367,7 +373,8 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
     if(!air&&!p.smash){
       const tilt=stride*.42*run*(1-seated)-seated*.99+.35*dash+(fitting?.angle[j]||0);
       foot.quaternion.copy(counterTurn).multiply(handTurn.setFromEuler(footAngle.set(tilt,side*(.099+.115*seated+abs(step?.x||0)*2.1),0,'YXZ')));
-      const touch=surface+fy+abs(sin(tilt))*.192-sole*foot.scale.y+(step?.y||0);
+      const hop=p.cavern==='duel'&&p.sportFace==='joy'?p.y:0;
+      const touch=surface+fy+abs(sin(tilt))*.192-sole*foot.scale.y+(step?.y||0)+hop;
       const correction=clamp(touch-atFoot.y,-.32,.391);
       foot.position.y+=correction/Math.max(.35,body.matrixWorld.elements[5]);
     }
