@@ -18,7 +18,7 @@ L’album conserve jusqu’à 12 photos dans ton navigateur. Feuillette-les avec
 
 À droite du grand sapin, entre chez Antoine avec **E**. Achète des graines pour les planter dans ses neuf carrés de terre. Les plantes continuent de pousser même quand tu fermes le jeu.
 
-Appuie sur **E** pour prendre l’arrosoir qu’Antoine te tend. Face à une plante, un clic gauche lance un arrosage de trois secondes et réduit le temps de pousse de cinq secondes. **Tab** range l’arrosoir. Quand la plante scintille, récolte-la avec **E**. Antoine peut aussi installer **Jardin** sur ton téléphone pour suivre tes plantations.
+Appuie sur **E** pour prendre l’arrosoir qu’Antoine te tend. Face à une plante, un clic gauche lance un arrosage de trois secondes et réduit le temps de pousse de cinq secondes. **Tab** range l’arrosoir. Quand la plante scintille, récolte-la avec **E**. La couleur indique sa rareté, qui détermine le bonus de récolte. Antoine peut aussi installer **Jardin** sur ton téléphone pour suivre tes plantations.
 
 ## Le casino de Charles
 
@@ -37,6 +37,14 @@ Charles peut installer l’application **Inventaire** pour conserver les objets 
 Passe entre les terrains de foot et de basket pour trouver la grotte. Achète une clé à Arthur, puis franchis la porte correspondante. **Clic droit** suit le gardien, **clic gauche** frappe et **Ctrl** en l’air permet de plonger. **Échap** met le duel en pause et affiche les conseils d’Arthur.
 
 Une défaite rétrograde la clé d’un rang. La clé verte se brise. Après une victoire, ouvre ton coffre au camp avec **E**. Approche-toi de chaque objet et appuie sur **E** pour le vendre ou sur **F** pour le garder si Charles a installé **Inventaire**. Les objets laissés au sol t’attendent au prochain passage.
+
+## La villa d’Alexandre
+
+Dépose un objet de ton **Inventaire** sur l’un des trois ordinateurs pour gagner des pièces. L’application **Bureau** te permet de suivre tes réserves. Repasse à la villa pour récupérer les pièces entières. Le PC conserve les fractions de pièce.
+
+## La Bourse de Dorothée
+
+La **Gazette de l’étoile** donne des nouvelles du village. Chez Dorothée, chaque poste suit une activité. Choisis la hausse ou la baisse sur place et consulte tes positions dans l’application **Bourse**.
 
 ## Modifier les dialogues
 

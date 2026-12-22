@@ -202,7 +202,7 @@ function SnowSounds(config){
    const code=ch.normalize('NFD')[0].toLowerCase(),v='aeiou'.indexOf(code);
    const source=ac.createBufferSource();
    source.buffer=syllable(v<0?(code.charCodeAt(0)+index)%5:v,small);
-   const shape=emotion==='star'?1.187+.119*sin(index*.511):emotion==='speed'?1.531+.128*cos(index*3.79):emotion==='gardenBoss'?.856+.077*sin(index*.462):emotion==='coast'?.985+.112*sin(index*.87):emotion==='infernal'?.51+.048*sin(index*.743):emotion==='teacher'?.701+.057*cos(index*.453):emotion==='guardian'?.791+.061*sin(index*.773):emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
+   const shape=emotion==='star'?1.187+.119*sin(index*.511):emotion==='speed'?1.531+.128*cos(index*3.79):emotion==='gardenBoss'?.856+.077*sin(index*.462):emotion==='coast'?.985+.112*sin(index*.87):emotion==='infernal'?.51+.048*sin(index*.743):emotion==='teacher'?.701+.057*cos(index*.453):emotion==='bureau'?.796+.048*sin(index*.73):emotion==='bourse'?1.285+.139*sin(index*.91):emotion==='guardian'?.791+.061*sin(index*.773):emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
    source.playbackRate.value=shape*(1+.085*sin(index*1.721)+.051*sin(index*.63)+pick(-.041,.041));
    source.connect(bus(baby,(v<0?.29:.41)*(small?.83:1)));source.start(ac.currentTime+delay);
  }
@@ -500,6 +500,23 @@ function SnowSounds(config){
       else tone(434,210,.078,.073,'triangle',.061);break;
     case 'gardenLatch':
       tone(298*r,138,.08,.095,'triangle');rush(.052,.13,3450,841);tone(381,249,.05,.05,'sine',.04);break;
+    case 'gazette':
+      rush(.116,.055,2141,5787,.018,-.22,fx,.032,'bandpass');
+      rush(.176,.079,6327,1963,.088,.172,fx,.062,'bandpass');break;
+    case 'duck':
+      tone(557,712,.083,.045,'triangle');tone(736,484,.121,.043,'triangle',.067);tone(1135,882,.111,.022,'sine',.032);break;
+    case 'poolStroke':
+      rush(.247,.043,2050,781,.013,.21*v,fx,.06,'bandpass');
+      tone(257*r,486*r,.094,.021,'sine',.065,.22*v);tone(494*r,736*r,.056,.014,'sine',.136,-.17*v);break;
+    case 'wallBell':
+      rush(.049,.123,3150,1406);for(let i=0;i<3;i++)crystal([698,1046,1396][i],.091-i*.018,.19*i-.17,i*.038);break;
+    case 'pcBoot':
+      tone(185,332,.168,.061,'sine');[587,740,880,1174].forEach((v,i)=>crystal(v,.053,.08*i-.13,i*.079+.08));break;
+    case 'pcDrive':
+      for(let j=0;j<3;j++)rush(.019,.059,2178,951,j*.063);
+      tone(792,580,.082,.041,'triangle',.171);break;
+    case 'trade':
+      tone(403,845,.122,.067,'triangle');crystal(1318,.052,.11,.129);break;
     case 'gardenSnip':
       rush(.055,.105,4150,1695);tone(819,423,.038,.034,'triangle',.019);rush(.067,.093,3390,1540,.168);break;
     case 'gardenTake':

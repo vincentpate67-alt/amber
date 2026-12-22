@@ -155,6 +155,42 @@
    camera:()=>({yaw,pitch,fps,orbit,effects:config.effects,touch:touchMode()}),
    aim:(x,y)=>{yaw=x;pitch=y},shake:value=>{thump=max(thump,value)},cancel:cancelPress
  });
+ // Même transaction que les caisses et les clés, statistique distincte du casino.
+ const marketBell=AmberAvisBourse($('marketBell'),audio);
+ const accounts=AmberComptes(cash,(cost,gain,kind,rows)=>{
+   const before=player.coins;player.coins+=gain-cost;
+   if(!shop.save(player,true)){player.coins=before;return false}
+   if(kind==='lecture')return true;
+   if(cost){stat.count('spent',cost);stat.count('businessCost',cost);fieldHUD.paid(player.coins,cost)}
+   if(gain){
+    stat.count('earned',gain);fieldHUD.pickedUp(player.coins,gain);audio.fx('coin')
+   }
+   if(kind==='placement'){stat.count('trades');stat.count('invested',cost)}
+   if(kind==='vente'){
+    marketBell.push(rows);
+    stat.count('sold',gain);
+    for(const row of rows){
+     stat.count('closed',row.amount);
+     if(row.why!=='manual')stat.count('automatic');
+     if(row.pay>row.amount)stat.count('winsMarket')
+    }
+   }
+   if(kind==='revenu')stat.count('passive',gain);
+   if(kind==='ordinateur')stat.count('stations');
+   if(kind==='logiciel')stat.count('software');
+   stat.flush();return true
+ });
+ const offices=AmberAffaires(T,scene,outside,plaza,renderer,avatar,audio,fx,stat,toys,cash,accounts,{
+  travel:(enter,type)=>shop.travel(enter,type),sit:benches.use,start:()=>chat.begin(),end:()=>chat.end(),time:()=>clock
+ });
+ let syncTime=-1;
+ function synchronize(){
+  const quote=accounts.tick();
+  if(quote===syncTime)return;
+  syncTime=quote;
+  const rows=accounts.sync();
+  if(!rows)toast(accounts.error,2700);
+ }
  const album=AmberAlbum();
  let atelier=null;
  const photo=AmberClic(canvas,album,audio,{
@@ -168,7 +204,7 @@
    end(){cancelPress();orbit=false;canvas.focus({preventScroll:true})}
  });
  const phone=AmberPhone(T,scene,camera,avatar,music,config,{
-   stat,album,plantation,cash,toys,photoAvailable:()=>!sports.active,openLens:photo.enter,coins:()=>player.coins,
+   stat,album,plantation,cash,toys,accounts,screens:offices.screens,photoAvailable:()=>!sports.active,openLens:photo.enter,coins:()=>player.coins,
    sfx:k=>audio.fx(k),open:openPhone,
    change:key=>{if(key==='quality')resize();showOpts();save()},
    closed:()=>{
@@ -196,7 +232,7 @@
    chooseNPC(player);return chat.open(player);
  }
  const chat=PortoDialogue(T,camera,physics,porto,audio,{
-   ask:askPorto,sport:sports.offer,garden,renderer,cash,caves,
+   ask:askPorto,sport:sports.offer,garden,renderer,cash,caves,accounts,
    begin(){
      audio.start();wasFree=freeMouse;freeMouse=true;clear();cancelPress();cameraPointer=null;
      if(document.pointerLockElement===canvas)document.exitPointerLock();
@@ -209,18 +245,19 @@
      lockGrace=performance.now()+570;awaitingFocus=!wasFree;lock();
    }
  });
- function area(indoor,house=false,club=false,depth=''){
+ function area(indoor,house=false,club=false,depth='',office=''){
+   offices.set(office);
    caves.set(depth);player.cavern=depth;player.club=club;
    casino.set(club);
    neige.clear();viewStore.clear();garden.set(house);player.greenhouse=house;
-   if(indoor&&!house&&!club&&!depth){
+   if(indoor&&!house&&!club&&!depth&&!office){
      decor.build();
      if(!atelier)atelier=AmberMercerie(T,inside,album,audio);
    }
-   outside.visible=!indoor;inside.visible=indoor&&!house&&!club&&!depth;
-   physics=depth?caves.room:club?casino.room:house?garden.room:indoor?room:plaza;scene.fog=depth?caves.fog:house?garden.fog:indoor?null:skyFog;
+   outside.visible=!indoor;inside.visible=indoor&&!house&&!club&&!depth&&!office;
+   physics=office?offices.room:depth?caves.room:club?casino.room:house?garden.room:indoor?room:plaza;scene.fog=depth?caves.fog:house?garden.fog:indoor?null:skyFog;
    if(indoor)sports.finish();
-   villagers=depth==='duel'?[]:depth?[caves.npc]:club?[casino.npc]:house?[garden.npc]:indoor?[jacobin]:[porto,...sports.players];if(villagers.length)chat.useNPC(villagers[0],physics);
+   villagers=office?[offices.npc]:depth==='duel'?[]:depth?[caves.npc]:club?[casino.npc]:house?[garden.npc]:indoor?[jacobin]:[porto,...sports.players];if(villagers.length)chat.useNPC(villagers[0],physics);
    renderer.shadowMap.needsUpdate=true;fx.clear();
  }
  function place(x,z,face,y=0){
@@ -233,6 +270,8 @@
    if(mode!=='play'||phone.active||phone.amount>.06||chat.active||shop.busy)return false;
    if(neige.active||photo.active)return true;
    if(benches.active)return benches.use(player);
+   if(offices.action(player)){restoreHUD();return true}
+   if(offices.active)return askPorto();
    if(caves.action(player)){restoreHUD();return true}
    if(caves.active)return !caves.duel&&askPorto();
    const used=sports.take(player)||(!garden.active&&casino.action(player))||(!casino.active&&garden.action(player,yaw,clock))||(!casino.active&&!garden.active&&shop.action(player))||askPorto()||(!player.indoor&&!sports.active&&!pressAt&&benches.use(player));
@@ -242,7 +281,7 @@
  }
  const viewStore=AmberVitrine(T,wardrobe,scene,camera,renderer);
  const shop=AmberBoutique(T,decor,avatar,camera,audio,viewStore,{
-   player:()=>player,toast,interact,position:place,plantation,cash,casino,quest,
+   player:()=>player,toast,interact,position:place,plantation,cash,casino,quest,accounts,offices,
    paid:(balance,price,cat)=>{fieldHUD.paid(balance,price);stat.paid(cat,price)},
    spark:tier=>{fx.event('purchase',tier,player,physics);decor.sale();jacobin.thanks()},
    halt(cursor){
@@ -257,6 +296,15 @@
      canvas.focus({preventScroll:true});if(cursor&&!wasFree){awaitingFocus=true;lock()}
    },
    where(indoor,house){
+     if(house==='villa'||house==='bourse'){
+       area(indoor,false,false,'',indoor?house:'');player.indoor=indoor;
+       if(indoor){place(0,5.024,PI);yaw=0}
+       else{
+        const a=offices.sites[house].angle,x=25.813*sin(a),z=25.813*cos(a);
+        place(x,z,a+PI,M.ground(x,z));yaw=-a
+       }
+       first=+fps;travel=fps?0:zoom;skipPerf=1.6;runTime=2;return
+     }
      const club=house==='casino';
      if(house==='camp'||house==='duel'){
       restoreHUD();
@@ -378,7 +426,7 @@
  $('resetYes').onclick=()=>{
    if($('resetConfirm').hidden||mode!=='pause'||page!=='options'||origin!=='title')return;
    const savedShop=shop.erase(player),savedStats=stat.erase();
-   fieldHUD.reset();secret(false);
+   marketBell.reset();syncTime=-1;fieldHUD.reset();secret(false);
    $('resetResult').hidden=false;$('resetResult').textContent=savedShop&&savedStats?'Progression et statistiques réinitialisées.':'Réinitialisation en mémoire. Échec de la sauvegarde locale.';
    audio.fx('back');
  };
@@ -424,7 +472,7 @@
  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas||orbit)turn(e.movementX,e.movementY)});
  canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0||mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||document.pointerLockElement===canvas)return;
-   if(!photo.active&&shop.hit(e.clientX,e.clientY,caves.prompt||casino.prompt||garden.prompt)){e.preventDefault();e.stopImmediatePropagation()}
+   if(!photo.active&&shop.hit(e.clientX,e.clientY,offices.prompt||caves.prompt||casino.prompt||garden.prompt)){e.preventDefault();e.stopImmediatePropagation()}
  },{capture:true});
  canvas.addEventListener('mousedown',e=>{
    if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||touchMode())return;
@@ -485,6 +533,7 @@
        if(['Enter','Space'].includes(k)&&caves.duel.skip()){e.preventDefault();return}
      }
      if(k==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&caves.active&&!chat.active&&!phone.active&&!shop.busy&&!photo.active&&caves.keep(player,e.repeat)){e.preventDefault();return}
+     if(offices.busy){offices.key(e,k);return}
      if(casino.busy){casino.key(e,k);return}
      if(album.large){
        if(!e.repeat&&['Escape','Backspace','Space','Enter'].includes(k))album.hide();
@@ -636,6 +685,7 @@
      }
      return;
    }
+   if(k==='foot'&&offices.swimming(player))return;
    if(k==='jump'||k==='dash')stat.count(k);
    if(k==='jump'&&v==='saut')helpTakeoff(player);
    if(caves.duel)caves.duel.event(k,player,yaw,fps);
@@ -674,6 +724,7 @@
    if(!stop)for(const k in pending)pending[k]=false;
    if(waiting)return;
    if(benches.tick(player,input,dt))return;
+   offices.before(player,input);
    const dunk=sports.before(player,input,dt,yaw,pitch,orbit||touchMode()&&mouseDown,phone.active);
    if(!dunk){
      M.tick(player,input,physics,dt,emit);bounceOnHead(player,lastY);
@@ -708,11 +759,12 @@
    const gap=title?0:.048*fxLevel*(1-first);
    lagX=damp(lagX,p.vx*gap,7.8,dt);lagZ=damp(lagZ,p.vz*gap,7.8,dt);
    if(p.chair&&!title)pitchAngle=benches.angleFor(p,a,pitchAngle,physics,first);
+   if(offices.active)pitchAngle=offices.angle(p,pitchAngle,cy,dist);
    const dirY=-sin(pitchAngle);
    const dx=-sin(a)*cos(pitchAngle)*dist-lagX,dy=-dirY*dist,dz=cos(a)*cos(pitchAngle)*dist-lagZ;
    const L=max(.001,hypot(dx,dy,dz)),u=dx/L,v=dy/L,w=dz/L;
    const allowed=title?L:L<=.001?0:(physics.orbit||physics.cameraDistance)(p.x,cy,p.z,u,v,w,L);
-   travel=title?L:min(allowed,damp(travel,caves.active||garden.active||casino.active?allowed:L,first>.1?26:9,dt));
+   travel=title?L:min(allowed,damp(travel,offices.active||caves.active||garden.active||casino.active?allowed:L,first>.1?26:9,dt));
    camera.position.set(p.x+u*travel,cy+v*travel,p.z+w*travel);
    const side=(p.vx*cos(a)+p.vz*sin(a))*.0018;
    roll=damp(roll,fxLevel*clamp(-side-pan,-.05,.05),12,dt);
@@ -734,25 +786,26 @@
    phone.update(p,t,dt,!title&&fp);
    // Les mains de la vue subjective gardent leur taille apparente mais restent
    // en deçà des vitres et du dossier. Rétablir l’échelle de prise du téléphone.
-   avatar.eyeHands.scale.setScalar(fp&&(garden.active||casino.active||p.chair)?.336+.664*phone.amount:1);
+   avatar.eyeHands.scale.setScalar(fp&&(offices.active||garden.active||casino.active||p.chair)?.336+.664*phone.amount:1);
    avatar.finishPose(p,t,dt,phone.amount,fp,title);
-   benches.pose(p,t,fp,phone.amount);
+   benches.pose(p,t,fp,phone.amount);offices.pose(p,t,dt,fp,handsBusy);
    neige.pose(p,dt,t,a,pitch,fp,villagers,document.body.classList.contains('postcard'));
    garden.pose(p,t,dt,fp,a,handsBusy);
    if(garden.active)garden.nearCamera(external?Infinity:travel);
    if(!title){
      const enable=!photo.active&&!neige.active&&!phone.active&&phone.amount<.06&&!chat.active&&!shop.busy&&!caves.menu&&!document.body.classList.contains('postcard');
+     const atOffice=offices.marker(p,enable&&!benches.active&&!sports.active);
      const atCave=caves.marker(p,enable&&!benches.active&&!sports.active);
      const atCasino=casino.marker(p,enable&&!garden.active&&!caves.active&&!benches.active);
      const atGarden=garden.marker(p,enable&&!caves.active&&!casino.active&&!benches.active,a);
-     const shopping=shop.marker(p,enable&&!caves.active&&!atCave&&!garden.active&&!casino.active&&!atGarden&&!atCasino)||atGarden||atCasino||atCave;
+     const shopping=shop.marker(p,enable&&!offices.active&&!atOffice&&!caves.active&&!atCave&&!garden.active&&!casino.active&&!atGarden&&!atCasino)||atGarden||atCasino||atCave||atOffice;
      chooseNPC(p);
      const catching=sports.draw(p,t,dt,fp,phone.amount>.08,enable);
      const nearNpc=!caves.duel&&!benches.active&&chat.partner.reachable(p);
      const onBench=benches.marker(p,enable&&!p.indoor&&!nearNpc&&!shopping&&!catching&&!sports.active,dt,t);
      chat.marker(p,enable&&!caves.duel&&!shopping&&!catching&&!benches.active);
      $('sportUse').hidden=!(enable&&(shopping||onBench||benches.active||catching||nearNpc));
-     decor.highlight(shop.target,t);shop.present(dt,t,caves.prompt||casino.prompt||garden.prompt);
+     decor.highlight(shop.target,t);shop.present(dt,t,offices.prompt||caves.prompt||casino.prompt||garden.prompt);
      if(garden.active)garden.labels(p,t,dt,enable&&!benches.active,viewStore.world);
    }
    
@@ -792,8 +845,11 @@
    if(mode!=='pause'){
      clock+=dt;
      if(mode==='play'){
+       synchronize();
+       marketBell.tick(dt,accounts,chat.active||shop.busy||casino.busy||offices.busy||photo.active||caves.duel||caves.menu);
        runTime+=dt;stat.tick(min(.5,raw>0?raw:0));shop.racks(dt);
        if(caves.menu&&caves.menu!=='keys'){accum=0}
+       else if(offices.busy){accum=0}
        else if(casino.busy){casino.tick(player,clock,dt);accum=0}
        else if(shop.busy){shop.tick(dt,player);accum=0}
        else if(chat.active){
@@ -813,7 +869,8 @@
      for(const npc of villagers)npc.tick(player,clock,dt,chat,yaw,title);
      if(!title)garden.tick(player,clock,dt,chat.active||photo.active||shop.busy);
      if(title)frameCam(dt,true,player,clock);else drawPlayer(dt);
-     if(player.indoor&&!caves.active&&!garden.active&&!casino.active){decor.tick(dt);atelier.update(clock,dt,player,decor.saleAge)}else if(!player.indoor){
+     offices.tick(player,clock,dt);
+     if(player.indoor&&!offices.active&&!caves.active&&!garden.active&&!casino.active){decor.tick(dt);atelier.update(clock,dt,player,decor.saleAge)}else if(!player.indoor){
        if(player.smash||player.slide||player.dash||sports.active)neige.cancel();
        neige.update(player,clock,dt,villagers,!chat.active&&!shop.busy&&!sports.active,fps);
        village.tick(clock,camera,player,quality,title?null:audio);casino.outside(clock);

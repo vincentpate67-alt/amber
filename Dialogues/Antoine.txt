@@ -7,6 +7,7 @@ Je te préviens, j’ai déjà arrosé le tapis. On attend de voir ce que ça do
 Tu tombes bien. La mandragore veut un deuxième avis.
 
 [Graines]
+Une chance sur cinq de tomber sur mieux qu’une commune ! Regarde la couleur quand je sème. Le prix sur le sachet, c’est le minimum.
 Tiens, choisis un sachet. Je le sème dans le premier carré libre. C’est moi qui ai les pouces verts, après tout.
 J’ai rangé les graines par prix. Par ordre de gentillesse, on s’y retrouvait moins.
 
@@ -38,6 +39,7 @@ Antoine, jardinier. Je m’occupe des plantes, elles s’occupent de ma santé m
 Antoine ! Spécialiste des racines et médiateur dans les conflits de voisinage entre les trèfles et les orties.
 
 [Les plantations]
+Vert, bleu, violet ou or… La terre s’allume quand la plante est prête. Une légendaire rapporte la moitié en plus. Même une ortie. Ça me dépasse.
 Achète une graine, je la plante. Le temps passe même quand le jeu est fermé. À 100 %, approche-toi et appuie sur E. Tu touches tes pièces et le carré se libère.
 Un sachet prend un carré. Tu en as neuf. À 100 %, récolte avec E. Tu peux aussi revenir dans trois hivers, rien ne fane ici.
 Les orties sont pressées. Le perce-neige, lui, prend sa journée. Regarde le bénéfice par heure, tu verras qui travaille le plus !

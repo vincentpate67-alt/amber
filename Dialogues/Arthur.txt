@@ -42,3 +42,6 @@ Quand sa garde cède, enchaîne les coups de poing ! Une seule charge au sol par
 [Au revoir Arthur]
 Que le courage t’accompagne ! Le mien reste ici. Il surveille le feu.
 Je te couvre ! D’ici, j’ai une vue imprenable sur… les provisions.
+
+[Coffre et inventaire]
+Va voir Charles au casino, il installe Inventaire pour 50 pièces. Ici, E vend un objet et F le garde si tu as l’appli. Tu peux ensuite le confier à un PC chez Alexandre.

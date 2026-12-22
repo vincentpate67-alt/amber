@@ -48,33 +48,37 @@ function AmberPoche({ctx,rect,tile,text,pixel,glyph,button,plantation}){
    for(let i=0;i<9;i++){
      const j=at(i),b=beds[j],x=10+(i%3)*102,y=95+Math.floor(i/3)*86;
      const on=button(x,y,96,81,()=>{date=cursor===i?!date:false;select(i)});
+     const grade=b&&Herbier.crop(b).grade;
      const hot=cursor===i,ready=b&&!Herbier.remaining(b,now),f=b?Herbier.progress(b,now):0;
      tile(x,y+3,96,77,hot?ink:'#5c6430',6);
      tile(x,y,96,77,hot?'#ffeb64':on?milk:'#94583b',6);
-     tile(x+4,y+4,88,69,hot?'#fff5b9':ready?'#ffe9a8':'#eab26b',4);
+     tile(x+4,y+4,88,69,grade?grade.color:hot?'#fff5b9':'#eab26b',4);
      tile(x+8,y+7,80,62,b?'#7b4734':'#9d6342',3);
      for(let k=0;k<5;k++)rect(x+10+k*16,y+11,8,50,b?'#894f39':'#aa6c49');
      tile(x+6,y+6,21,21,hot?ink:'#6d3e2e',3);text(j+1,x+16,y+17,19,milk,'center');
      if(!b){text('Libre',x+48,y+47,20,'#ffe8b1','center');continue}
      const [a,bd]=colors[b.id]||['#fff','#ffca6c'];
      pixel(f<.21?herb.small:herb[b.id],x+28,y+12+Math.round(Math.sin(t*.005+i)*1.1),4,{...palette,2:'#68b63e',a,b:bd});
-     if(ready)pixel(['..1..','..1..','11a11','..1..','..1..'],x+69,y+11,3,{1:sun,a:'#fff'});
-     tile(x+16,y+46,64,21,ready?sun:dark,4);
-     text(ready?'100 %':Math.floor(f*100)+' %',x+48,y+57,19,ready?ink:milk,'center');
-     if(!ready&&f>0)rect(x+18,y+66,60*f,3,'#84ffe0');
+     if(ready)pixel(['..1..','..1..','11a11','..1..','..1..'],x+69,y+11,3,{1:grade.color,a:'#fff'});
+     tile(x+16,y+46,64,21,grade.dark,4);
+     text(ready?'100 %':Math.floor(f*100)+' %',x+48,y+57,19,milk,'center');
+     if(!ready&&f>0)rect(x+18,y+66,60*f,3,grade.color);
    }
    rect(0,356,320,4,'#80a94c');
    tile(8,368,304,150,milk,7);tile(16,377,33,30,green,5);
    text(chosen+1,32,394,24,milk,'center');
    text(bed?Herbier.byId[bed.id].name:'Carré libre',58,394,27,dark,'left',244);
    if(bed){
+     const crop=Herbier.crop(bed),grade=crop.grade;
      const ms=Herbier.remaining(bed,now),end=new Date(bed.end);
      const stamp=(end.toDateString()===new Date(now).toDateString()?'À ':'Demain à ')+end.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
      const countdown=date?stamp:Herbier.clock(ms);
-     tile(17,414,286,54,ms?dark:green,5);
-     text(ms?(date?'Récolte':'Encore'):'À récolter !',29,442,22,'#bbf299');
-     text(ms?countdown:'100 %',290,443,date&&ms?25:32,ms?milk:sun,'right',176);
-     text('Récolte de '+Herbier.crop(bed).price+' pièces',21,492,20,ink,'left',158);
+     tile(17,413,286,54,dark,5);
+     tile(22,418,107,44,grade.color,4);
+     text(grade.name,76,431,21,ink,'center',100);
+     text(grade.label,76,450,18,ink,'center',90);
+     text(ms?countdown:'À récolter !',216,442,date&&ms?23:30,ms?milk:sun,'center',160);
+     text('Récolte  '+crop.price+' pièces',21,492,21,ink,'left',155);
      if(ms){
        const on=button(179,471,130,45,()=>{date=!date;select(cursor)});
        tile(182,476,118,32,on?sun:'#bfe58e',5);

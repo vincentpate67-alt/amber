@@ -459,7 +459,7 @@ const houses=[.46,1.02,PI*.5,2.11,2.73,3.45,3.94,PI*1.5,5.24,5.83];
 for(let j=0;j<houses.length;j++){
  const a=houses[j],r=j%3===0?32.8:32.1;
  // La boutique remplace le chalet à l’ouest.
- if(j===7||j===6){for(let i=0;i<6;i++)rand()}
+ if(j===7||j===6||j===1||j===8){for(let i=0;i<6;i++)rand()}
  else if(j===2){
    for(let i=0;i<5;i++)rand();
    shack(a,32.4,9.42,6.2,4.35,0x89a66b,0x1d6659);
@@ -468,7 +468,7 @@ for(let j=0;j<houses.length;j++){
  fir(x,z,range(6.4,9.3),ground(x,z)-.15,true);
  x=sin(b+.092)*28;z=cos(b+.092)*28;
  fir(x,z,range(3.55,5.41),ground(x,z)-.1,true);
- const lampAngle=a-(j===7?.244:j===6?.268:j===2?.198:.095);
+ const lampAngle=a-(j===7?.244:j===6?.268:j===2?.198:j===1||j===8?.189:.095);
  lamp(sin(lampAngle)*26.55,cos(lampAngle)*26.55,a);
 }
 
@@ -528,7 +528,7 @@ function bench(a,r){
 }
 let clockFace;
 for(let j=0;j<12;j++){
- const a=j*PI/6+.408,r=17.47,x=sin(a)*r,z=cos(a)*r;
+ const a=j*PI/6+.408-(j===1?.147:0),r=17.47,x=sin(a)*r,z=cos(a)*r;
  if(j!==11){
   const post=lamp(x,z,a,j%3===1);
   if(!j)clockFace=AmberHorloge(T,scene,physics,post,{batch,solid,cube,ball,cone,matte,line,local})
@@ -570,7 +570,7 @@ for(let j=0;j<12;j++){
 // Strings on the edge of the square and festooned fence lines.
 for(let j=0;j<16;j++){
  const a=(j+.03)*TAU/16,rad=28.65;
- if(j===0||j===15||j===8||j===12||j%3===1)continue;
+ if(j===0||j===2||j===15||j===8||j===12||j%3===1)continue;
  let prev,prior;
  for(let k=0;k<=14;k++){
    let ang=a+k*(j===14||j===11?.0091:.0201),x=rad*sin(ang),z=rad*cos(ang),y=ground(x,z);

@@ -143,3 +143,44 @@ Tu as un conseil avant que j’y aille ?
 [Au revoir Arthur]
 À plus, Arthur !
 Garde-moi une place près du feu.
+
+[Présentation professionnelle]
+Tu fais quoi dans la vie ?
+Et toi, tu as commencé comment ?
+
+[Les ordinateurs]
+Tu me prêtes un de tes ordinateurs ?
+
+[Les objets]
+Il faut quoi pour déposer un objet ?
+
+[Application Bureau]
+Je peux surveiller les PC sur mon téléphone ?
+
+[Application Bourse]
+Je peux emporter les courbes avec moi ?
+
+[Hausse et baisse]
+Je peux gagner si ça baisse ?
+
+[Les sociétés]
+Quelles entreprises je peux acheter ?
+
+[Les actualités]
+Les nouvelles du village changent le cours ?
+
+[Les seuils automatiques]
+Comment vendre même quand je dors ?
+
+[Quitter le bureau]
+Je file, j’ai des affaires à régler !
+À bientôt ! Fais-moi signe si ça bouge.
+
+[Réserve et logiciels]
+Et si je laisse tourner ça toute la nuit ?
+
+[Gains du village]
+On peut perdre toutes ses pièces ?
+
+[Coffre et inventaire]
+Comment je garde ce que je trouve dans les coffres ?

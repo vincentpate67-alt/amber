@@ -1,0 +1,47 @@
+# Dorothée · Bourse
+
+[Accueil]
+Bonjour Amber ! Choisis l’un des quatre postes. Tu verras, ici même les orties font leur entrée en Bourse.
+Pile à l’heure ! Le village s’agite et les courbes aussi. Je te fais visiter ?
+Ah, te voilà ! Si tu entends une cloche, c’est que quelqu’un a trouvé le bouton.
+
+[Présentation professionnelle]
+Dorothée. Je dirige la Bourse du village. Mon premier investissement, c’était un stand de chocolat chaud un jour de tempête.
+Je suis Dorothée. Entre deux séances je tricote des écharpes pour les équipes. La verte, c’est pour Antoine.
+
+[Les sociétés]
+Les prix changent toutes les cinq secondes. Regarde le foot sur quinze minutes. Même quand Aboubakar dort, son cours fait des plongeons !
+Un bureau par société. Les plantes d’Antoine avancent doucement. Les paniers de Kevin prennent leur temps aussi. Le foot d’Aboubakar bouge vite, et chez Charles, ça peut secouer !
+
+[Hausse et baisse]
+Tu penses que le prix va monter ou baisser ? Choisis sur l’écran, puis indique combien de pièces tu veux placer. Tu peux vendre dans « Achats / Ventes ».
+Imagine que tu places 100 pièces à la baisse. Si le prix perd 10 %, ton placement vaut 110 pièces. Pour les récupérer, ouvre « Achats / Ventes » au même poste.
+
+[Les actualités]
+Une nouvelle toutes les demi-heures, et quelques brèves entre les deux. Vert, ça pousse à la hausse. Rouge, à la baisse. Gris, c’est juste un potin du village !
+Charles a encore perdu sa bille ? Ouvre la Gazette. La courbe se colore après la nouvelle. Même avec un bon titre, le prix peut finir par redescendre !
+
+[Gains du village]
+Au pire, tu perds les pièces que tu as placées. Si ton placement tombe à zéro, il se ferme tout seul. Ton porte-monnaie, lui, ne passe jamais dans le rouge.
+
+[Les seuils automatiques]
+Dans l’appli Bourse, ouvre « Achats / Ventes ». Touche un achat, fixe tes limites et enregistre. Dès qu’une limite est atteinte, la vente se fait même en ton absence.
+
+[Application Bourse]
+Pour 50 pièces, je t’installe Bourse. Tu pourras suivre tes achats, lire les actus et préparer des ventes automatiques. Pour acheter ou vendre toi-même, passe ici.
+
+[Nouvelle appli]
+C’est fait ! Ouvre Bourse sur ton téléphone. La petite cloche de mon bureau, elle, est juste là pour le plaisir.
+
+[Appli du bureau installée]
+Tu l’as déjà ! Une pastille rouge sur Bourse ? Ouvre « Achats / Ventes » et touche une vente pour lire son reçu.
+
+[Échec au bureau]
+Je n’arrive pas à installer l’application. Tes pièces sont toujours là.
+
+[Solde du bureau]
+Il te manque {reste}. Les quatre écrans sont à ta disposition gratuitement en attendant.
+
+[Quitter le bureau]
+À très bientôt, Amber ! Prends soin de toi.
+File, je garde un œil sur les cours.

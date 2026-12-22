@@ -3,6 +3,31 @@
 // Publish a single static data script only after checking every source file.
 const fs=require('node:fs'),path=require('node:path');
 const rubriques={
+ pcWaiting:"Réserve pleine",
+ officeWho:"Présentation professionnelle",
+ stations:"Les ordinateurs",
+ inventory:"Les objets",
+ bureau:"Application Bureau",
+ bourse:"Application Bourse",
+ trading:"Hausse et baisse",
+ markets:"Les sociétés",
+ headlines:"Les actualités",
+ stops:"Les seuils automatiques",
+ officeBack:"Retour au bureau",
+ officeBye:"Quitter le bureau",
+ officeInstall:"Installer mon appli",
+ officeShort:"Solde du bureau",
+ officeError:"Échec au bureau",
+ officeCheck:"Appli du bureau installée",
+ officeReady:"Nouvelle appli",
+ pcTwo:"PC Standard",
+ pcThree:"PC Prestige",
+ pcOpen:"Poste débloqué",
+ pcFull:"Tous les postes",
+ pcRules:"Réserve et logiciels",
+ tradingHelp:"Fonctionnement du marché",
+ dividends:"Gains du village",
+ guardianLoot:"Coffre et inventaire",
  "returnWon":"Au retour","returnLost":"Après une défaite","returnFive":"Les cinq trophées","returnPerfect":"Sans dégâts","guardian":"Le gardien","origins":"La grotte","keyring":"Les clés","trial":"Les duels","guardianBye":"Au revoir Arthur","idol":"Super Idol","tahmed":"Tahmed","hamta":"Hamta","victor":"Victor","allard":"Allard",
  rock:"Le croupier",
  games:"Les tables",
@@ -80,7 +105,9 @@ const interfaceRoue={
 };
 const sport=['playSport','endSport','sportWho','rules','winnings'];
 const sources={
- "Arthur":["hello","returnWon","returnLost","returnFive","returnPerfect","guardian","origins","keyring","trial","guardianBye"],
+ "Alexandre":["pcWaiting","hello","officeWho","stations","inventory","pcRules","bureau","pcFull","pcOpen","officeCheck","officeReady","officeError","officeShort","officeBye"],
+ "Dorothée":["hello","officeWho","markets","trading","headlines","dividends","stops","bourse","officeReady","officeCheck","officeError","officeShort","officeBye"],
+ "Arthur":["guardianLoot","hello","returnWon","returnLost","returnFive","returnPerfect","guardian","origins","keyring","trial","guardianBye"],
  "Gardiens":["idol","tahmed","hamta","victor","allard"],
  "Conseils":["idol","tahmed","hamta","victor","allard"],
  "Charles":["hello","rock","games","tables21","wheel","reels","box","clubApp","clubBye","clubReady","clubCheck","clubShort","clubError","cocoa"],
@@ -88,9 +115,9 @@ const sources={
  "Aboubakar":["hello",...sport,"sportBye"],
  "Kevin Garnett":["hello",...sport,"sportBye"],
  "Jacobin": ["hello","coins","tryOn","buy","store","shopBye"],
- "Amber": ["guardian","origins","keyring","trial","guardianBye","rock","games","tables21","wheel","reels","box","clubApp","clubBye","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
+ "Amber": ["officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBye","pcRules","dividends","guardianLoot","guardian","origins","keyring","trial","guardianBye","rock","games","tables21","wheel","reels","box","clubApp","clubBye","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
  "Porto": ["hello","who","rude","sack","phone","joke","bye","names","single","multiple","winner","more","done"],
- "Choix": ["guardian","origins","keyring","trial","rock","games","tables21","wheel","reels","box","clubApp","clubBuy","clubBack","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
+ "Choix": ["officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBack","officeInstall","pcTwo","pcThree","pcRules","tradingHelp","dividends","guardianLoot","guardian","origins","keyring","trial","rock","games","tables21","wheel","reels","box","clubApp","clubBuy","clubBack","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
 };
 function lire(fichier){
  const file=path.join(__dirname,'Dialogues',fichier+'.txt');

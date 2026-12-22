@@ -9,11 +9,14 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  const hint=$('shopHint'),label=$('shopLabel'),price=$('price'),detail=$('shopDetail'),flip=$('shopFlip'),panel=$('fitting'),fade=$('shopFade');
  let markerInfo=null,sort=0,only=false,page=0,reveal=null;
  const swaps={},perPage=8;
+ let businessSaved=false,upgradeBusiness=false;
  let counters,change=null,trial=null,here=null,current='',coins=0,unsaved=false,category='V',spin=0,rotation=0;
  try{
    const data=JSON.parse(localStorage.getItem(keyName));
    if(data&&Array.isArray(data.owned)){
-     hooks.plantation.load(data.garden);hooks.cash.load(data.casino);hooks.quest.load(data.cave);
+     hooks.plantation.load(data.garden);hooks.cash.load(data.casino);hooks.quest.load(data.cave);hooks.accounts.load(data.business);
+     businessSaved=Number.isSafeInteger(data.business?.seed);
+     upgradeBusiness=businessSaved&&!data.business.step;
      if(Number.isSafeInteger(data.coins)&&data.coins>=0)coins=data.coins;
      for(const id of data.owned)if(typeof id==='string'&&Object.hasOwn(byId,id))owned.add(id);
      if(Array.isArray(data.favorites))for(const id of data.favorites)if(owned.has(id))favorites.add(id);
@@ -25,7 +28,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }catch{unsaved=true}
  function save(p,transaction=false){
    const last=coins;coins=p.coins;
-   try{localStorage.setItem(keyName,JSON.stringify({coins,garden:hooks.plantation.data,casino:hooks.cash.data,cave:hooks.quest.data,owned:[...owned],outfit,favorites:[...favorites]}));unsaved=false}
+   try{localStorage.setItem(keyName,JSON.stringify({coins,garden:hooks.plantation.data,casino:hooks.cash.data,cave:hooks.quest.data,business:hooks.accounts.data,owned:[...owned],outfit,favorites:[...favorites]}));businessSaved=true;unsaved=false}
    catch{unsaved=true;if(transaction)coins=last}
    return !unsaved;
  }
@@ -115,6 +118,8 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }
  function travel(inside,house=false){
    if(change||trial)return false;
+   // Fixer les cours à la première visite, même si on ne passe aucun ordre.
+   if(inside&&house==='bourse'&&!businessSaved&&!unsaved)save(hooks.player());
    hide();change={inside,house,age:0,swapped:false};fade.hidden=false;fade.style.opacity='0';
    hooks.halt(false);audio.fx('door');return true;
  }
@@ -314,13 +319,14 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
    change=trial=reveal=null;hide();view.clear();panel.hidden=fade.hidden=true;document.body.classList.remove('dressing');
    for(const cat of 'VPC'){delete swaps[cat];decor.drape(cat,0)}
    decor.drape(null,0);restore(p);
+   if(upgradeBusiness&&!unsaved&&save(p))upgradeBusiness=false;
  }
  function erase(p){
    // Settings belong to a separate store.
-   hooks.cash.load(null);hooks.quest.load(null);hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
+   hooks.cash.load(null);hooks.quest.load(null);hooks.accounts.load(null);hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
    for(const id of Object.values(defaults))owned.add(id);
    p.coins=0;save(p);restore(p);sort=page=0;only=false;category='V';return !unsaved;
  }
  return {reset,travel,save,restore,marker,tick,frame,action,key,owned,outfit,favorites,erase,present,racks,hit,
-   get target(){return markerInfo?.slot},get busy(){return !!(trial||change||hooks.casino.busy)},get fitting(){return !!trial},get failed(){return unsaved}};
+   get target(){return markerInfo?.slot},get busy(){return !!(trial||change||hooks.casino.busy||hooks.offices.busy)},get fitting(){return !!trial},get failed(){return unsaved}};
 }

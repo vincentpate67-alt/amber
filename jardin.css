@@ -16,7 +16,7 @@
  box-shadow:inset 0 .14em #94dba2,inset 0 -.19em var(--pine),0 .145em var(--case),0 .42em #23193359,0 1.04em 1.5em #22162533;
  animation:seedOpen .3s cubic-bezier(.15,.83,.31,1.21)
 }
-@keyframes seedOpen {from{opacity:0;transform:translateY(7%) scale(.91)}}
+@keyframes seedOpen {from{transform:translateY(14%) scale(.83)}}
 #seedCase button {padding:0;outline-offset:2px;gap:.22em}
 #seedCase button:hover:not(:disabled) {filter:brightness(1.05)}
 #seedCase button:disabled {cursor:default;filter:none;transform:none}
@@ -48,7 +48,7 @@
  clip-path:polygon(40% 0,60% 0,60% 34%,100% 34%,100% 63%,65% 63%,65% 100%,37% 100%,37% 63%,0 63%,0 35%,40% 35%);animation:seedGlitter 1.41s infinite}
 .seedScene i:nth-of-type(2){left:68%;top:15%;animation-delay:-.43s}
 .seedScene i:nth-of-type(3){left:71%;top:68%;animation-delay:-1s}
-@keyframes seedGlitter {0%,100%{scale:.3;opacity:0}50%{scale:1;opacity:1}}
+@keyframes seedGlitter {0%,100%{scale:0}50%{scale:1}}
 #seedPortrait {position:relative;z-index:2;width:6.13em;height:6.13em;image-rendering:pixelated;transform-origin:50% 92%;filter:drop-shadow(0 .114em #45693c55)}
 #seedName {font-size:1.235em;line-height:1.02;color:#1c624f}
 .seedData {width:94%;background:#fffcf0;border-radius:.33em;padding:.169em 0 .147em;box-shadow:0 2px #e6bf89}
@@ -60,7 +60,7 @@
 .seedFoot {gap:.466em;color:#fff4d5;padding:.52em .178em 0;text-shadow:0 2px #16594d}
 .seedSlots {flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:.11em;padding:.148em;background:#134b47;border-radius:.279em}
 .seedSlots i {width:.467em;height:.467em;background:#cb884e;box-shadow:inset 0 -2px #8e5335;border-radius:2px}
-.seedSlots i.filled {background:#a1db57;box-shadow:inset 0 -2px #4d9d4c}
+.seedSlots i.filled {background:var(--petal);box-shadow:inset 0 -2px var(--stem)}
 .seedSlots i.next {background:#ffdc63;outline:1px solid #fff9bb;animation:seedLight .74s alternate infinite}
 @keyframes seedLight {to{filter:brightness(1.41)}}
 #seedStatus {font-size:1.08em}

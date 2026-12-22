@@ -1,0 +1,50 @@
+# Alexandre · Villa
+
+[Accueil]
+Bienvenue dans ma villa, Amber. Le premier ordinateur est pour toi. Évite juste de poser ta tasse sur le clavier.
+Ah, Amber. J’allais vérifier l’heure sur ma montre. Elle coûte le prix de trois télésièges.
+Entre. Le marbre vient de loin et le petit canard de la piscine vient de chez Charles.
+
+[Présentation professionnelle]
+Alexandre. Je collectionne les objets qui travaillent. J’ai essayé avec mon canard de bain, mais il prend trop de pauses.
+J’ai commencé avec un biberon et un ordinateur beige. Le biberon travaille toujours pour moi.
+
+[Les ordinateurs]
+Le PC 01 est gratuit. Tu peux acheter les deux autres ici ou devant leur écran. Chacun fait travailler un objet à la fois, avec ses propres logiciels.
+
+[Les objets]
+Un hochet sur trois PC ? Il te faut trois hochets. Pour déplacer le tien, retire-le du premier poste. Tes pièces restent dans sa réserve.
+Va voir Charles au casino. Pour 50 pièces, il installe Inventaire sur ton téléphone. Tu pourras garder tes trouvailles du casino et des coffres, puis les déposer ici.
+Un exemplaire déposé quitte ton Inventaire. Retire-le pour le retrouver intact. Si tu n’as pas encore l’appli, Charles l’installe au casino pour 50 pièces.
+
+[Réserve et logiciels]
+Racing Squares est fourni. Bouncing Circles rapporte une fois et demie plus, Smooth Operator le double. Chaque logiciel s’achète séparément sur chaque PC.
+La réserve se remplit pendant 24 heures de travail, même quand tu dors. À toi de passer ici pour la vider. Un changement d’objet ne remet pas le compteur à zéro.
+
+[Application Bureau]
+Pour 50 pièces, Bureau te montre ce qui tourne, le rythme et la réserve de chaque poste. Les retraits se font ici. C’est important de marcher un peu.
+
+[Tous les postes]
+Tu as les trois machines. La prochaine étape, ce serait de me racheter la villa.
+
+[Poste débloqué]
+Le PC {numero} est à toi, avec Racing Squares prêt à tourner. Je conserve l’emballage, c’est une édition limitée.
+
+[Appli du bureau installée]
+Bureau est déjà sur ton téléphone. Mes comptes sont formels.
+
+[Nouvelle appli]
+Bureau est installé. Tu peux surveiller tes trois réserves de n’importe où.
+
+[Échec au bureau]
+Oups. L’installation a échoué. J’ai fait annuler le débit.
+
+[Solde du bureau]
+Il te manque {reste}. Je peux te laisser le premier ordinateur, il est déjà à toi.
+
+[Quitter le bureau]
+À bientôt, Amber. Je fais chauffer la piscine.
+Bonne journée. J’ai un rendez-vous très important avec mon fauteuil.
+
+[Réserve pleine]
+Une de tes réserves est pleine, Amber. Récupère tes pièces devant un PC pour relancer la production.

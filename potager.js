@@ -125,15 +125,15 @@ function AmberJardin(T,scene,outside,plaza,camera,avatar,fx,audio,plantation,hoo
          i=c.i;r=dist;if(i===front)break;
        }
      }
-     if(i!==-1)return ['pick','Récolter',cells[i].x,1.84,cells[i].z,i];
+     if(i!==-1)return ['pick','Récolter',cells[i].x,1.84*cells[i].grade.size,cells[i].z,i];
    }
    if(!npc.offering&&d(q.x,q.z)<2.14)return ['can',held?'Poser':'Arrosoir',q.x,2.23,q.z];
    return null;
  }
- function burst(c,tint,n=16){
+ function burst(c,grade,n){
    for(let j=0;j<n;j++){
      const a=j*2.4,r=.51+j%6*.203;
-     fx.bit(c.x,.5+(j%4)*.154,c.z,sin(a)*r,1.66+.48*(j%5),cos(a)*r,.042+.013*(j%4),.43+j%6*.071,j%3?tint:0xffe682,7.3);
+     fx.bit(c.x,.5+(j%4)*.154,c.z,sin(a)*r,1.66+.48*(j%5),cos(a)*r,.042+.013*(j%4),.43+j%6*.071,j%3?grade.aura:grade.shine,7.3);
    }
  }
  // E ne doit pas ouvrir une conversation à la fin du geste de cueillette
@@ -153,10 +153,10 @@ function AmberJardin(T,scene,outside,plaza,camera,avatar,fx,audio,plantation,hoo
        if(type){
          const c=cells[q[5]];
          if(c.model){
-           leaving.push({flower:c.model.root,start:t,y:c.model.root.position.y,spin:type.id==='mandragore'?5.4:2.4});
+           leaving.push({flower:c.model.root,scale:c.model.root.scale.clone(),start:t,y:c.model.root.position.y,spin:type.id==='mandragore'?5.4:2.4});
            c.model=null;
          }
-         burst(c,type.tint,26);harvesting=t;
+         burst(c,type.grade,26+type.grade.rank*3);harvesting=t;
          audio.fx(type.id==='mandragore'?'mandrake':type.id==='perce'?'gardenFrost':'gardenPick');
          p.idle=0;
        }
@@ -207,16 +207,16 @@ function AmberJardin(T,scene,outside,plaza,camera,avatar,fx,audio,plantation,hoo
          c.sprout=t;
        }
      }
-     if(bed)c.progress=Herbier.progress(bed,now);
+     if(bed){c.grade=Herbier.crop(bed).grade;c.progress=Herbier.progress(bed,now)}
    }
    refresh=plantation.version;
  }
  function grow(p,t,now){
    for(let j=leaving.length-1;j>=0;j--){
-     const {flower,start,y,spin}=leaving[j],u=clamp((t-start)/.52,0,1);
+     const {flower,start,y,spin,scale}=leaving[j],u=clamp((t-start)/.52,0,1);
      if(u>=1){root.remove(flower);leaving.splice(j,1);continue}
      flower.position.y=y+u*(2.54-u);
-     flower.rotation.y=spin*u;flower.scale.setScalar((1+.123*sin(PI*u*3))*(1-u*u));
+     flower.rotation.y=spin*u;flower.scale.copy(scale).multiplyScalar((1+.123*sin(PI*u*3))*(1-u*u));
    }
    for(const c of cells){
      c.soil.visible=c.dry>t;
@@ -229,13 +229,13 @@ function AmberJardin(T,scene,outside,plaza,camera,avatar,fx,audio,plantation,hoo
      const bed=plantation.data.beds[c.i],{root:flower,pieces}=c.model,f=Herbier.progress(bed,now);
      if(!c.ready&&f===1&&t-c.sprout>.015){
        c.bloom=t;
-       burst(c,0xffd552,18);
+       burst(c,c.grade,18+c.grade.rank*2);
        if(t>=nextBell&&p.z< -5.2){audio.fx('gardenBloom');nextBell=t+.39}
      }
      c.ready=f===1;c.progress=f;
      const pop=clamp((t-c.sprout)*3.8,0,1),spring=1+2.35*(pop-1)**3+1.35*(pop-1)**2;
      const shake=t-c.splash,brush=clamp(1.13-hypot(p.x-c.x,p.z-c.z),0,1);
-     const stage=Math.sqrt(f),h=.251+.749*stage,s=.292+.708*stage;
+     const stage=Math.sqrt(f),h=(.251+.749*stage)*c.grade.size,s=(.292+.708*stage)*c.grade.size;
      const bloom=clamp((t-c.bloom)/.87,0,1);
      flower.scale.set(s,h*spring*(1+.213*sin(bloom*PI*3)*(1-bloom)+.139*sin(shake*17)*Math.exp(-4.2*shake)),s);
      flower.rotation.z=.049*sin(t*2.03+c.i)+.014*sin(t*4.4+c.i)+brush*.322*(p.x-c.x);
@@ -389,7 +389,7 @@ function AmberJardin(T,scene,outside,plaza,camera,avatar,fx,audio,plantation,hoo
      slot.x=x;slot.z=z;slot.lift=lift;slot.third=avatar.root.visible;
      if(slot.flat)slot.angle=p.z< -5.216?PI:0;
      const crop=kind==='pick'?Herbier.crop(plantation.data.beds[i]):null;
-     prompt={slot,label,crop,index:i,key:'garden/'+id+label+(crop?.id||'')};
+     prompt={slot,label,crop,index:i,key:'garden/'+id+label+(crop?crop.id+'/'+crop.grade.rank+'/'+crop.price:'')};
    }
    return !!q;
  }

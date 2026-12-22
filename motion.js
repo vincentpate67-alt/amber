@@ -18,7 +18,12 @@ function ground(x,z){
   const level=(h*(1-north)*(1-west-east)+west*.43+east*.59)*clamp((z+45)/8,0,1);
   // Petit parvis devant le casino, à mi-chemin entre la boutique et les terrains.
   const apron=clamp((-.716*x-.698*z-22.15)/3,0,1)*clamp((8-abs(.698*x-.716*z))/2.4,0,1);
-  return level+(.74-level)*apron;
+  const town=level+(.74-level)*apron;
+  // Seuils en pente douce des deux chalets qui bordent le chemin du sud.
+  if(z<4||abs(x)<15)return town;
+  const u=abs(x),side=x<0?.503:.523,front=x<0?.864:.852;
+  const pad=clamp((front*u+side*z-22.8)/3.3,0,1)*clamp((7.3-abs(side*u-front*z))/2.1,0,1);
+  return town+(.68-town)*pad;
 }
 function inPark(x,z){
   if(x*x+z*z<=extent*extent)return true;

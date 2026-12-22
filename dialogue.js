@@ -13,7 +13,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    const name=npc.name||(seller?'Jacobin':'Porto');
    prompt.setAttribute('aria-label','Parler à '+name+' avec E');
    ui.setAttribute('aria-label','Discussion avec '+name);
-   ui.classList.toggle('guardian',!!npc.guardian);ui.classList.toggle('gardener',!!npc.gardener);ui.classList.toggle('dealer',!!npc.dealer);ui.classList.toggle('seller',seller);ui.dataset.sport=npc.field?.id||'';
+   ui.dataset.office=npc.office||'';ui.classList.toggle('guardian',!!npc.guardian);ui.classList.toggle('gardener',!!npc.gardener);ui.classList.toggle('dealer',!!npc.dealer);ui.classList.toggle('seller',seller);ui.dataset.sport=npc.field?.id||'';
  }
  const project=new T.Vector3(),eye=new T.Vector3(),aim=new T.Vector3(),home=new T.Vector3(),defaultRot=new T.Quaternion();
  // All lines and choice labels come from the editable Dialogues folder.
@@ -191,12 +191,54 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
     }else charles(id,['games','tables21','wheel','reels','box'].includes(id)?tableMenu:clubMenu,id==='rock'?'joke':'explain');
    });
  }
+ const accounts=hooks.accounts;
+ function officeHome(){
+  menu(porto.office==='bureau'?['stations','inventory','bureau','officeWho','bye']:['markets','tradingHelp','bourse','officeWho','bye'])
+ }
+ const officeInfo=()=>menu(['trading','stops','headlines','dividends','officeBack']);
+ function salesMenu(){
+  const ids=['pcTwo','pcThree'].filter((_,j)=>!accounts.data.pcs[j+1].owned);
+  menu([...ids,'pcRules','officeBack'])
+ }
+ function host(id,done=officeHome,amount=0){
+  const missing=amount-hooks.cash.balance();
+  let topic=id;
+  if(id==='hello'&&porto.office==='bureau'&&accounts.data.pcs.some((p,i)=>accounts.reserve(i).full))topic='pcWaiting';
+  const line=pick(porto.name,topic).replaceAll('{reste}',missing+(missing>1?' pièces':' pièce')).replaceAll('{numero}',amount===2?'03':'02');
+  say(porto.name,line,id==='bye'?'bye':id==='hello'||id==='officeReady'?'greet':'explain',done)
+ }
+ function chooseOffice(id){
+  const app=porto.office;
+  if(id==='officeBack'){officeHome();return}
+  if(id==='tradingHelp'){officeInfo();return}
+  if(['officeInstall','pcTwo','pcThree'].includes(id)){
+   const i=id==='pcTwo'?1:id==='pcThree'?2:0,price=i?accounts.prices[i]:accounts.appPrice;
+   const back=i?salesMenu:officeHome;
+   if(!i&&accounts.data[app])return host('officeCheck');
+   if(hooks.cash.balance()<price)return host('officeShort',back,price);
+   if(!(i?accounts.buyPC(i):accounts.install(app)))return host('officeError',back);
+   audio.fx(i?'pcBoot':'gardenInstall');
+   host(i?'pcOpen':'officeReady',back,i);return
+  }
+  const key=id==='bye'?'officeBye':id;
+  say('Amber',pick('Amber',key),'rest',()=>{
+   if(id==='bye')host(key,()=>close());
+   else if(id===app){
+    if(accounts.data[app])host('officeCheck');else host(id,()=>menu(['officeInstall','officeBack']))
+   }else if(id==='stations')host(accounts.data.pcs.every(p=>p.owned)?'pcFull':id,salesMenu);
+   else if(id==='pcRules')host(id,salesMenu);
+   else host(id,['trading','stops','headlines','dividends'].includes(id)?officeInfo:officeHome);
+  })
+ }
  const guardianHome=()=>menu(['keyring','guardian','origins','trial','bye']);
  function chooseGuardian(id){
    const topic=id==='bye'?'guardianBye':id;
    say('Amber',pick('Amber',topic),'rest',()=>say('Arthur',pick('Arthur',topic),
     id==='bye'?'bye':id==='guardian'?'joke':'explain',()=>{
      if(id==='bye'){close();return}
+     if(id==='origins'){
+      menu(['trial','guardianLoot','officeBack']);return
+     }
      if(id!=='keyring'){guardianHome();return}
      state='keys';after=null;bubble.hidden=replies.hidden=true;
      chat.amber=chat.choosing=chat.portoSpeaking=false;chat.syllable=0;chat.gesture='rest';
@@ -207,7 +249,8 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
  function choose(j){
    if(state!=='choose'||j>=branch.length||j<0||buttonLock>0)return;
    const id=branch[j];audio.fx('tap');chat.kind=id;
-   if(porto.guardian){chooseGuardian(id);return}
+   if(porto.office){chooseOffice(id);return}
+   if(porto.guardian){if(id==='officeBack')guardianHome();else chooseGuardian(id);return}
    if(porto.dealer){chooseDealer(id);return}
    if(porto.gardener){chooseGarden(id);return}
    if(porto.field){
@@ -276,7 +319,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
        +.6*sight((n.x+p.x)*.5,p.y+1.64,(n.z+p.z)*.5,base+s*PI/2,4.2)
        +.13*cos(base+s*.65-atan2(camera.position.x-n.x,camera.position.z-n.z));
    side=score(1)>score(-1)+.27?1:-1;chat.angle=side;blend=reverse=headroom=0;arrive=.45;exitTime=0;
-   gardenAngle=porto.gardener||porto.dealer||porto.guardian?safeAngle(p,base):0;
+   gardenAngle=porto.gardener||porto.dealer||porto.guardian||porto.office?safeAngle(p,base):0;
    ui.hidden=false;ui.classList.remove('closing');document.body.classList.add('talking');
    audio.fx('portoOpen');
    if(porto.guardian){
@@ -285,6 +328,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
     const greeting=report?pick('Arthur',report.line).replaceAll('{boss}',report.name):pick('Arthur','hello');
     say('Arthur',greeting,report&&report.line!=='returnLost'?'joke':'greet',guardianHome);
   }
+   else if(porto.office){customer=p;host('hello')}
    else if(porto.dealer){customer=p;charles('hello',clubMenu,'greet')}
    else if(porto.gardener){customer=p;antoine('hello',gardenHome,'greet')}
    else if(porto.field)say(porto.name,pick(porto.name,'hello'),'greet',sportsMenu);
@@ -323,7 +367,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
        idx+=ch.length;
        if(sound){
          if(chat.amber&&p.mask==='V02'&&idx%8===1)audio.fx('pacifier');
-         audio.letter(ch,chat.amber,idx,porto.guardian&&!chat.amber?'guardian':porto.dealer&&!chat.amber?'dealer':porto.gardener&&!chat.amber?'gardener':porto.field&&!chat.amber?porto.field.id:seller&&!chat.amber?'seller':chat.gesture,max(0,delay+.019));
+         audio.letter(ch,chat.amber,idx,porto.office&&!chat.amber?porto.office:porto.guardian&&!chat.amber?'guardian':porto.dealer&&!chat.amber?'dealer':porto.gardener&&!chat.amber?'gardener':porto.field&&!chat.amber?porto.field.id:seller&&!chat.amber?'seller':chat.gesture,max(0,delay+.019));
          chat.portoSpeaking=!chat.amber;chat.syllable=.9+.1*sin(idx*4.8);
        }
        delay+=/[.?!…]/.test(ch)?.178:/[,]/.test(ch)?.109:sound?.035+.007*sin(idx*3):.019;
@@ -352,8 +396,8 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    aim.set(n.x+(p.x-n.x)*u,n.y+(p.y-n.y)*u+1.53-.39*u+.93*above,n.z+(p.z-n.z)*u);
    const y=n.y+(p.y-n.y)*u+2.04-.23*u+.154*above;
    const space=(world.orbit||world.cameraDistance)(aim.x,aim.y,aim.z,sin(a),(y-aim.y)/r,cos(a),r);
-   const actual=porto.gardener||porto.dealer||porto.guardian?(space>=r?r:space*r/hypot(r,y-aim.y)):max(2.42,space);
-   const height=porto.gardener||porto.dealer||porto.guardian?aim.y+(y-aim.y)*actual/r:y;
+   const actual=porto.gardener||porto.dealer||porto.guardian||porto.office?(space>=r?r:space*r/hypot(r,y-aim.y)):max(2.42,space);
+   const height=porto.gardener||porto.dealer||porto.guardian||porto.office?aim.y+(y-aim.y)*actual/r:y;
    eye.set(aim.x+sin(a)*actual,height,aim.z+cos(a)*actual);
    home.copy(camera.position);defaultRot.copy(camera.quaternion);
    camera.position.copy(eye);camera.lookAt(aim);
@@ -372,7 +416,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    camera.updateMatrixWorld();
    if(state==='choose'){
      project.set(p.x,p.y+2.1,p.z).project(camera);
-     const anchor=clamp((.5-.5*project.y)*100,seller||porto.gardener||porto.dealer||porto.guardian?48:41,57);
+     const anchor=clamp((.5-.5*project.y)*100,seller||porto.gardener||porto.dealer||porto.guardian||porto.office?48:41,57);
      replies.style.bottom=(100-anchor).toFixed(2)+'%';
      replies.style.left=(clamp(.5+.5*project.x,.46,.54)*100).toFixed(2)+'%';
    }

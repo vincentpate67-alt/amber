@@ -171,10 +171,12 @@ function AmberVitrine(T,kit,scene,camera,renderer){
    if(f.cat)AmberRackArt.tag(ctx,info);
    else if(info.crop){
      const {panel,txt}=AmberRackArt;
-     panel(ctx,36,3,440,169,22,ink);panel(ctx,43,9,426,154,16,'#bd5732');
-     panel(ctx,43,8,426,143,14,'#ffb642');panel(ctx,58,9,396,6,0,'#ffed97');
-     txt(ctx,info.crop.name,206,49,47,ink,279);
-     panel(ctx,348,24,106,47,9,'#8a392c');txt(ctx,'100 %',402,50,37,ivory,90);
+     const g=info.crop.grade;
+     panel(ctx,36,3,440,169,22,ink);panel(ctx,43,9,426,154,16,g.dark);
+     panel(ctx,43,8,426,143,14,g.color);panel(ctx,58,9,396,6,0,g.light);
+     txt(ctx,info.crop.name,166,49,43,ink,222);
+     panel(ctx,284,21,173,51,9,g.dark);
+     txt(ctx,g.name+' '+g.label,371,48,30,ivory,157);
      panel(ctx,51,78,410,77,12,ivory);panel(ctx,60,85,58,65,10,'#c77337');
      panel(ctx,60,83,58,59,9,gold);txt(ctx,'E',89,115,53,ink,53);
      txt(ctx,'Récolter',215,118,51,ink,181);
@@ -186,7 +188,7 @@ function AmberVitrine(T,kit,scene,camera,renderer){
      cut(100,78,59,61,ivory);text('E',130,111,52,ink);
      text(info.label,290,111,59,ivory,232);
    }
-   for(let i=0;i<5;i++){rect(224+i*6,164+i*6,64-12*i,6,ink);rect(233+i*5,160+i*6,46-10*i,6,gold)}
+   for(let i=0;i<5;i++){rect(224+i*6,164+i*6,64-12*i,6,ink);rect(233+i*5,160+i*6,46-10*i,6,info.crop?.grade.color||gold)}
    texture.needsUpdate=true;
  }
  let live=null,age=0,styleKey='',modelID='',swapAge=0,selector=null;
@@ -246,6 +248,24 @@ function AmberVitrine(T,kit,scene,camera,renderer){
    const e=ease(age);
    world.visible=true;world.position.copy(point);
    world.position.y+=w*.183+(f.garden?min(1,w):1)*(.047*sin(t*3)-.293*(1-e));
+   if(f.office){
+     // À la première personne, ancrer l'étiquette au haut du pupitre même
+     // quand le haut de l'écran est sorti du champ de vision.
+     camera.updateMatrixWorld();
+     nearPoint.copy(world.position).applyMatrix4(camera.matrixWorldInverse);
+     const depth=-nearPoint.z;
+     if(depth>.065&&depth<4.2){
+       const half=depth*tan(camera.fov*PI/360);
+       const strength=clamp((4.2-depth)/1.35,0,1);
+       w=min(w,half*min(.87,1.22*camera.aspect));
+       nearPoint.y+=strength*(min(nearPoint.y,half*.693)-nearPoint.y);
+       const limit=half*camera.aspect*.59;
+       if(f.kind!=='sit')nearPoint.x+=strength*(clamp(nearPoint.x,-limit,limit)-nearPoint.x);
+       const ratio=1-min(.36,depth*.455)/depth;
+       nearPoint.multiplyScalar(ratio);w*=ratio;
+       world.position.copy(nearPoint).applyMatrix4(camera.matrixWorld)
+     }
+   }
    if(live.crop||f.kind==='loan'||f.kind==='can'){
       // Décoller le papier des pétales et de l’objet tendu en vue subjective.
       camera.updateMatrixWorld();
@@ -263,11 +283,12 @@ function AmberVitrine(T,kit,scene,camera,renderer){
     }
     if(wall)world.rotation.set(0,f.flat?f.angle:f.kind==='booth'?0:f.kind==='exit'?PI:f.angle+PI,0);
    else world.quaternion.copy(camera.quaternion);
-   world.scale.setScalar(w*(.59+.41*e+.053*sin(PI*age)));
+   const solid=live.crop||f.office;
+   world.scale.setScalar(w*((solid?e:.59+.41*e)+.053*sin(PI*age)));
    // Dans la portée de l’action, les feuilles suspendues et les pétales ne
    // doivent pas masquer la touche sur l’objet tendu ou la récolte.
    paper.material.depthTest=!(live.crop||f.kind==='loan');
-   paper.material.opacity=e;paper.position.set(isItem?.066:0,0,0);paper.scale.set(1,.383,1);
+   paper.material.opacity=solid?1:e;paper.position.set(isItem?.066:0,0,0);paper.scale.set(1,.383,1);
    openItem(f.item,t);swapAge+=dt;
    if(isItem){
      badge.position.set(-.604,.019,.053);badge.scale.setScalar(.173*e*(.71+.29*ease(min(1,swapAge*5.2))));badge.lookAt(camera.position);

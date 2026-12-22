@@ -119,10 +119,61 @@ Chocolat chaud
 T’es qui ?
 
 [La grotte]
-C’est où, ici ?
+Grotte et butin
 
 [Les clés]
 Acheter des clés
 
 [Les duels]
 Les combats
+
+[Présentation professionnelle]
+T’es qui ?
+
+[Les ordinateurs]
+Les ordinateurs
+
+[Les objets]
+Mes objets
+
+[Application Bureau]
+Appli Bureau
+
+[Application Bourse]
+Appli Bourse
+
+[Hausse et baisse]
+Hausse ou baisse ?
+
+[Les sociétés]
+Les sociétés
+
+[Les actualités]
+Les actualités
+
+[Les seuils automatiques]
+Ventes auto.
+
+[Retour au bureau]
+Retour
+
+[Installer mon appli]
+Installer · 50
+
+[PC Standard]
+PC 02 · 250
+
+[PC Prestige]
+PC 03 · 750
+
+[Réserve et logiciels]
+Les programmes
+
+[Fonctionnement du marché]
+Comment jouer ?
+
+[Gains du village]
+Quels risques ?
+
+[Coffre et inventaire]
+Mon inventaire

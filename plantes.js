@@ -23,8 +23,30 @@ const Herbier=(()=>{
  }
  // Conserver le prix annoncé pour les anciennes cultures si le nouveau tarif est inférieur.
  const anciensPrix={ortie:15,sauge:32,trefle:60};
+ // Le rang appartient au carré dès le semis. Aucune nouvelle loterie à
+ // l’affichage, après arrosage, ou à la lecture d’une ancienne sauvegarde.
+ const grades=[
+   ['Commune',80,100,1,'#80e49d','#225c48','#e3ffbd',0x1af765],
+   ['Rare',15,115,1.06,'#70caff','#205291','#e1faff',0x208fff],
+   ['Épique',4,130,1.12,'#cf9aff','#663691','#ffdeff',0xab44ff],
+   ['Légendaire',1,150,1.20,'#ffca50','#8b451e','#fff7ad',0xffb211]
+ ].map(([name,chance,percent,size,color,dark,light,aura],rank)=>({
+   name,chance,percent,size,color,dark,light,rank,aura,shine:parseInt(light.slice(1),16),
+   label:'×'+String(percent/100).replace('.',',')
+ }));
+ function roll(n=Math.random()){
+   const draw=Math.floor(n*100);
+   let end=0;
+   for(const g of grades)if(draw<(end+=g.chance))return g.rank;
+   return 0
+ }
+ const rank=bed=>Number.isInteger(bed.rarity)&&grades[bed.rarity]?bed.rarity:0;
+ const crops=Object.fromEntries(list.map(type=>[type.id,grades.map(grade=>{
+   const price=Math.round(type.price*grade.percent/100);
+   return {...type,price,grade}
+ })]));
  function crop(bed){
-   const type=byId[bed.id],price=anciensPrix[bed.id];
+   const type=crops[bed.id][rank(bed)],price=anciensPrix[bed.id];
    return bed.tarif!==2&&price>type.price?{...type,price}:type;
  }
  function fresh(){return {installed:false,beds:Array(9).fill(null)}}
@@ -34,12 +56,12 @@ const Herbier=(()=>{
    for(let j=0;j<9;j++){
      const item=input.beds?.[j];
      if(item&&Object.hasOwn(byId,item.id)&&Number.isSafeInteger(item.end)&&item.end>0){
-       saved.beds[j]={id:item.id,end:item.end,seen:item.seen===true,tarif:item.tarif===2?2:1};
+       saved.beds[j]={id:item.id,end:item.end,seen:item.seen===true,rarity:item.tarif===2?rank(item):0,tarif:item.tarif===2?2:1};
      }
    }
    return saved;
  }
- return {list,byId,crop,read,fresh,duration,clock,remaining,progress,appPrice:50};
+ return {list,byId,grades,roll,crop,read,fresh,duration,clock,remaining,progress,appPrice:50};
 })();
 
 // Même géométrie pour les vignettes de la graineterie, les pots du salon et les cultures.

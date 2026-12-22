@@ -1,6 +1,108 @@
 // Fichier automatique. Pour écrire les dialogues, ouvre le dossier Dialogues.
 const AmberDialogues={
+ "Alexandre": {
+  "pcWaiting": [
+   "Une de tes réserves est pleine, Amber. Récupère tes pièces devant un PC pour relancer la production."
+  ],
+  "hello": [
+   "Bienvenue dans ma villa, Amber. Le premier ordinateur est pour toi. Évite juste de poser ta tasse sur le clavier.",
+   "Ah, Amber. J’allais vérifier l’heure sur ma montre. Elle coûte le prix de trois télésièges.",
+   "Entre. Le marbre vient de loin et le petit canard de la piscine vient de chez Charles."
+  ],
+  "officeWho": [
+   "Alexandre. Je collectionne les objets qui travaillent. J’ai essayé avec mon canard de bain, mais il prend trop de pauses.",
+   "J’ai commencé avec un biberon et un ordinateur beige. Le biberon travaille toujours pour moi."
+  ],
+  "stations": [
+   "Le PC 01 est gratuit. Tu peux acheter les deux autres ici ou devant leur écran. Chacun fait travailler un objet à la fois, avec ses propres logiciels."
+  ],
+  "inventory": [
+   "Un hochet sur trois PC ? Il te faut trois hochets. Pour déplacer le tien, retire-le du premier poste. Tes pièces restent dans sa réserve.",
+   "Va voir Charles au casino. Pour 50 pièces, il installe Inventaire sur ton téléphone. Tu pourras garder tes trouvailles du casino et des coffres, puis les déposer ici.",
+   "Un exemplaire déposé quitte ton Inventaire. Retire-le pour le retrouver intact. Si tu n’as pas encore l’appli, Charles l’installe au casino pour 50 pièces."
+  ],
+  "pcRules": [
+   "Racing Squares est fourni. Bouncing Circles rapporte une fois et demie plus, Smooth Operator le double. Chaque logiciel s’achète séparément sur chaque PC.",
+   "La réserve se remplit pendant 24 heures de travail, même quand tu dors. À toi de passer ici pour la vider. Un changement d’objet ne remet pas le compteur à zéro."
+  ],
+  "bureau": [
+   "Pour 50 pièces, Bureau te montre ce qui tourne, le rythme et la réserve de chaque poste. Les retraits se font ici. C’est important de marcher un peu."
+  ],
+  "pcFull": [
+   "Tu as les trois machines. La prochaine étape, ce serait de me racheter la villa."
+  ],
+  "pcOpen": [
+   "Le PC {numero} est à toi, avec Racing Squares prêt à tourner. Je conserve l’emballage, c’est une édition limitée."
+  ],
+  "officeCheck": [
+   "Bureau est déjà sur ton téléphone. Mes comptes sont formels."
+  ],
+  "officeReady": [
+   "Bureau est installé. Tu peux surveiller tes trois réserves de n’importe où."
+  ],
+  "officeError": [
+   "Oups. L’installation a échoué. J’ai fait annuler le débit."
+  ],
+  "officeShort": [
+   "Il te manque {reste}. Je peux te laisser le premier ordinateur, il est déjà à toi."
+  ],
+  "officeBye": [
+   "À bientôt, Amber. Je fais chauffer la piscine.",
+   "Bonne journée. J’ai un rendez-vous très important avec mon fauteuil."
+  ]
+ },
+ "Dorothée": {
+  "hello": [
+   "Bonjour Amber ! Choisis l’un des quatre postes. Tu verras, ici même les orties font leur entrée en Bourse.",
+   "Pile à l’heure ! Le village s’agite et les courbes aussi. Je te fais visiter ?",
+   "Ah, te voilà ! Si tu entends une cloche, c’est que quelqu’un a trouvé le bouton."
+  ],
+  "officeWho": [
+   "Dorothée. Je dirige la Bourse du village. Mon premier investissement, c’était un stand de chocolat chaud un jour de tempête.",
+   "Je suis Dorothée. Entre deux séances je tricote des écharpes pour les équipes. La verte, c’est pour Antoine."
+  ],
+  "markets": [
+   "Les prix changent toutes les cinq secondes. Regarde le foot sur quinze minutes. Même quand Aboubakar dort, son cours fait des plongeons !",
+   "Un bureau par société. Les plantes d’Antoine avancent doucement. Les paniers de Kevin prennent leur temps aussi. Le foot d’Aboubakar bouge vite, et chez Charles, ça peut secouer !"
+  ],
+  "trading": [
+   "Tu penses que le prix va monter ou baisser ? Choisis sur l’écran, puis indique combien de pièces tu veux placer. Tu peux vendre dans « Achats / Ventes ».",
+   "Imagine que tu places 100 pièces à la baisse. Si le prix perd 10 %, ton placement vaut 110 pièces. Pour les récupérer, ouvre « Achats / Ventes » au même poste."
+  ],
+  "headlines": [
+   "Une nouvelle toutes les demi-heures, et quelques brèves entre les deux. Vert, ça pousse à la hausse. Rouge, à la baisse. Gris, c’est juste un potin du village !",
+   "Charles a encore perdu sa bille ? Ouvre la Gazette. La courbe se colore après la nouvelle. Même avec un bon titre, le prix peut finir par redescendre !"
+  ],
+  "dividends": [
+   "Au pire, tu perds les pièces que tu as placées. Si ton placement tombe à zéro, il se ferme tout seul. Ton porte-monnaie, lui, ne passe jamais dans le rouge."
+  ],
+  "stops": [
+   "Dans l’appli Bourse, ouvre « Achats / Ventes ». Touche un achat, fixe tes limites et enregistre. Dès qu’une limite est atteinte, la vente se fait même en ton absence."
+  ],
+  "bourse": [
+   "Pour 50 pièces, je t’installe Bourse. Tu pourras suivre tes achats, lire les actus et préparer des ventes automatiques. Pour acheter ou vendre toi-même, passe ici."
+  ],
+  "officeReady": [
+   "C’est fait ! Ouvre Bourse sur ton téléphone. La petite cloche de mon bureau, elle, est juste là pour le plaisir."
+  ],
+  "officeCheck": [
+   "Tu l’as déjà ! Une pastille rouge sur Bourse ? Ouvre « Achats / Ventes » et touche une vente pour lire son reçu."
+  ],
+  "officeError": [
+   "Je n’arrive pas à installer l’application. Tes pièces sont toujours là."
+  ],
+  "officeShort": [
+   "Il te manque {reste}. Les quatre écrans sont à ta disposition gratuitement en attendant."
+  ],
+  "officeBye": [
+   "À très bientôt, Amber ! Prends soin de toi.",
+   "File, je garde un œil sur les cours."
+  ]
+ },
  "Arthur": {
+  "guardianLoot": [
+   "Va voir Charles au casino, il installe Inventaire pour 50 pièces. Ici, E vend un objet et F le garde si tu as l’appli. Tu peux ensuite le confier à un PC chez Alexandre."
+  ],
   "hello": [
    "Bienvenue au refuge, Amber ! Pose tes bottes près du feu. Pas trop près. J’en suis à ma troisième paire.",
    "Ah, enfin du renfort ! J’étais à deux doigts de… de finir mon goûter. Tu veux une clé ?",
@@ -183,6 +285,7 @@ const AmberDialogues={
    "Tu tombes bien. La mandragore veut un deuxième avis."
   ],
   "seeds": [
+   "Une chance sur cinq de tomber sur mieux qu’une commune ! Regarde la couleur quand je sème. Le prix sur le sachet, c’est le minimum.",
    "Tiens, choisis un sachet. Je le sème dans le premier carré libre. C’est moi qui ai les pouces verts, après tout.",
    "J’ai rangé les graines par prix. Par ordre de gentillesse, on s’y retrouvait moins."
   ],
@@ -214,6 +317,7 @@ const AmberDialogues={
    "Antoine ! Spécialiste des racines et médiateur dans les conflits de voisinage entre les trèfles et les orties."
   ],
   "gardenHow": [
+   "Vert, bleu, violet ou or… La terre s’allume quand la plante est prête. Une légendaire rapporte la moitié en plus. Même une ortie. Ça me dépasse.",
    "Achète une graine, je la plante. Le temps passe même quand le jeu est fermé. À 100 %, approche-toi et appuie sur E. Tu touches tes pièces et le carré se libère.",
    "Un sachet prend un carré. Tu en as neuf. À 100 %, récolte avec E. Tu peux aussi revenir dans trois hivers, rien ne fane ici.",
    "Les orties sont pressées. Le perce-neige, lui, prend sa journée. Regarde le bénéfice par heure, tu verras qui travaille le plus !"
@@ -320,6 +424,47 @@ const AmberDialogues={
   ]
  },
  "Amber": {
+  "officeWho": [
+   "Tu fais quoi dans la vie ?",
+   "Et toi, tu as commencé comment ?"
+  ],
+  "stations": [
+   "Tu me prêtes un de tes ordinateurs ?"
+  ],
+  "inventory": [
+   "Il faut quoi pour déposer un objet ?"
+  ],
+  "bureau": [
+   "Je peux surveiller les PC sur mon téléphone ?"
+  ],
+  "bourse": [
+   "Je peux emporter les courbes avec moi ?"
+  ],
+  "trading": [
+   "Je peux gagner si ça baisse ?"
+  ],
+  "markets": [
+   "Quelles entreprises je peux acheter ?"
+  ],
+  "headlines": [
+   "Les nouvelles du village changent le cours ?"
+  ],
+  "stops": [
+   "Comment vendre même quand je dors ?"
+  ],
+  "officeBye": [
+   "Je file, j’ai des affaires à régler !",
+   "À bientôt ! Fais-moi signe si ça bouge."
+  ],
+  "pcRules": [
+   "Et si je laisse tourner ça toute la nuit ?"
+  ],
+  "dividends": [
+   "On peut perdre toutes ses pièces ?"
+  ],
+  "guardianLoot": [
+   "Comment je garde ce que je trouve dans les coffres ?"
+  ],
   "guardian": [
    "Et toi, t’es qui ?",
    "C’est toi le grand chevalier ?"
@@ -532,8 +677,25 @@ const AmberDialogues={
   ]
  },
  "Choix": {
+  "officeWho": "T’es qui ?",
+  "stations": "Les ordinateurs",
+  "inventory": "Mes objets",
+  "bureau": "Appli Bureau",
+  "bourse": "Appli Bourse",
+  "trading": "Hausse ou baisse ?",
+  "markets": "Les sociétés",
+  "headlines": "Les actualités",
+  "stops": "Ventes auto.",
+  "officeBack": "Retour",
+  "officeInstall": "Installer · 50",
+  "pcTwo": "PC 02 · 250",
+  "pcThree": "PC 03 · 750",
+  "pcRules": "Les programmes",
+  "tradingHelp": "Comment jouer ?",
+  "dividends": "Quels risques ?",
+  "guardianLoot": "Mon inventaire",
   "guardian": "T’es qui ?",
-  "origins": "C’est où, ici ?",
+  "origins": "Grotte et butin",
   "keyring": "Acheter des clés",
   "trial": "Les combats",
   "rock": "T’es qui ?",

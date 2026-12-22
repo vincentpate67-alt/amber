@@ -64,7 +64,7 @@ function AmberGraineterie(T,renderer,garden,audio,back){
       <canvas id="seedPortrait" width="112" height="112"></canvas>
     </div>
     <div id="seedName"></div>
-    <div class="seedData"><span>Pousse <b id="seedDelay"></b></span><span>Récolte <b>${coin}<span id="seedValue"></span></b></span></div>
+    <div class="seedData"><span>Pousse <b id="seedDelay"></b></span><span>Valeur de base <b>${coin}<span id="seedValue"></span></b></span></div>
     <div id="seedProfit"></div><p id="seedHint"></p>
    </div>
   </div>
@@ -90,7 +90,7 @@ function AmberGraineterie(T,renderer,garden,audio,back){
    last=-1;
    const seed=stock[index],ctx=portrait.getContext('2d');
    ctx.clearRect(0,0,112,112);ctx.drawImage(icons[index],0,0);
-   portrait.animate([{opacity:.32,transform:'scale(.64,.8) translateY(9%)'},{opacity:1,transform:'scale(1.065,.975)'},{transform:'scale(1)'}],{duration:245,easing:'ease-out'});
+   portrait.animate([{transform:'scale(.64,.8) translateY(9%)'},{transform:'scale(1.065,.975)'},{transform:'scale(1)'}],{duration:245,easing:'ease-out'});
    $('seedName').textContent=seed.name;$('seedHint').textContent=seed.hint;
    $('seedDelay').textContent=Herbier.duration(seed.min);$('seedValue').textContent=seed.price;
    const net=seed.price-seed.cost;
@@ -104,17 +104,25 @@ function AmberGraineterie(T,renderer,garden,audio,back){
      r.classList.toggle('poor',balance<stock[i].cost);r.classList.toggle('current',i===index);
      r.setAttribute('aria-pressed',String(i===index));
    });
-   slots.forEach((s,i)=>s.className=i===free?'next':plots.data.beds[i]?'filled':'');
+   slots.forEach((s,i)=>{
+     const bed=plots.data.beds[i],g=bed&&Herbier.crop(bed).grade;
+     s.className=i===free?'next':bed?'filled':'';
+     if(g){s.style.setProperty('--petal',g.color);s.style.setProperty('--stem',g.dark)}
+   });
    $('seedWallet').lastElementChild.textContent=balance;
    ready=free!==-1&&lacking<=0;
    buy.disabled=!ready;
    buy.innerHTML=free===-1?'Jardin complet':lacking>0?'Il manque '+lacking+' '+coin:'Semer · '+seed.cost+' '+coin;
    status.innerHTML='<span></span><small></small>';
-   status.firstChild.textContent=last>=0?'Carré '+(last+1)+' semé !':free===-1?'Plus de place':'Carré n° '+(free+1);
+   status.firstChild.textContent=free===-1?'Plus de place':'Carré n° '+(free+1);
    status.lastChild.textContent=free===-1?'Récolte une plante':filled+' / 9 occupé'+(filled>1?'s':'');
    if(last>=0){
+     const crop=Herbier.crop(plots.data.beds[last]),g=crop.grade;
+     status.firstChild.textContent=g.name+' '+g.label;
+     status.firstChild.style.color=g.light;
+     status.lastChild.textContent='N° '+(last+1)+' · '+crop.price+' pièces';
      slots[last].animate([{transform:'scale(1.65)',background:'#ffe27c'},{transform:'scale(1)'}],{duration:446});
-     status.firstChild.animate([{transform:'translateY(4px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:164});
+     status.firstChild.animate([{transform:'translateY(12px) scale(.74)'},{transform:'translateY(-2px) scale(1.05)'},{transform:'none'}],{duration:164});
    }
  }
  function submit(){
@@ -136,7 +144,7 @@ function AmberGraineterie(T,renderer,garden,audio,back){
  }
  function tick(dt){
    cool=Math.max(0,cool-dt);age+=dt;
-   if(last>=0&&age>1.82){last=-1;update()}
+   if(last>=0&&age>3.1){last=-1;update()}
  }
  $('seedClose').onclick=exit;buy.onclick=submit;
  shell.addEventListener('contextmenu',e=>{e.preventDefault();exit()});

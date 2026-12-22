@@ -14,7 +14,7 @@ function AmberPlantation(commit){
    const i=empty();
    if(i<0||!Object.hasOwn(Herbier.byId,id))return -1;
    const type=Herbier.byId[id];
-   return replace(i,{id,end:now+type.ms,seen:false,tarif:2},-type.cost,'sown')?i:-1;
+   return replace(i,{id,end:now+type.ms,seen:false,tarif:2,rarity:Herbier.roll()},-type.cost,'sown')?i:-1;
  }
  function install(){
    if(state.installed)return false;
