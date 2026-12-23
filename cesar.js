@@ -215,7 +215,7 @@ function CesarModele(T,parent,A){
 
 // César entre et sort par le même pan de toile. Le second E est réservé à
 // la conversation pour laisser le temps à Amber de le voir se lever.
-function AmberCesar(T,scene,world,audio,fx,camp){
+function AmberCesar(T,scene,world,audio,fx,camp,onCall){
  const {sin,cos,hypot,PI,max,min,abs,atan2,random}=Math;
  const {clamp,angle,damp}=SnowMotion;
  const {tx,front,H}=camp,n={},model=CesarModele(T,scene,camp.art);
@@ -255,7 +255,7 @@ function AmberCesar(T,scene,world,audio,fx,camp){
  function call(p){
   if(phase==='inside'&&byDoor(p)){
     timer=0;phase='opening';n.low=1;n.face=PI;n.x=tx;n.z=front+.704;
-    quiet=0;prompt=null;audio.fx('toile',true);
+    quiet=0;prompt=null;audio.fx('toile',true);onCall?.();
     return true
   }
   if(camp.chairNear(p)&&(!reachable(p)||distance(p)>1.92))return camp.sit(p);

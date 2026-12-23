@@ -1,0 +1,104 @@
+/* Une fiche à la fois, sans recouvrir les commandes tactiles. */
+body.star-walk :is(header,#corners,#playUI,#cornerHUD,#questBell,#marketBell,#notice,#shopHint,#speakKey),
+body.star-walk:not(.star-keys) #touchUI,
+body.star-walk #touchUI [data-control=cam]{display:none!important}
+body.star-walk:not(.star-call) #handset{--lip:-12px}
+body.star-walk:not(.star-call) #phoneTop{pointer-events:none}
+body.star-walk #handset:not(.in-hand){
+ --cw:min(78vw,48dvh,403px);
+ --gap:calc(50dvh - var(--cw)*.875);
+ bottom:var(--gap);right:clamp(12px,10vw,160px);
+ transition:transform .32s cubic-bezier(.36,.1,.54,1),right .32s ease
+}
+body.star-walk:not(.phone-open) #handset:not(.in-hand){right:var(--edge)}
+#replayStory{align-self:center;gap:8px;font-size:23px;margin-top:3px;padding:8px 20px}
+#replayStory svg{color:#ffda69}
+#firstSteps{position:fixed;inset:0;pointer-events:none;z-index:5;--gold:#ffda70;--cream:#fff5da;
+ display:grid;justify-items:center;align-items:end;line-height:1;--shadow:0 4px 0 #38234770}
+#firstSteps::before,#firstSteps::after{content:"";position:absolute;left:0;right:0;height:5.4dvh;background:#19182d;z-index:-1;
+ transition:transform .47s cubic-bezier(.27,.73,.32,1)}
+#firstSteps::before{top:0;transform:translateY(-101%)}
+#firstSteps::after{bottom:0;transform:translateY(101%)}
+.star-story #firstSteps::before,.star-story #firstSteps::after{transform:none}
+#firstSteps[data-phase=arrival]::before{animation:wishFrame .46s ease-out}
+#firstSteps[data-phase=arrival]::after{--edgeY:100%;animation:wishFrame .46s ease-out}
+@keyframes wishFrame{from{transform:translateY(var(--edgeY,-100%))}to{transform:none}}
+#firstSteps kbd{font:inherit;line-height:1.04;background:#fff9e4;color:#382849;padding:.01em .36em .05em;min-width:1.18em;
+ display:inline-grid;place-items:center;box-shadow:0 2px #c99a85,0 3px #241b3f;border:2px solid #392542;border-radius:6px;white-space:nowrap}
+#skipFlight{position:absolute;top:calc(10px + env(safe-area-inset-top));right:var(--edge);gap:7px;line-height:1.1;
+ color:#f9f1dd;font-size:clamp(17px,2.1dvh,23px);background:#292039dc;padding:6px 12px 9px 7px;overflow:hidden;border-radius:7px;touch-action:none}
+#skipFlight i{position:absolute;background:var(--gold);bottom:0;left:0;right:0;height:4px;
+ transform-origin:left;transform:scaleX(var(--hold))}
+.touch #skipFlight kbd{display:none}
+#firstSteps button:hover,#firstSteps button:active{transform:none;filter:none}
+#winterTalk,#winterTask{position:relative;box-shadow:inset 0 3px #ffffffbc,inset 0 -4px #e7b994,0 2px #301e40,var(--shadow);
+ color:#312445;background:var(--cream);border:3px solid #372542;border-radius:16px;max-width:calc(100vw - 28px)}
+#winterTalk{display:block;text-align:left;white-space:normal;width:clamp(435px,54vw,730px);
+ margin-bottom:8dvh;padding:24px 24px 13px;font-size:clamp(22px,2.21vw,31px);
+ animation:spiritIn .37s cubic-bezier(.18,.93,.28,1.14) both}
+#spiritName{display:flex;align-items:center;gap:.32em;position:absolute;top:-.91em;left:.69em;
+ color:#fff9e3;background:#245573;border:3px solid #352442;padding:.13em .66em .19em .44em;
+ font-size:.92em;box-shadow:inset 0 3px #78d7cf,inset 0 -3px #1a385c,0 2px #a95f6354;border-radius:9px}
+#spiritName svg,.star-title svg{color:var(--gold);filter:drop-shadow(0 2px #c06842);animation:wishSpark 2.4s ease-in-out infinite}
+#spiritLine{display:block;min-height:2.08em;line-height:1.04}
+#spiritTail{visibility:hidden}
+#firstSteps[data-phase=signs] #winterTalk{animation-delay:.13s}
+.star-answer{display:flex;align-items:center;justify-content:end;gap:7px;font-size:.81em;color:#554065;margin:3px 0 1px}
+#winterTalk:not(.said) #spiritReply{display:none}
+#winterTalk .star-answer kbd{background:#ffdf80}
+.star-answer i{width:13px;height:7px;background:#ae5d49;clip-path:polygon(0 0,100% 0,100% 44%,75% 44%,75% 72%,60% 72%,60% 100%,40% 100%,40% 72%,25% 72%,25% 44%,0 44%);animation:wishPointer .69s ease-in-out alternate infinite}
+#winterTask{width:max-content;margin-bottom:clamp(16px,calc(19dvh - 106px),6.6dvh);padding:0 16px 13px;overflow:hidden;border-radius:12px}
+.star-title,.star-order,#winterBeads,#spiritKeys{display:flex;align-items:center;gap:8px}
+.star-title{margin:0 -16px 9px;padding:5px 14px 6px;background:#373058;color:#fff4d6;font-size:clamp(18px,2.5dvh,23px);box-shadow:inset 0 2px #71648a}
+#winterBeads{margin-left:auto;gap:9px;padding-left:28px}
+#winterBeads i{display:block;width:9px;height:9px;transform:rotate(45deg);background:#211b38;border:1px solid #9a8aae;transition:transform .33s}
+#winterBeads .on{background:#fffad9;transform:rotate(45deg) scale(1.33)}
+#winterBeads .lit{background:var(--gold);border-color:#ffefa3}
+.star-order{justify-content:space-between;font-size:clamp(22px,2.15vw,30px);gap:22px}
+#spiritKeys{font-size:.88em;gap:5px}
+#spiritKeys span{font-size:.84em;color:#795980}
+#spiritKeys kbd{background:#ffe27d}
+#spiritHint{font-size:clamp(18px,1.51vw,22px);margin-top:9px;color:#60496d}
+.star-track{position:absolute;bottom:0;left:0;width:100%;height:5px;background:#d3a580}
+#spiritTrack{display:block;transform-origin:left;height:100%;background:#df732f;transition:transform .14s linear}
+#winterTask.arrive{animation:spiritIn .37s cubic-bezier(.18,.88,.26,1.16)}
+#winterTask.checked{animation:spiritOut .76s cubic-bezier(.34,.7,.5,1) both}
+.checked .star-title,.checked #spiritTrack{background:#247865}
+.checked #spiritKeys kbd{background:#8feac5}
+@keyframes spiritTop{0%{translate:0 -40dvh;scale:.84}100%{translate:0 0;scale:1}}
+@keyframes spiritIn{0%{translate:0 33dvh;scale:.84}100%{translate:0 0;scale:1}}
+@keyframes spiritOut{0%,55%{scale:1}18%{scale:1.066}65%{translate:0 -3px}100%{translate:0 35dvh;scale:.93}}
+@keyframes wishSpark{0%,65%,100%{scale:.86;rotate:0deg}84%{scale:1.1;rotate:90deg}}
+@keyframes wishPointer{from{translate:0 -2px}to{translate:0 3px}}
+.touch #winterTask{align-self:start;margin:62px 0 0}
+.touch #winterTask.arrive{animation-name:spiritTop}
+.touch #winterTask.checked{animation-name:spiritTap}
+@keyframes spiritTap{25%{scale:1.04}60%{translate:0 0}100%{translate:0 -45dvh}}
+@media(max-width:680px){
+ #winterTalk{font-size:21px;padding:20px 14px 10px}
+ #winterTask{padding:0 12px 13px}
+ .star-order{gap:9px;flex-wrap:wrap;font-size:21px}
+ .star-title{margin-bottom:6px}
+ #spiritHint{font-size:17px}
+ body.star-walk #handset:not(.in-hand){right:calc(50vw - var(--cw)*.5)}
+}
+@media(max-height:568px) and (min-width:570px){
+ body:not(.touch) #winterTask{align-self:start;justify-self:start;margin:var(--edge)}
+ body:not(.touch) #winterTask.arrive{animation-name:spiritTop}
+ body:not(.touch) #winterTask.checked{animation-name:spiritTap}
+}
+@media(max-height:500px){
+ #winterTalk{width:min(90vw,640px);font-size:19px;padding:16px 14px 8px;margin-bottom:6.5dvh}
+ .star-answer{margin:0}
+ #skipFlight{font-size:16px;top:6px;right:7px}
+ #winterTask{padding:0 10px 9px;margin-bottom:12px}
+ .star-order{font-size:20px}
+ .star-title{font-size:16px;margin-bottom:3px}
+ #spiritHint{font-size:16px;margin-top:4px}
+ .touch #winterTask{margin-top:7px}
+ .touch #skipFlight span{font-size:0}
+ .touch #skipFlight span::after{content:'Passer';font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ #firstSteps *,#firstSteps::before,#firstSteps::after{animation:none!important;transition:none!important}
+}

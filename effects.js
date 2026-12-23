@@ -202,7 +202,7 @@ function SnowSounds(config){
    const code=ch.normalize('NFD')[0].toLowerCase(),v='aeiou'.indexOf(code);
    const source=ac.createBufferSource();
    source.buffer=syllable(v<0?(code.charCodeAt(0)+index)%5:v,small);
-   const shape=emotion==='cesar'?.904+.083*sin(index*.445)+.025*cos(index*1.1):emotion==='star'?1.187+.119*sin(index*.511):emotion==='speed'?1.531+.128*cos(index*3.79):emotion==='gardenBoss'?.856+.077*sin(index*.462):emotion==='coast'?.985+.112*sin(index*.87):emotion==='infernal'?.51+.048*sin(index*.743):emotion==='teacher'?.701+.057*cos(index*.453):emotion==='bureau'?.796+.048*sin(index*.73):emotion==='bourse'?1.285+.139*sin(index*.91):emotion==='guardian'?.791+.061*sin(index*.773):emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
+   const shape=emotion==='lueur'?1.31+.087*sin(index*.62)+.067*cos(index*.97):emotion==='cesar'?.904+.083*sin(index*.445)+.025*cos(index*1.1):emotion==='star'?1.187+.119*sin(index*.511):emotion==='speed'?1.531+.128*cos(index*3.79):emotion==='gardenBoss'?.856+.077*sin(index*.462):emotion==='coast'?.985+.112*sin(index*.87):emotion==='infernal'?.51+.048*sin(index*.743):emotion==='teacher'?.701+.057*cos(index*.453):emotion==='bureau'?.796+.048*sin(index*.73):emotion==='bourse'?1.285+.139*sin(index*.91):emotion==='guardian'?.791+.061*sin(index*.773):emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
    source.playbackRate.value=shape*(1+.085*sin(index*1.721)+.051*sin(index*.63)+pick(-.041,.041));
    source.connect(bus(baby,(v<0?.29:.41)*(small?.83:1)));source.start(ac.currentTime+delay);
  }
@@ -534,6 +534,24 @@ function SnowSounds(config){
       for(let j=0;j<4;j++)crystal([587,784,988,1175][j],.072,j*.08-.128,j*.087);break;
     case 'gardenBloom':
       crystal(988,.059,-.12);crystal(1480,.053,.106,.084);crystal(1976,.037,.018,.205);break;
+    case 'starRise':
+      crystal(784,.044,-.12);crystal(1174,.032,.17,.286);crystal(1568,.026,-.07,.663);break;
+    case 'starWing':
+      rush(1.13,.061,1260,5290,0,-.31,fx,.48);crystal(1568,.044,.23,.17);
+      crystal(1318,.026,-.23,.42);crystal(987,.041,.092,.73);break;
+    case 'starMeet':
+      rush(.14,.059,4250,1290);crystal(988,.059,-.17);crystal(1319,.041,0,.089);break;
+    case 'starCheck':{
+      const f=[660,784,880,988,1175][v];
+      tone(275,192,.074,.042,'triangle');crystal(f,.048,-.07);crystal(f*1.49,.035,.086,.084);break
+    }
+    case 'starSigns':
+      crystal(1047,.036,-.32);crystal(1568,.042,.32,.15);break;
+    case 'starLaunch':
+      tone(334,875,.41,.035,'sine');rush(.74,.086,540,5400,.65,.08,fx,.37);
+      tone(418,1860,.672,.036,'sine',.873,.056,fx,.33);break;
+    case 'starWish':
+      crystal(1568,.066,.24);crystal(2093,.032,-.13,.123);crystal(1047,.041,0,.311);break;
     case 'dailyBell':
       crystal(784,.052,-.15);crystal(1047,.061,.14,.116);crystal(1318,.038,0,.224);break;
     case 'carnet':

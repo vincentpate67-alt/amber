@@ -3,6 +3,8 @@
 // Publish a single static data script only after checking every source file.
 const fs=require('node:fs'),path=require('node:path');
 const rubriques={
+ greeting:"Première rencontre",
+ farewell:"Départ de l’esprit",
  whoC:"Qui est César",
  taleC:"Le campement",
  jobC:"Quêtes du jour",
@@ -119,6 +121,7 @@ const interfaceRoue={
 };
 const sport=['playSport','endSport','sportWho','rules','winnings'];
 const sources={
+ "Esprit":["greeting","farewell"],
  "César":["hello","whoC","taleC","jobC","appC","byeC","acceptC","installedC","ownedC","poorC","activeC","doneC","errorC"],
  "Alexandre":["pcWaiting","hello","officeWho","stations","inventory","pcRules","bureau","pcFull","pcOpen","officeCheck","officeReady","officeError","officeShort","officeBye"],
  "Dorothée":["hello","officeWho","markets","trading","headlines","dividends","stops","bourse","officeReady","officeCheck","officeError","officeShort","officeBye"],

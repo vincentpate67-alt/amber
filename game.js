@@ -20,6 +20,7 @@
      if(old!=null&&localStorage.getItem(next)==null)localStorage.setItem(next,old);
    });
  }catch{}
+ const firstVisit=AmberAccueil();
  const config={volume:54,foley:84,ambience:58,mute:false,effects:true,voice:46,music:61,sens:8,fov:66,quality:'auto',fps:false};
  try{const saved=JSON.parse(localStorage.getItem('amber-village-options'));for(let k in config)if(typeof saved?.[k]===typeof config[k])config[k]=saved[k]}catch{}
  if(!localStorageFlag())config.effects=true;
@@ -33,6 +34,15 @@
  const wardrobe=AmberCouture(T),decor=AmberBoutiqueDecor(T,wardrobe,outside,plaza,inside,room);
  let player=M.player();
  const avatar=SnowBaby(T,scene,camera,wardrobe),fx=SnowFX(T,scene,camera),audio=SnowSounds(config);
+ const journey=AmberInitiation(T,outside,camera,village.starMesh,audio,config,firstVisit,{
+   touch:()=>touchMode(),
+   clear(){clear();cancelPress();cameraPointer=null},
+   finish(){
+     clear();cancelPress();cameraPointer=null;
+     if(phone.active)phone.close();
+     else if(mode==='play'){canvas.focus({preventScroll:true});lockGrace=performance.now()+360;lock()}
+   }
+ });
  const benches=AmberBancs(T,plaza,outside,camera,avatar,audio,report);
  const neige=AmberNeige(T,outside,plaza,camera,avatar,village,fx,audio,report);
  const robins=AmberRobins(T,outside,village.perches,fx,audio);
@@ -72,6 +82,7 @@
  function restoreHUD(){document.body.classList.remove('postcard')}
  const cancelPress=()=>{player.sportPower=0;pressAt=null;mouseDown=false;held.delete('hit');pending.cancel=true;pending.hit=false};
  function beginHit(){
+    if(journey.active&&!journey.moving)return;
     if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||pressAt!==null)return;
     if(caves.duel?.skip())return;
     if(photo.active){photo.shoot();return}
@@ -86,7 +97,7 @@
     pressAt=null;mouseDown=false;
  }
  const toast=(s,life=2400)=>{clearTimeout(noteID);$('notice').hidden=false;$('notice').textContent=s;noteID=setTimeout(()=>$('notice').hidden=true,life)};
- const music=Aboubatify(config,toast),playerHUD=AmberPlayerHUD(music),fieldHUD=AmberFieldHUD(i=>audio.fx('coinTick',i));
+ const music=Aboubatify(config,toast),playerHUD=AmberPlayerHUD(music),fieldHUD=AmberFieldHUD(i=>audio.fx('coinTick',i),journey.earned);
  const stat=AmberStat(toast,()=>quest.data,()=>daily.data,report);
  const tracker=AmberSuivi(audio);
  const daily=AmberMissions({
@@ -120,10 +131,10 @@
     return true
    }
  });
- function report(key,value){if(mode==='play')daily.event(key,value)}
+ function report(key,value){if(mode==='play'&&!journey.active)daily.event(key,value)}
  const walk=AmberBalade(T,camera,village,daily,report);
  const refuge=AmberCampement(T,outside,plaza,audio,fx,benches,daily);
- const cesar=AmberCesar(T,outside,plaza,audio,fx,refuge);
+ const cesar=AmberCesar(T,outside,plaza,audio,fx,refuge,()=>journey.discover('cesar'));
  // Solde et parcelles sont écrits ensemble. Aucun débit si la transaction échoue.
  const plantation=AmberPlantation((delta,kind)=>{
    if(player.coins+delta<0)return false;
@@ -269,11 +280,11 @@
    end(){cancelPress();orbit=false;canvas.focus({preventScroll:true})}
  });
  const phone=AmberPhone(T,scene,camera,avatar,music,config,{
-   daily,stat,album,plantation,cash,toys,accounts,screens:offices.screens,photoAvailable:()=>!sports.active,openLens:photo.enter,coins:()=>player.coins,
+   journey,daily,stat,album,plantation,cash,toys,accounts,screens:offices.screens,photoAvailable:()=>!sports.active,openLens:photo.enter,coins:()=>player.coins,
    sfx:k=>audio.fx(k),open:openPhone,
    change:key=>{if(key==='quality')resize();showOpts();save()},
    closed:()=>{
-     cancelPress();orbit=false;
+     journey.close();cancelPress();orbit=false;
      if(mode==='play'){canvas.focus({preventScroll:true});lockGrace=performance.now()+360;lock()}
    },
    home:()=>{
@@ -296,6 +307,9 @@
    if(mode!=='play'||phone.active||phone.amount>.06||shop.busy||chat.active||player.smash)return false;
    chooseNPC(player);
    if(!chat.open(player))return false;
+   if(chat.partner===porto)journey.discover('porto');
+   else if(chat.partner===cesar)journey.discover('cesar');
+   else if(chat.partner.field)journey.discover(chat.partner.field.id);
    report('salut',chat.partner.name||(chat.partner.seller?'Jacobin':'Porto'));
    return true;
  }
@@ -335,6 +349,7 @@
    pan=roll=kick=thump=lagX=lagZ=0;
  }
  function interact(){
+   if(journey.active)return false;
    if(mode!=='play'||phone.active||phone.amount>.06||chat.active||shop.busy)return false;
    if(neige.active||photo.active)return true;
    if(benches.active)return benches.use(player);
@@ -343,7 +358,10 @@
    if(offices.active)return askPorto();
    if(caves.action(player)){restoreHUD();return true}
    if(caves.active)return !caves.duel&&askPorto();
-   const used=sports.take(player)||(!garden.active&&casino.action(player))||(!casino.active&&garden.action(player,yaw,clock))||(!casino.active&&!garden.active&&shop.action(player))||askPorto()||(!player.indoor&&!sports.active&&!pressAt&&benches.use(player));
+   if(sports.take(player)){
+     journey.discover(sports.state.f.id);restoreHUD();return true
+   }
+   const used=(!garden.active&&casino.action(player))||(!casino.active&&garden.action(player,yaw,clock))||(!casino.active&&!garden.active&&shop.action(player))||askPorto()||(!player.indoor&&!sports.active&&!pressAt&&benches.use(player));
    if(benches.active){clear();cancelPress()}
    if(used)restoreHUD();
    return used;
@@ -365,6 +383,7 @@
      canvas.focus({preventScroll:true});if(cursor&&!wasFree){awaitingFocus=true;lock()}
    },
    where(indoor,house){
+     if(indoor&&!player.indoor)journey.discover(house===true?'jardin':house||'boutique');
      if(house==='villa'||house==='bourse'){
        area(indoor,false,false,'',indoor?house:'');player.indoor=indoor;
        if(indoor){place(0,5.024,PI);yaw=0}
@@ -403,10 +422,22 @@
      skipPerf=1;runTime=2;
    }
  });
+ // L’identifiant correspond à la destination, au PNJ ou au terrain utilisé.
+ journey.setLandmarks([
+   {id:'boutique',label:'Boutique',at:decor.entry,lift:3.34,porch:1.55},
+   {id:'jardin',label:'Jardin',at:{x:28.74,z:0},lift:2.86,porch:1.6},
+   {id:'casino',label:'Casino',at:{x:28.29*sin(casino.angle),z:28.29*cos(casino.angle)},lift:3.77,porch:1.86},
+   ...Object.entries(offices.sites).map(([name,s])=>({id:name,label:name,at:s.entry,lift:3.45,porch:1.66})),
+   {id:'cesar',label:'César',at:{x:refuge.tx,z:refuge.front},lift:refuge.H+3.45,porch:.54},
+   {id:'porto',label:'Porto',at:porto.n,lift:3.26,npc:true},
+   ...[AmberPark.foot,AmberPark.basket].map(f=>({id:f.id,label:f.name,at:AmberPark.bench(f),far:48,lift:3.34})),
+   {id:'camp',label:'Arthur',at:{x:0,z:-72.27},lift:3.45,far:48,porch:1.66}
+ ]);
  function openPhone(){
+   if(journey.active&&!journey.canPhone)return;
    if(caves.duel){if(!shop.busy)caves.pauseDuel();return}
    if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu)return;
-   const page=photo.active?'album':'home';
+   const page=journey.open()?'lanterne':photo.active?'album':'home';
    if(photo.active)photo.exit();
    restoreHUD();neige.cancel();
    freeMouse=false;phoneShown=performance.now();cancelPress();orbit=false;cameraPointer=null;
@@ -465,15 +496,18 @@
    if(phone.active||chat.active||shop.busy||caves.menu||freeMouse||touchMode()||document.pointerLockElement===canvas||!canvas.requestPointerLock)return;
    try{const request=canvas.requestPointerLock();if(request)request.catch(()=>{})}catch{}
  }
- function play(){
-   audio.start();if(mode==='title'||origin==='title'&&mode==='pause'){player.idle=0;pitch=.122;runTime=0;lastX=player.x;lastY=player.y;lastZ=player.z}
+ function play(force=false){
+   const starting=mode==='title'||origin==='title'&&mode==='pause';
+   audio.start();if(starting){player.idle=0;pitch=.122;runTime=0;lastX=player.x;lastY=player.y;lastZ=player.z}
    setMode('play');origin='play';caves.resume();
+   if(starting)journey.start(force===true,player);
    if(!casino.busy)revealCasino();
    canvas.focus({preventScroll:true});lock();audio.fx('tap');lockGrace=performance.now()+480;
  }
  function modal(which){
    audio.start();audio.fx('tap');
    if(mode!=='pause'){origin=mode;setMode('pause')}
+   $('replayStory').hidden=origin!=='title';
    secret(false);$('secretOptions').hidden=which!=='options'||origin!=='title';
    page=which;$('dialog').classList.toggle('guide',page==='controls');
    $('heading').textContent=which==='controls'?'Commandes':'Réglages';
@@ -497,6 +531,7 @@
  $('resetYes').onclick=()=>{
    if($('resetConfirm').hidden||mode!=='pause'||page!=='options'||origin!=='title')return;
    const savedShop=shop.erase(player),savedStats=stat.erase();
+   journey.reset();firstVisit.arm();
    tracker.reset();marketBell.reset();syncTime=-1;fieldHUD.reset();secret(false);
    $('resetResult').hidden=false;$('resetResult').textContent=savedShop&&savedStats?'Progression et statistiques réinitialisées.':'Réinitialisation en mémoire. Échec de la sauvegarde locale.';
    audio.fx('back');
@@ -506,6 +541,7 @@
    setMode('title');
  }
  function reset(title=false){
+   journey.reset();
    walk.reset();tracker.reset();benches.end(player);neige.clear(true);village.cat.reset();
    sports.finish();stat.flush();area(false);decor.highlight(null,0);fieldHUD.reset();for(const npc of villagers)npc.reset();chat.reset();
    player=M.player();player.indoor=false;shop.reset(player);stat.init(player.coins,shop.owned);player.face=player.goal=title?0:PI;
@@ -514,18 +550,20 @@
    document.body.classList.remove('first');clear();
  }
  function view(){
-   if(chat.active||shop.busy)return;
+   if(journey.active||chat.active||shop.busy)return;
    fps=!fps;document.body.classList.toggle('first',fps);
    if(fps)pitch=clamp(pitch,-1.47,1.33);else pitch=clamp(pitch,-.91,1.07);
    audio.fx('tap');
  }
- $('play').onclick=play;$('guide').onclick=()=>modal('controls');
+ $('replayStory').onclick=()=>play(true);
+ $('play').onclick=()=>play();$('guide').onclick=()=>modal('controls');
  $('prefs').onclick=()=>modal('options');$('pauseBtn').onclick=openPhone;
  $('closeBtn').onclick=back;
  $('sound').onclick=toggleSound;$('screen').onclick=full;
  for(const btn of document.querySelectorAll('.back'))btn.onclick=back;
  $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))back()});
  function turn(dx,dy,k=1){
+   if(journey.active&&!journey.moving)return;
    if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||Math.abs(dx)>800||Math.abs(dy)>600)return;
    if(sports.active&&orbit)k*=.59;
    if(photo.active)k/=photo.zoom;
@@ -543,10 +581,11 @@
  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas||orbit)turn(e.movementX,e.movementY)});
  canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0||mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||document.pointerLockElement===canvas)return;
-   if(!photo.active&&shop.hit(e.clientX,e.clientY,offices.prompt||caves.prompt||casino.prompt||garden.prompt||cesar.prompt)){e.preventDefault();e.stopImmediatePropagation()}
+   if(!journey.active&&!photo.active&&shop.hit(e.clientX,e.clientY,offices.prompt||caves.prompt||casino.prompt||garden.prompt||cesar.prompt)){e.preventDefault();e.stopImmediatePropagation()}
  },{capture:true});
  canvas.addEventListener('mousedown',e=>{
    if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||touchMode())return;
+   if(journey.active&&!journey.moving){if(!e.button)journey.advance();return}
    if(e.button===0){
      if(photo.active){photo.shoot();return}
      if(!document.pointerLockElement){const wasFree=freeMouse;freeMouse=false;lock();if(wasFree||awaitingFocus){awaitingFocus=false;if(!sports.active)return}}
@@ -557,7 +596,7 @@
  window.addEventListener('mouseup',e=>{if(!e.button)endHit();if(e.button===2)orbit=false});
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{
-   e.preventDefault();if(mode!=='play'||!e.deltaY||phone.active||chat.active||shop.busy||caves.menu)return;
+   e.preventDefault();if(journey.active||mode!=='play'||!e.deltaY||phone.active||chat.active||shop.busy||caves.menu)return;
    if(photo.active){photo.lens(-Math.sign(e.deltaY));return}
    if(fps){if(e.deltaY>0){view();zoom=3.25}return}
    zoom=clamp(zoom+Math.sign(e.deltaY)*.63,2.4,8.35);if(zoom===2.4&&e.deltaY<0)view();
@@ -594,6 +633,10 @@
      return;
    }
    if(mode==='play'){
+     if(journey.active){
+       if(e.metaKey||e.ctrlKey&&!keys.includes(k))return;
+       if(journey.input(k,e.repeat)){e.preventDefault();return}
+     }
      if(caves.menu){
        if(!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat||k.startsWith('Arrow'))caves.key(k)}
        return;
@@ -617,7 +660,7 @@
        }
        if(k==='KeyP'){e.preventDefault();if(!e.repeat&&!photo.active)photo.enter();return}
      }
-     if(!caves.duel&&debugCoin(e,k)){e.preventDefault();return}
+     if(!journey.active&&!caves.duel&&debugCoin(e,k)){e.preventDefault();return}
      if(shop.busy){
        if(!e.altKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(!e.repeat||k.startsWith('Arrow'))shop.key(k,e.shiftKey)}
        return;
@@ -663,7 +706,7 @@
    if(k==='KeyF'&&!e.repeat&&!e.ctrlKey){full();return}
    if(mode==='title'&&['Enter','Space','KeyW','KeyA','KeyS','KeyD'].includes(k)&&!e.repeat){
      if(e.target instanceof HTMLButtonElement&&(k==='Enter'||k==='Space'))return;
-     e.preventDefault();play();if(k==='Space'||k==='Enter')return;
+     e.preventDefault();play();if(journey.active||k==='Space'||k==='Enter')return;
    }
    if(mode!=='play'||e.metaKey)return;
    if(keys.includes(k)||k==='KeyV')e.preventDefault();
@@ -673,12 +716,12 @@
    if(bindings[k])pending[bindings[k]]=true;
    down.add(k);
  });
- window.addEventListener('keyup',e=>{const code=inputCode(e);down.delete(code);
+ window.addEventListener('keyup',e=>{const code=inputCode(e);down.delete(code);if(code==='KeyR')journey.release();
     if(code==='KeyB'&&neige.active)neige.release(player,yaw,pitch);
     if(code==='ArrowUp')openingArrow=false;if(code==='KeyE')endHit()});
- window.addEventListener('blur',()=>{clear();cancelPress();awaitingFocus=true});
+ window.addEventListener('blur',()=>{journey.release();clear();cancelPress();awaitingFocus=true});
  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){if(caves.duel&&!shop.busy)caves.pauseDuel();clear();cancelPress();stat.flush();audio.suspend()}
+    if(document.hidden){journey.release();if(caves.duel&&!shop.busy)caves.pauseDuel();clear();cancelPress();stat.flush();audio.suspend()}
     else if(mode==='play'||!config.mute)audio.start();
     last=performance.now();
  });
@@ -692,6 +735,7 @@
  window.addEventListener('pointerdown',pointerDevice,{capture:true});
  let cameraPointer,tx,ty;
  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&mode==='play'&&!phone.active&&!chat.active&&!shop.busy){
+   if(journey.active&&!journey.moving){journey.advance();return}
    cameraPointer=e.pointerId;canvas.setPointerCapture(cameraPointer);tx=e.clientX;ty=e.clientY;
  }});
  canvas.addEventListener('pointermove',e=>{if(e.pointerId===cameraPointer){
@@ -756,6 +800,9 @@
      }
      return;
    }
+   if(journey.active){
+     journey.event(k);fx.event(k,v,player,physics);audio.fx(k,v,player);return
+   }
    if(k==='foot'&&offices.swimming(player))return;
    if(k==='jump'||k==='dash')stat.count(k);
    if(k==='jump'&&v!=='rebond')report(v);
@@ -791,6 +838,17 @@
    input.hit=!!pending.hit;input.holding=mouseDown;input.heldFor=pending.heldFor||0;
    input.cancelAttack=!!pending.cancel;input.phone=phone.active;
    lastX=player.x;lastY=player.y;lastZ=player.z;
+   if(journey.active){
+     // Même moteur de déplacement, sans déclencher de quêtes ni frapper les voisins.
+     for(const k in pending)pending[k]=false;
+     if(!journey.moving){
+       input.x=input.z=0;input.holding=input.jump=input.dash=input.hit=input.low=input.down=false;
+       input.cancelAttack=true
+     }
+     M.tick(player,input,physics,dt,emit);player.idle=min(3,player.idle);
+     if(journey.moving)journey.moved(hypot(player.x-lastX,player.z-lastZ));
+     return
+   }
    // Le très bref arrêt sur impact ne doit pas avaler la touche suivante.
    const stop=caves.duel?.sim.f.hitStop>0;
    const waiting=caves.duel?.before(player,input,dt);
@@ -859,18 +917,20 @@
    const handsBusy=phone.active||phone.amount>.08||external||photo.active;
    garden.prepare(p,a,dt,handsBusy);
    caves.duel?.pose(p);
+   journey.frame(p,t,dt,a);
    avatar.animate(p,t,dt,fp,PI-a,title,bodyVisible);
    phone.update(p,t,dt,!title&&fp);
    // Les mains de la vue subjective gardent leur taille apparente mais restent
    // en deçà des vitres et du dossier. Rétablir l’échelle de prise du téléphone.
    avatar.eyeHands.scale.setScalar(fp&&(offices.active||garden.active||casino.active||p.chair)?.336+.664*phone.amount:1);
    avatar.finishPose(p,t,dt,phone.amount,fp,title);
+   journey.look(avatar,t);
    benches.pose(p,t,fp,phone.amount);offices.pose(p,t,dt,fp,handsBusy);
    neige.pose(p,dt,t,a,pitch,fp,villagers,document.body.classList.contains('postcard'));
    garden.pose(p,t,dt,fp,a,handsBusy);
    if(garden.active)garden.nearCamera(external?Infinity:travel);
    if(!title){
-     const enable=!photo.active&&!neige.active&&!phone.active&&phone.amount<.06&&!chat.active&&!shop.busy&&!caves.menu&&!document.body.classList.contains('postcard');
+     const enable=!journey.active&&!photo.active&&!neige.active&&!phone.active&&phone.amount<.06&&!chat.active&&!shop.busy&&!caves.menu&&!document.body.classList.contains('postcard');
      const atOffice=offices.marker(p,enable&&!benches.active&&!sports.active);
      const atCave=caves.marker(p,enable&&!benches.active&&!sports.active);
      const atCasino=casino.marker(p,enable&&!garden.active&&!caves.active&&!benches.active);
@@ -923,8 +983,9 @@
    if(mode!=='pause'){
      clock+=dt;
      if(mode==='play'){
-       daily.check();synchronize();
-       marketBell.tick(dt,accounts,chat.active||shop.busy||casino.busy||offices.busy||photo.active||caves.duel||caves.menu);
+       if(journey.active)journey.tick(dt);
+       if(!journey.active){daily.check();synchronize()}
+       marketBell.tick(dt,accounts,journey.active||chat.active||shop.busy||casino.busy||offices.busy||photo.active||caves.duel||caves.menu);
        runTime+=dt;stat.tick(min(.5,raw>0?raw:0));shop.racks(dt);
        if(caves.menu&&caves.menu!=='keys'){accum=0}
        else if(offices.busy){accum=0}
@@ -943,13 +1004,13 @@
        greeting();
        photo.tick(player,now,dt);
      }
-     if(!title)caves.tick(player,clock,dt,!shop.busy&&!chat.active&&!phone.active&&!photo.active&&!sports.active&&!benches.active);
+     if(!title)caves.tick(player,clock,dt,!journey.active&&!shop.busy&&!chat.active&&!phone.active&&!photo.active&&!sports.active&&!benches.active);
      for(const npc of villagers)npc.tick(player,clock,dt,chat,yaw,title);
      if(!title)garden.tick(player,clock,dt,chat.active||photo.active||shop.busy);
      if(!title){
        const surface=player.indoor?(offices.active?offices.kind:casino.active?'casino':garden.active?'jardin':caves.active?'grotte':'boutique'):AmberPark.surface(player.x,player.z)||'place';
-       walk.listen(music,dt);
-       tracker.tick(daily,surface,dt,chat.active||photo.active||(shop.busy&&!casino.busy)||!!caves.menu||!!caves.duel||document.body.classList.contains('postcard'),phone.active)
+       if(!journey.active)walk.listen(music,dt);
+       tracker.tick(daily,surface,dt,journey.active||chat.active||photo.active||(shop.busy&&!casino.busy)||!!caves.menu||!!caves.duel||document.body.classList.contains('postcard'),phone.active)
      }
      if(title)frameCam(dt,true,player,clock);else drawPlayer(dt);
      offices.tick(player,clock,dt,chat.active);
@@ -957,6 +1018,7 @@
        if(player.smash||player.slide||player.dash||sports.active)neige.cancel();
        neige.update(player,clock,dt,villagers,!chat.active&&!shop.busy&&!sports.active,fps);
        village.tick(clock,camera,player,quality,title?null:audio);casino.outside(clock);
+       journey.outside(player,clock,dt,!title&&!phone.active&&!photo.active&&!chat.active&&!shop.busy&&!sports.active&&!document.body.classList.contains('postcard'));
        village.cretes.update(clock,camera.position,player,stat,sports.state);
        village.cat.tick(clock,dt,player,camera,fx,title?null:audio,quality);
        robins.update(player,clock,dt,!title&&!chat.active&&!shop.busy,yaw,camera.position);

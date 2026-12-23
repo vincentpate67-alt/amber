@@ -1,0 +1,7 @@
+# {action} indique la touche ou le bouton à utiliser selon l’écran.
+# Ces deux répliques sont jouées pendant le tutoriel. Une ligne par variante.
+[Première rencontre]
+Bonsoir, Amber ! Je suis la lueur du grand sapin. On fait quelques pas ensemble ?
+
+[Départ de l’esprit]
+Pour entrer ou parler aux voisins, {action}. Et si tu me cherches, lève les yeux !

@@ -1,5 +1,13 @@
 // Fichier automatique. Pour écrire les dialogues, ouvre le dossier Dialogues.
 const AmberDialogues={
+ "Esprit": {
+  "greeting": [
+   "Bonsoir, Amber ! Je suis la lueur du grand sapin. On fait quelques pas ensemble ?"
+  ],
+  "farewell": [
+   "Pour entrer ou parler aux voisins, {action}. Et si tu me cherches, lève les yeux !"
+  ]
+ },
  "César": {
   "hello": [
    "La neige tombe toujours du même côté. Celui qui est en bas. Tu voulais me voir ?",
