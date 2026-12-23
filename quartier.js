@@ -80,7 +80,7 @@ function AmberAffaires(T,scene,outside,plaza,renderer,avatar,audio,fx,stat,toys,
   }else if(!p.indoor)for(const site of Object.values(sites))site.tick(t,p);
  }
  return {set,sites,screens,marker,action,tick,key:(e,k)=>terminal.key(e,k),
-  get active(){return !!inside},get room(){return inside.room},get npc(){return inside.npc},
+  get kind(){return inside?.name},get active(){return !!inside},get room(){return inside.room},get npc(){return inside.npc},
   get busy(){return busy},get prompt(){return prompt},
   angle:(p,a,h,r)=>inside?.decor.swim?.angle(p,a,h,r)??a,
   swimming:p=>inside?.decor.swim?.inPool(p),

@@ -131,7 +131,7 @@ function AmberClic(canvas,album,audio,hooks){
      thumb.width=224;thumb.height=Math.round(224*canvas.height/canvas.width);
      thumb.getContext('2d').drawImage(sheet,0,0,thumb.width,thumb.height);
    }catch{info('Impossible de prendre cette photo');return}
-   print.classList.remove('short');message.textContent='Développement…';print.hidden=false;
+   hooks.snapshot?.();print.classList.remove('short');message.textContent='Développement…';print.hidden=false;
    flash.classList.remove('expose');void flash.offsetWidth;flash.classList.add('expose');audio.fx('shutter');
    deadline=performance.now()+1700;
    album.add(sheet,sceneName,names[style]).then(s=>{

@@ -14,7 +14,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  try{
    const data=JSON.parse(localStorage.getItem(keyName));
    if(data&&Array.isArray(data.owned)){
-     hooks.plantation.load(data.garden);hooks.cash.load(data.casino);hooks.quest.load(data.cave);hooks.accounts.load(data.business);
+     hooks.daily.load(data.daily);hooks.plantation.load(data.garden);hooks.cash.load(data.casino);hooks.quest.load(data.cave);hooks.accounts.load(data.business);
      businessSaved=Number.isSafeInteger(data.business?.seed);
      upgradeBusiness=businessSaved&&!data.business.step;
      if(Number.isSafeInteger(data.coins)&&data.coins>=0)coins=data.coins;
@@ -28,7 +28,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }catch{unsaved=true}
  function save(p,transaction=false){
    const last=coins;coins=p.coins;
-   try{localStorage.setItem(keyName,JSON.stringify({coins,garden:hooks.plantation.data,casino:hooks.cash.data,cave:hooks.quest.data,business:hooks.accounts.data,owned:[...owned],outfit,favorites:[...favorites]}));businessSaved=true;unsaved=false}
+   try{localStorage.setItem(keyName,JSON.stringify({coins,daily:hooks.daily.data,garden:hooks.plantation.data,casino:hooks.cash.data,cave:hooks.quest.data,business:hooks.accounts.data,owned:[...owned],outfit,favorites:[...favorites]}));businessSaved=true;unsaved=false}
    catch{unsaved=true;if(transaction)coins=last}
    return !unsaved;
  }
@@ -323,7 +323,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }
  function erase(p){
    // Settings belong to a separate store.
-   hooks.cash.load(null);hooks.quest.load(null);hooks.accounts.load(null);hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
+   hooks.daily.load(null);hooks.cash.load(null);hooks.quest.load(null);hooks.accounts.load(null);hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
    for(const id of Object.values(defaults))owned.add(id);
    p.coins=0;save(p);restore(p);sort=page=0;only=false;category='V';return !unsaved;
  }

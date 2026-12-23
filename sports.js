@@ -215,9 +215,10 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
  }
  const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
  const transition=k=>{s.state=k;s.age=0};
- function setStreak(n){s.run=n;hooks.streak(n)}
+ function setStreak(n){if(!n)hooks.daily?.(s.B?'panier':'but',0);s.run=n;hooks.streak(n)}
  function finish(){
    if(s){
+     hooks.daily?.(s.B?'panier':'but',0);
      const n=s.npc.n;
      Object.assign(n,{session:null,dive:0,jump:0,moving:false,react:0});
      if(s.rack)s.rack.ball.visible=s.rack.shadow.visible=true;
@@ -380,6 +381,29 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    const amount=Math.round(base*tricks.reduce((v,t)=>v*t[1],1));
    const clean=B&&!s.iron&&!s.board&&!s.dunk;
    stat.score(f.id,amount,s.run,s.dunk,clean,points);hooks.earn(amount);
+   const report=hooks.daily;
+   if(report){
+    report('source',f.id);
+    if(B){
+     report('panier');report('point',points);report('cercle',s.side);
+     if(s.dunk){report('dunk');if(s.variant===3)report('vol')}
+     else{
+      if(points===3)report('trois');else if(points===2)report('deux');
+      if(s.shot.blind){report('sans');if(points===3)report('loinPan')}
+      if(s.board)report('planche')
+     }
+    }else{
+     report('but');
+     const dir=(b.z-Z)*s.side<0?'gauche':'droite';
+     report(dir);report('cote',dir);
+     if(b.y<.85)report('ras');
+     if(s.shot.blind)report('butLibre');
+     if(s.spin)report('pivot');if(s.evaded)report('evasif');
+     if(tricks.some(t=>t[0]==='Lucarne'))report('lucarne');
+     if(AmberPark.inBox(s.shot.x,s.shot.z,-s.side))report('loin');
+     if(tricks.length>=3)report('trio')
+    }
+   }
    hooks.board(B,B?(s.dunk?'DUNK !':clean?'FICELLE !':points===3?'3 POINTS !':'PANIER !'):tricks.some(t=>t[0]==='Lucarne')?'LUCARNE !':'BUUUUT !');
    s.reward=1.42;winTime=2.24;npc.react(B?'cheer':'oops',1.72);
    moveNet(B,s.side,b,B?(s.dunk?5.25:4):8.2);

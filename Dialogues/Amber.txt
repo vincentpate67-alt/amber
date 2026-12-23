@@ -184,3 +184,19 @@ On peut perdre toutes ses pièces ?
 
 [Coffre et inventaire]
 Comment je garde ce que je trouve dans les coffres ?
+
+# César
+[Qui est César]
+Dis, t’es qui exactement ?
+
+[Le campement]
+Comment t’as trouvé ce coin ?
+
+[Quêtes du jour]
+Tu as une mission pour moi ?
+
+[Appli Quêtes]
+Tu écris tout ça sur mon téléphone ?
+
+[Au revoir César]
+À plus, César !

@@ -1,6 +1,6 @@
 'use strict';
 // Durées en secondes, distances en mètres. Jamais de coordonnées de téléportation.
-function AmberStat(warn,adventure){
+function AmberStat(warn,adventure,missions,signal=()=>{}){
  const key='amber-village-stat', data={
    time:0,distance:0,jump:0,dash:0,earned:0,spent:0,V:0,P:0,C:0,
    businessCost:0,stations:0,software:0,passive:0,trades:0,invested:0,closed:0,sold:0,automatic:0,winsMarket:0,swims:0,bells:0,
@@ -41,7 +41,10 @@ function AmberStat(warn,adventure){
    session+=dt;data.time+=dt;delay+=dt;dirty=true;
    if(delay>=5){delay=0;flush()}
  }
- function count(k,n=1){data[k]+=n;dirty=true}
+ function count(k,n=1){
+   data[k]+=n;dirty=true;
+   if(k==='swims')signal('bain');else if(k==='bells')signal('cloche')
+ }
  function paid(cat,n){count(cat);count('spent',n);flush()}
  function score(game,coins,streak,dunk,swish,points){
    count(game+'Wins');count(game+'Coins',coins);
@@ -56,11 +59,17 @@ function AmberStat(warn,adventure){
  function sheet(i){
    const d=data;
    switch(i){
+     case 9:{
+       const q=missions();
+       return ['Chez César','Quêtes finies',num(q.total),[
+        ['Acceptées',num(q.accepted)],['Difficiles et plus',num(q.hard)],['Journées finies',num(q.days)],['Série actuelle',num(q.streak)+' j'],
+        ['Meilleure série',num(q.best)+' j'],['Pièces gagnées',num(q.earned)],['Campement',CarnetCesar.lvls.filter(k=>q.total>=k).length+' / 7']]]
+     }
      case 0:return ['Carnet de voyage','Temps de jeu',time(d.time),[
        ['Session en cours',time(session)],['Distance à pied',d.distance<1000?num(d.distance)+' m':(d.distance/1000).toFixed(2).replace('.',',')+' km'],
        ['Sauts',num(d.jump)],['Dashs',num(d.dash)],['Pièces gagnées',num(d.earned)],['Pièces dépensées',num(d.spent)]]];
      case 1:return ['Vestiaire','Achats',num(d.V+d.P+d.C),[
-       ['Visage et tête',num(d.V)],['Paires de chaussures',num(d.P)],['Cocons',num(d.C)],['Pièces dépensées',num(d.spent-d.seedCost-d.casinoCost-d.keyCost-d.businessCost)]]];
+       ['Visage et tête',num(d.V)],['Paires de chaussures',num(d.P)],['Cocons',num(d.C)],['Pièces dépensées',num(d.spent-d.seedCost-d.casinoCost-d.keyCost-d.businessCost-missions().spent)]]];
      case 2:return ['Football','Buts',num(d.footWins),[
        ['Frappes',num(d.footTries)],['Réussite',pct('foot')],['Meilleure série',num(d.footBest)],['Interceptions',num(d.steals)],['Pièces gagnées',num(d.footCoins)]]];
      case 7:return ['Villa','Pièces générées',num(d.passive),[

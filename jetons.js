@@ -151,13 +151,13 @@ function AmberCaisse(commit,balance){
   if(g&&['play','insurance'].includes(g.phase)&&Array.isArray(g.deck)&&g.hands?.[g.turn]&&g.bank?.length===2)data.blackjack=g;
  }
  // Débit, gain, main en attente et inventaire forment un seul enregistrement.
- function pay(cost,gain,kind,change){
+ function pay(cost,gain,kind,change,detail){
   error='';
   if(!Number.isSafeInteger(cost)||cost<0||cost>balance()){error='Pas assez de pièces.';return false}
   const before=data,amount=gain+data.half,entier=Math.floor(amount);
   if(!Number.isSafeInteger(entier)||!Number.isSafeInteger(balance()-cost+entier)){error='Solde trop grand pour cette opération.';return false}
   data=copy(before);change(data);data.half=amount-entier;
-  if(commit(cost,entier,kind))return true;
+  if(commit(cost,entier,kind,detail))return true;
   data=before;error='Sauvegarde impossible. Solde inchangé.';return false;
  }
  function black(action,stake){
@@ -168,18 +168,18 @@ function AmberCaisse(commit,balance){
   const g=old?copy(old):J.deal(stake);
   if(old)J.advance(g,action);
   const done=g.phase==='done';
-  return pay(cost,done?g.returned:0,done?'blackjack':'card',d=>{d.blackjack=done?null:g})&&g;
+  return pay(cost,done?g.returned:0,done?'blackjack':'card',d=>{d.blackjack=done?null:g},g)&&g;
  }
  function roulette(stakes){
   const stake=J.total(stakes);
   if(!stake||stakes.some(b=>!Number.isInteger(b.id)||!J.bets[b.id]||!Number.isSafeInteger(b.value)||b.value<1))return false;
   const n=J.roll(J.wheel.length),gain=J.payout(stakes,n);
-  return pay(stake,gain,'roulette',d=>{d.recent=[n,...d.recent].slice(0,12)})&&{n,gain,stake};
+  return pay(stake,gain,'roulette',d=>{d.recent=[n,...d.recent].slice(0,12)},{n,stakes})&&{n,gain,stake};
  }
  function slots(stake){
   if(!Number.isSafeInteger(stake)||stake<=0)return false;
   const spin=J.slots(),gain=stake*spin.mult;
-  return pay(stake,gain,'slots',()=>{})&&{...spin,gain,stake};
+  return pay(stake,gain,'slots',()=>{},spin)&&{...spin,gain,stake};
  }
  function open(){
   if(data.pending!=null)return false;
@@ -191,7 +191,7 @@ function AmberCaisse(commit,balance){
   return pay(0,keep?0:it.price,keep?'kept':'sale',d=>{
    d.pending=null;
    if(keep)d.inventory[id]=(d.inventory[id]||0)+1;
-  });
+  },{box:true});
  }
  function sell(id){
   if(!data.inventory[id]||!J.items[id])return false;

@@ -202,7 +202,7 @@ function SnowSounds(config){
    const code=ch.normalize('NFD')[0].toLowerCase(),v='aeiou'.indexOf(code);
    const source=ac.createBufferSource();
    source.buffer=syllable(v<0?(code.charCodeAt(0)+index)%5:v,small);
-   const shape=emotion==='star'?1.187+.119*sin(index*.511):emotion==='speed'?1.531+.128*cos(index*3.79):emotion==='gardenBoss'?.856+.077*sin(index*.462):emotion==='coast'?.985+.112*sin(index*.87):emotion==='infernal'?.51+.048*sin(index*.743):emotion==='teacher'?.701+.057*cos(index*.453):emotion==='bureau'?.796+.048*sin(index*.73):emotion==='bourse'?1.285+.139*sin(index*.91):emotion==='guardian'?.791+.061*sin(index*.773):emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
+   const shape=emotion==='cesar'?.904+.083*sin(index*.445)+.025*cos(index*1.1):emotion==='star'?1.187+.119*sin(index*.511):emotion==='speed'?1.531+.128*cos(index*3.79):emotion==='gardenBoss'?.856+.077*sin(index*.462):emotion==='coast'?.985+.112*sin(index*.87):emotion==='infernal'?.51+.048*sin(index*.743):emotion==='teacher'?.701+.057*cos(index*.453):emotion==='bureau'?.796+.048*sin(index*.73):emotion==='bourse'?1.285+.139*sin(index*.91):emotion==='guardian'?.791+.061*sin(index*.773):emotion==='dealer'?.86+.123*sin(index*1.35):emotion==='gardener'?1.035+.067*cos(index*1.03):emotion==='basket'?.938:emotion==='foot'?1.147:emotion==='seller'?1.289:emotion==='angry'?.809:emotion==='greet'||emotion==='joke'?1.09:1;
    source.playbackRate.value=shape*(1+.085*sin(index*1.721)+.051*sin(index*.63)+pick(-.041,.041));
    source.connect(bus(baby,(v<0?.29:.41)*(small?.83:1)));source.start(ac.currentTime+delay);
  }
@@ -534,6 +534,24 @@ function SnowSounds(config){
       for(let j=0;j<4;j++)crystal([587,784,988,1175][j],.072,j*.08-.128,j*.087);break;
     case 'gardenBloom':
       crystal(988,.059,-.12);crystal(1480,.053,.106,.084);crystal(1976,.037,.018,.205);break;
+    case 'dailyBell':
+      crystal(784,.052,-.15);crystal(1047,.061,.14,.116);crystal(1318,.038,0,.224);break;
+    case 'carnet':
+      rush(.093,.071,3200,1520);rush(.13,.049,3722,2480,.08);tone(460,340,.086,.036,'triangle',.12);break;
+    case 'missionDone':
+      rush(.089,.078,2450,615);tone(255,83,.085,.089,'triangle');
+      for(const [j,hz] of (v?[587,740,880,1175,1480]:[659,880,1318]).entries())crystal(hz,.058,.12*sin(j*4),.072+j*.089);
+      break;
+    case 'toile':
+      rush(.38,.141,v?3560:765,v?711:3500);tone(v?297:145,v?110:322,.271,.036,'sawtooth',.021);
+      for(let j=0;j<7;j++)rush(.044,.045,2890,1781,.038*j);
+      break;
+    case 'braise':
+      tone(388,270,.091,.065*v,'triangle');rush(.427,.151*v,6300,2410,.023);
+      rush(.385,.061*v,4710,1360,.123);break;
+    case 'tison':
+      rush(.049,.072*v,3720,773);tone(672*r,246,.029,.052*v,'triangle');
+      rush(.36,.038*v,885,349,.025);break;
     case 'gardenReady':
       crystal(1175,.049,-.13);crystal(1568,.045,.085,.117);break;
     case 'gardenPick':

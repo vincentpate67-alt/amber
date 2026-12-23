@@ -115,7 +115,7 @@ function AmberComptes(cash,commit,now=Date.now){
     else{delete c.inventory[id];c.featured=c.featured.filter(v=>v!==id)}
    }
    d.pcs[i].item=id;
-  });
+  },id);
  }
  function collect(i=-1){
   const at=time(),take=data.pcs.map((p,j)=>i===-1||i===j?reserve(j,at).coins:0);

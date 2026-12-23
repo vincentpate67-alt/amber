@@ -6,7 +6,7 @@ function AmberEpreuve(checkpoint,signal,random=Math.random){
  const {angle,damp,clamp}=SnowMotion;
  const id=checkpoint.id,b=AmberGardiens[id],radius=12.41;
  const phaseFor=h=>id>=3&&h<=b.hp*.24?3:h<=b.hp*.56?2:1;
- const f={id,hp:checkpoint.hp,life:checkpoint.life,time:checkpoint.time/10,turn:checkpoint.turn,hearts:checkpoint.hearts,
+ const f={id,slammed:!!checkpoint.slammed,hp:checkpoint.hp,life:checkpoint.life,time:checkpoint.time/10,turn:checkpoint.turn,hearts:checkpoint.hearts,
   x:0,z:-3.67,y:0,a:0,r:[.752,.854,1.08,1.023,1.212][id],phase:max(checkpoint.phase||1,phaseFor(checkpoint.hp)),
   demon:id===4&&checkpoint.demon===true,stage:'intro',elapsed:0,walk:0,action:'',title:'',prep:0,go:0,neck:0,weak:null,spin:0,
   hurt:0,blink:0,invul:0,shake:0,break:0,stagger:0,combo:0,boost:0,comboTimer:0,hitStop:0,
@@ -172,7 +172,7 @@ function AmberEpreuve(checkpoint,signal,random=Math.random){
   emit('timber',o,0xce7f48,split?28:8,split?4.7:2);
   cue('timber',split?2:1);
   if(!f.timber){
-   breachDamage=0;
+   signal('mission','bois');breachDamage=0;
    f.rebuild=4.236-.296*f.phase;f.openings++;
    text('Barrage brisé !',f,0xffd675,2.4);cue('opened',3);
    if(f.openings%2===0)rewardHeart(o);
@@ -310,7 +310,7 @@ function AmberEpreuve(checkpoint,signal,random=Math.random){
   const amount=round(raw*(precise?1.32:1)*(bonus?1.15:1)*neckFactor);
   const damage=min(f.hp,max(1,amount),exposed?cap-good:Infinity);
   if(exposed)good+=damage;
-  f.hp-=damage;f.hurt=.183;
+  if(id===4&&damage>0)signal('mission','cou');f.hp-=damage;f.hurt=.183;
   f.hitStop=precise?.078:damage>=20?.049:.025;
   f.combo++;f.comboTimer=1.28;f.boost=0;
   const color=precise?0xffdc54:0xfff8d3;
@@ -358,6 +358,7 @@ function AmberEpreuve(checkpoint,signal,random=Math.random){
   if(f.stage==='rebirth')return;
   if(k==='dash'){dashWindow=.194;return}
   if(!['slam','hit'].includes(k)||f.life<=0||f.hp<=0||f.stage==='intro'||f.stage==='phase')return;
+  if(k==='slam')f.slammed=true;
   const slam=k==='slam',power=slam?1:p.power||0,air=!slam&&p.strikeAir;
   const a=fps?PI-yaw:p.face,rad=slam?1.864:1.615+power*.535+(air?.241:0);
   const reaches=(o,r,h)=>distance(p,o)<=rad+r&&(slam||p.y<h+.139&&(distance(p,o)<r+.629||cos(a-to(p,o))>.052));
@@ -382,7 +383,7 @@ function AmberEpreuve(checkpoint,signal,random=Math.random){
     // remplacent jamais une coupe. Compter aussi les pousses en retard.
     f.buds=f.objects.filter(v=>v.kind==='seed'&&!v.done).length;
     f.break=threshold*(1-f.buds/f.planted);f.fracture=.329;
-    cue('pruneBud',f.planted-f.buds);
+    signal('mission','taille');cue('pruneBud',f.planted-f.buds);
     if(f.buds)text(f.buds===1?'Dernier bourgeon !':f.buds+' restants',o,0xd7ff84,1.547);
     else breach('Racines coupées !');
     if(slam||power>.4){
@@ -397,12 +398,13 @@ function AmberEpreuve(checkpoint,signal,random=Math.random){
     }else emit('block',o,glow,11);
     cue('parry');
    }else if(o.look==='bomb'){
-    emit('smoke',o,0x8996b6,17);cue('disarm');text('Désamorcée !',o,0xaef8ff,1.297);
+    emit('smoke',o,0x8996b6,17);if(id===3)signal('mission','bombe');cue('disarm');text('Désamorcée !',o,0xaef8ff,1.297);
    }else if(o.look==='beaver'){
     emit('timber',o,0xe89c54,15);cue('timber',2);
    }else{
     add('return',o.x,o.z,0,clamp(distance(o,f)*.042,.361,.844),{sx:o.x,sz:o.z,look:o.look,r:.42,strong:air||power>.35,volley:o.volley});
-    emit('deflect',o,glow,16);cue('parry');text('Retour !',o,0xffec6a,1.143);
+    if(o.look==='bottle'&&id===0)signal('mission','retour');
+     emit('deflect',o,glow,16);cue('parry');text('Retour !',o,0xffec6a,1.143);
    }
    return;
   }
@@ -1338,9 +1340,19 @@ function AmberDuel(T,scene,camera,quest,audio,hooks,returnHome){
   if(!quest.finish(ended,f.time,f.damage)){
    if(!failed)hooks.toast('Impossible d’enregistrer le résultat. Libère de l’espace pour réessayer.',3600);
    failed=true;retry=1.877;
-  }else failed=false;
+  }else{
+   failed=false;
+   if(ended&&hooks.daily){
+    const send=hooks.daily;
+    send('boss'+f.id);send('vaincu',f.id);
+    if(!f.damage)send('parfait');
+    if(f.life===1)send('survie');
+    if(!f.slammed)send('debout')
+   }
+  }
  }
  function signal(kind,data){
+  if(kind==='mission'){hooks.daily?.(data);return}
   if(kind==='effect')sparks.burst(data.x,data.y+.35,data.z,data.color,data.n,data.v);
   else if(kind==='sound')audio.fx(data.s,data.r);
   else if(kind==='words')hud.words(data);

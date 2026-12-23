@@ -1,0 +1,46 @@
+# César · Les textes entre accolades sont remplis en jeu.
+[Accueil]
+La neige tombe toujours du même côté. Celui qui est en bas. Tu voulais me voir ?
+J’ai mis une bûche de côté pour toi. Enfin, j’en ai brûlé la moitié.
+Tiens, Amber. Approche. Le feu raconte un truc intéressant ce soir.
+
+[Qui est César]
+César. Je pense beaucoup, surtout quand il fait froid. Ça me donne l’air de travailler quand je tremble.
+Je suis le type à qui on demande le chemin. Même les jours où je le cherche aussi.
+
+[Le campement]
+J’ai suivi des empreintes pendant trois jours. Elles m’ont ramené ici. J’ai reconnu mes chaussures au quatrième tour.
+Je suis arrivé avec une tente et une question. La tente tient toujours. La question, elle, a changé.
+Quand j’ai planté la tente, il n’y avait que moi. Puis Biscotte a trouvé le feu. Maintenant je paie le loyer en caresses.
+
+[Quêtes du jour]
+Trois, même. À minuit, la page change. Tu gagnes les pièces tout de suite et {prime} de plus si tu finis les trois. On commence ?
+
+[Appli Quêtes]
+Pour 50 pièces, ton carnet tient dans ta poche. Tu pourras prendre tes quêtes ici ou là-bas, en changer une pour 5 et rejouer pour 10.
+
+[Au revoir César]
+Garde les pieds sur terre, Amber. Sauf pour les dunks.
+Va où la neige est encore lisse. C’est souvent le meilleur chemin.
+
+[Accepter le carnet]
+C’est noté ! {liste}. Les pièces viendront te trouver. Même si tu cours très vite.
+
+[Carnet installé]
+C’est fait. Cherche le petit carnet jaune. Si tu entends une clochette demain, c’est moi.
+
+[Carnet déjà installé]
+Tu as déjà mon carnet. Pour changer de quête, touche sa ligne, puis « Changer ». Ça coûte 5 pièces.
+
+[Solde insuffisant]
+Il te manque {reste}. Le feu est gratuit, lui. Assieds-toi si tu veux.
+
+[Carnet en cours]
+Je te relis ma page. {liste}. Les objectifs se montrent en arrivant sur place et à chaque progrès.
+
+[Carnet terminé]
+La page est pleine ! Demain, trois quêtes gratuites. Si tu veux continuer aujourd’hui, un autre lot coûte 10 pièces dans l’appli.
+Tu as tout fait ! Reviens demain pour ta série, ou prends trois quêtes de plus dans l’appli pour 10 pièces.
+
+[Échec du carnet]
+Mon crayon vient de casser. Vérifie ta sauvegarde et réessaie.

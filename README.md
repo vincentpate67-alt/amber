@@ -46,6 +46,12 @@ Dépose un objet de ton **Inventaire** sur l’un des trois ordinateurs pour gag
 
 La **Gazette de l’étoile** donne des nouvelles du village. Chez Dorothée, chaque poste suit une activité. Choisis la hausse ou la baisse sur place et consulte tes positions dans l’application **Bourse**.
 
+## Les quêtes de César
+
+Retourne-toi au point de départ. Appuie sur **E** devant la tente pour appeler César, puis sur **E** près de lui pour accepter les trois quêtes du jour. Le lot gratuit se renouvelle à minuit. Chaque quête terminée rapporte immédiatement des pièces et fait progresser le campement.
+
+César propose l’application **Quêtes** pour 50 pièces. Elle permet d’accepter les quêtes à distance, d’en changer une pour 5 pièces ou de reprendre un lot pour 10 pièces après avoir terminé les trois.
+
 ## Modifier les dialogues
 
 Modifie les fichiers texte dans `Dialogues/` en conservant les titres entre crochets. À la racine du projet, lance `node relire-dialogues.cjs` avec Node.js. Publie ensuite les fichiers modifiés et le nouveau `repliques.js` sur la branche `main`.

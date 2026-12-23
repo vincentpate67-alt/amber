@@ -1,5 +1,53 @@
 // Fichier automatique. Pour écrire les dialogues, ouvre le dossier Dialogues.
 const AmberDialogues={
+ "César": {
+  "hello": [
+   "La neige tombe toujours du même côté. Celui qui est en bas. Tu voulais me voir ?",
+   "J’ai mis une bûche de côté pour toi. Enfin, j’en ai brûlé la moitié.",
+   "Tiens, Amber. Approche. Le feu raconte un truc intéressant ce soir."
+  ],
+  "whoC": [
+   "César. Je pense beaucoup, surtout quand il fait froid. Ça me donne l’air de travailler quand je tremble.",
+   "Je suis le type à qui on demande le chemin. Même les jours où je le cherche aussi."
+  ],
+  "taleC": [
+   "J’ai suivi des empreintes pendant trois jours. Elles m’ont ramené ici. J’ai reconnu mes chaussures au quatrième tour.",
+   "Je suis arrivé avec une tente et une question. La tente tient toujours. La question, elle, a changé.",
+   "Quand j’ai planté la tente, il n’y avait que moi. Puis Biscotte a trouvé le feu. Maintenant je paie le loyer en caresses."
+  ],
+  "jobC": [
+   "Trois, même. À minuit, la page change. Tu gagnes les pièces tout de suite et {prime} de plus si tu finis les trois. On commence ?"
+  ],
+  "appC": [
+   "Pour 50 pièces, ton carnet tient dans ta poche. Tu pourras prendre tes quêtes ici ou là-bas, en changer une pour 5 et rejouer pour 10."
+  ],
+  "byeC": [
+   "Garde les pieds sur terre, Amber. Sauf pour les dunks.",
+   "Va où la neige est encore lisse. C’est souvent le meilleur chemin."
+  ],
+  "acceptC": [
+   "C’est noté ! {liste}. Les pièces viendront te trouver. Même si tu cours très vite."
+  ],
+  "installedC": [
+   "C’est fait. Cherche le petit carnet jaune. Si tu entends une clochette demain, c’est moi."
+  ],
+  "ownedC": [
+   "Tu as déjà mon carnet. Pour changer de quête, touche sa ligne, puis « Changer ». Ça coûte 5 pièces."
+  ],
+  "poorC": [
+   "Il te manque {reste}. Le feu est gratuit, lui. Assieds-toi si tu veux."
+  ],
+  "activeC": [
+   "Je te relis ma page. {liste}. Les objectifs se montrent en arrivant sur place et à chaque progrès."
+  ],
+  "doneC": [
+   "La page est pleine ! Demain, trois quêtes gratuites. Si tu veux continuer aujourd’hui, un autre lot coûte 10 pièces dans l’appli.",
+   "Tu as tout fait ! Reviens demain pour ta série, ou prends trois quêtes de plus dans l’appli pour 10 pièces."
+  ],
+  "errorC": [
+   "Mon crayon vient de casser. Vérifie ta sauvegarde et réessaie."
+  ]
+ },
  "Alexandre": {
   "pcWaiting": [
    "Une de tes réserves est pleine, Amber. Récupère tes pièces devant un PC pour relancer la production."
@@ -424,6 +472,21 @@ const AmberDialogues={
   ]
  },
  "Amber": {
+  "whoC": [
+   "Dis, t’es qui exactement ?"
+  ],
+  "taleC": [
+   "Comment t’as trouvé ce coin ?"
+  ],
+  "jobC": [
+   "Tu as une mission pour moi ?"
+  ],
+  "appC": [
+   "Tu écris tout ça sur mon téléphone ?"
+  ],
+  "byeC": [
+   "À plus, César !"
+  ],
   "officeWho": [
    "Tu fais quoi dans la vie ?",
    "Et toi, tu as commencé comment ?"
@@ -677,6 +740,13 @@ const AmberDialogues={
   ]
  },
  "Choix": {
+  "whoC": "T’es qui ?",
+  "taleC": "Ton histoire ?",
+  "jobC": "Les quêtes !",
+  "appC": "Appli Quêtes",
+  "acceptC": "Accepter",
+  "backC": "Plus tard",
+  "installC": "Installer · 50",
   "officeWho": "T’es qui ?",
   "stations": "Les ordinateurs",
   "inventory": "Mes objets",

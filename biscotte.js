@@ -71,7 +71,8 @@ function AmberBiscotte(T,scene,world,kit){
  // Quelques points de passage dans la clairière suffisent pour rentrer au panier.
  // Aucun collider n’est ajouté au parcours d’Amber.
  const home={x:-3.03,z:16.68};
- const crossings=[home,{x:-1.26,z:14.17},{x:-2.2,z:18.92},{x:-6.55,z:13.03},{x:-4.6,z:19.2}];
+ const camp={x:-2.25,z:30.17};
+ const crossings=[home,{x:-1.6,z:24.77},{x:-1.26,z:14.17},{x:-2.2,z:18.92},{x:-6.55,z:13.03},{x:-4.6,z:19.2}];
  let x=home.x,z=home.z,facing=.53,speed=0,phase=0,step=0,side=1,clock=0,nap=0;
  let chase=null,route=[],stretch=0,restUntil=0,helloAt=-12,lastJump=-10,alert=0,roamAfter=12;
  const dist=(x,z,q)=>hypot(q.x-x,q.z-z);
@@ -118,8 +119,8 @@ function AmberBiscotte(T,scene,world,kit){
    route=path(home)||[];restUntil=t+1.24
   }
   if(!route.length&&!near&&t>roamAfter&&t>restUntil&&dist(x,z,home)<.2){
-   const goal=crossings[1+Math.floor(t*.37)%3];
-   if(pass(x,z,goal)){route=[goal];restUntil=t+5.73}
+   const goal=dist(x,z,p)<19&&p.z>24?camp:crossings[2+Math.floor(t*.37)%3];
+   if(pass(x,z,goal)){route=[goal];restUntil=t+(goal===camp?38:5.73)}
    roamAfter=t+21
   }
   if(!chase&&away<.93&&!route.length&&p.y<ground(x,z)+.82&&t-lastJump>1.17){
@@ -233,5 +234,5 @@ function AmberBiscotte(T,scene,world,kit){
   tail.instanceMatrix.needsUpdate=true;
   shade.position.set(0,.012,0);shade.scale.set(.276,.009,.43-bounce*.49)
  }
- return {tick,snow,reset}
+ return {tick,snow,reset,root}
 }

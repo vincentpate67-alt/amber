@@ -70,7 +70,7 @@ function AmberAventure(cash,commit){
   };
   if(valid(f?.id))data.fight={version:2,id:f.id,life:Math.min(3,f.version===2?safe(f.life)||3:Math.ceil((safe(f.life)||100)*.03)),
    hp:hpFor(f.id,f.hp),demon:f.id===4&&f.demon===true,time:safe(f.time),hearts:safe(f.hearts)&7,
-   woodTicks:safe(f.woodTicks),diveTicks:safe(f.diveTicks),
+   slammed:!!f.slammed,woodTicks:safe(f.woodTicks),diveTicks:safe(f.diveTicks),
    phase:Math.min(f.id>=3?3:2,safe(f.phase)),turn:safe(f.turn),damage:safe(f.damage),parries:safe(f.parries),timber:f.id===3?Math.min(54,safe(f.timber)):0,
    recovery:Array.isArray(f.recovery)?f.recovery.filter(h=>h&&Number.isFinite(h.x)&&Number.isFinite(h.z)&&Math.hypot(h.x,h.z)<12).slice(0,2):[],
    habits:['slam','punch','kick','charge','bounce'].map((_,i)=>Math.min(9,safe(f.habits?.[i]))),
@@ -115,7 +115,7 @@ function AmberAventure(cash,commit){
  // rendre un soin déjà pris. Les attaques en vol sont interrompues.
  function checkpoint(f){
   if(!data.fight||f.id!==data.fight.id||f.life<=0||f.hp<=0)return false;
-  return change(0,'save',d=>Object.assign(d.fight,{life:f.life,hp:f.hp,demon:f.id===4&&!!f.demon,time:Math.floor(f.time*10),hearts:f.hearts,turn:f.turn,phase:f.phase,timber:f.timber,woodTicks:Math.ceil(f.rebuild*120),diveTicks:Math.ceil(f.diveLock*120),damage:f.damage,parries:f.parries,
+  return change(0,'save',d=>Object.assign(d.fight,{life:f.life,hp:f.hp,slammed:!!f.slammed,demon:f.id===4&&!!f.demon,time:Math.floor(f.time*10),hearts:f.hearts,turn:f.turn,phase:f.phase,timber:f.timber,woodTicks:Math.ceil(f.rebuild*120),diveTicks:Math.ceil(f.diveLock*120),damage:f.damage,parries:f.parries,
    recovery:f.heals.filter(o=>!o.used).map(({x,z,index})=>({x,z,index})),habits:f.habits,meals:f.meals,openings:f.openings}));
  }
  function finish(win,time,damage){

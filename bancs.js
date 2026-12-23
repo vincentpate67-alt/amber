@@ -1,7 +1,7 @@
 'use strict';
 // Une pause sur les vrais bancs de la place. Le point de départ sert aussi
 // de point de sortie, même au milieu de l'animation ou sur un terrain en pente.
-function AmberBancs(T,world,scene,camera,avatar,audio){
+function AmberBancs(T,world,scene,camera,avatar,audio,event=()=>{}){
  const {clamp,angle,damp}=SnowMotion,{cos,sin,PI,min,max,abs}=Math;
  const ease=x=>(x=clamp(x,0,1),x*x*(3-2*x)),mix=(a,b,u)=>a+(b-a)*u;
  const benches=world.objects.filter(o=>o.kind==='bench');
@@ -47,6 +47,7 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
    state={b,x:p.x,z:p.z,y:p.y,base:p.ground,object:p.object,face:p.face,amount:0,age:0,sip:0,next:2.08,level:1,startLevel:1,refill:0,leaving:false};
    Object.assign(p,{vx:0,vz:0,vy:0,speed:0,walk:0,idle:0,sit:0,turn:0,low:0,lowTime:0,pivot:0,punchQ:0,
      jumpQ:0,windup:0,attackHold:0,impact:0,flipTime:0,slide:false,chain:0,chainWindow:0,bounce:0});
+   if(b.kind==='bench')event('banc',b.x+','+b.z);
    audio.fx('bench');return true;
  }
  function sip(p){
@@ -83,7 +84,9 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
    if(o.sip>0){
      o.sip=max(0,o.sip-dt);
      // Une gorgée dure un quart de tasse, seulement lorsqu’elle atteint les lèvres.
+     const before=o.level;
      o.level=max(0,o.startLevel-.25*ease((1.068-o.sip)/.545));
+     if(before>0&&o.level===0)event('chocolat');
    }
    if(o.refill>0){
      o.refill=max(0,o.refill-dt);o.level=ease((1.246-o.refill)/.907);
@@ -223,5 +226,5 @@ function AmberBancs(T,world,scene,camera,avatar,audio){
   const limit=mix(angles[i],angles[(i+1)%steps],t-i);
   return mix(pitch,max(pitch,limit),ease(p.rest*1.6)*ease(1-first/.65))
  }
- return {get active(){return !!state},end,marker,use,sip,tick,pose,angleFor};
+ return {get seat(){return state?.b},get active(){return !!state},end,marker,use,sip,tick,pose,angleFor};
 }

@@ -56,7 +56,7 @@ const Herbier=(()=>{
    for(let j=0;j<9;j++){
      const item=input.beds?.[j];
      if(item&&Object.hasOwn(byId,item.id)&&Number.isSafeInteger(item.end)&&item.end>0){
-       saved.beds[j]={id:item.id,end:item.end,seen:item.seen===true,rarity:item.tarif===2?rank(item):0,tarif:item.tarif===2?2:1};
+       saved.beds[j]={id:item.id,end:item.end,seen:item.seen===true,watered:item.watered===true,rarity:item.tarif===2?rank(item):0,tarif:item.tarif===2?2:1};
      }
    }
    return saved;

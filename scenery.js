@@ -360,8 +360,9 @@ function mountains(){
    const s=range(2,5);
    rocks(x*1.085,z*1.085,s,y+.18);
    if(j%2===0){
-     solid.add(round,x*.91,y-.6,z*.91,range(2.4,4.4),range(1,2.15),range(2.4,4.4),snow,a);
-     physics.add(x*.91,z*.91,2.5,0,y-2,y+.76,0,true,'snow');
+     const bank=z>34&&abs(x)<8?max(z*.91,38.82):z*.91;
+     solid.add(round,x*.91,y-.6,bank,range(2.4,4.4),range(1,2.15),range(2.4,4.4),snow,a);
+     physics.add(x*.91,bank,2.5,0,y-2,y+.76,0,true,'snow');
    }
  }
 }
@@ -467,6 +468,7 @@ for(let j=0;j<houses.length;j++){
  let b=j===4?2.82:j===5?3.575:j===6?4.212:a+.218,x=sin(b)*30,z=cos(b)*30;
  fir(x,z,range(6.4,9.3),ground(x,z)-.15,true);
  x=sin(b+.092)*28;z=cos(b+.092)*28;
+ if(j===9)x=-6.93;
  fir(x,z,range(3.55,5.41),ground(x,z)-.1,true);
  const lampAngle=a-(j===7?.244:j===6?.268:j===2?.198:j===1||j===8?.189:.095);
  lamp(sin(lampAngle)*26.55,cos(lampAngle)*26.55,a);
@@ -562,7 +564,7 @@ function cane(x,z,a,h){
 }
 cane(-9.51,14.33,.22,2.4);cane(7.7,14.4,2.9,2.88);
 for(let j=0;j<12;j++){
- const a=TAU*j/12+(j===11?.264:j===7?-.014:.15),x=sin(a)*27.2,z=cos(a)*27.2;
+ const a=TAU*j/12+(j===11?.264:j===0?.266:j===7?-.014:.15),x=sin(a)*27.2,z=cos(a)*27.2;
  if(j===9||j===6){if(j===6)for(let k=0;k<4;k++)rand();continue}
   if(j%2)cane(x,z,a,2.7);
  else rocks(x,z,range(1.05,1.77),ground(x,z),true);

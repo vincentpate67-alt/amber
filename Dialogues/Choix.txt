@@ -177,3 +177,25 @@ Quels risques ?
 
 [Coffre et inventaire]
 Mon inventaire
+
+# César
+[Qui est César]
+T’es qui ?
+
+[Le campement]
+Ton histoire ?
+
+[Quêtes du jour]
+Les quêtes !
+
+[Appli Quêtes]
+Appli Quêtes
+
+[Accepter le carnet]
+Accepter
+
+[Retour à César]
+Plus tard
+
+[Installer Quêtes]
+Installer · 50

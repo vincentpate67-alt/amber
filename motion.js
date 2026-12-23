@@ -20,6 +20,11 @@ function ground(x,z){
   const apron=clamp((-.716*x-.698*z-22.15)/3,0,1)*clamp((8-abs(.698*x-.716*z))/2.4,0,1);
   const town=level+(.74-level)*apron;
   // Seuils en pente douce des deux chalets qui bordent le chemin du sud.
+  // Plan de la tente, raccordé à la piste et au talus derrière l'arrivée.
+  if(z>24&&abs(x)<8){
+    const t=clamp((z-24)/3,0,1)*clamp((37-z)/2,0,1)*clamp((8-abs(x))/2,0,1);
+    return town+(.34-town)*t*t*(3-2*t)
+  }
   if(z<4||abs(x)<15)return town;
   const u=abs(x),side=x<0?.503:.523,front=x<0?.864:.852;
   const pad=clamp((front*u+side*z-22.8)/3.3,0,1)*clamp((7.3-abs(side*u-front*z))/2.1,0,1);

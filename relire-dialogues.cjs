@@ -3,6 +3,20 @@
 // Publish a single static data script only after checking every source file.
 const fs=require('node:fs'),path=require('node:path');
 const rubriques={
+ whoC:"Qui est César",
+ taleC:"Le campement",
+ jobC:"Quêtes du jour",
+ appC:"Appli Quêtes",
+ byeC:"Au revoir César",
+ acceptC:"Accepter le carnet",
+ backC:"Retour à César",
+ installC:"Installer Quêtes",
+ installedC:"Carnet installé",
+ ownedC:"Carnet déjà installé",
+ poorC:"Solde insuffisant",
+ activeC:"Carnet en cours",
+ doneC:"Carnet terminé",
+ errorC:"Échec du carnet",
  pcWaiting:"Réserve pleine",
  officeWho:"Présentation professionnelle",
  stations:"Les ordinateurs",
@@ -105,6 +119,7 @@ const interfaceRoue={
 };
 const sport=['playSport','endSport','sportWho','rules','winnings'];
 const sources={
+ "César":["hello","whoC","taleC","jobC","appC","byeC","acceptC","installedC","ownedC","poorC","activeC","doneC","errorC"],
  "Alexandre":["pcWaiting","hello","officeWho","stations","inventory","pcRules","bureau","pcFull","pcOpen","officeCheck","officeReady","officeError","officeShort","officeBye"],
  "Dorothée":["hello","officeWho","markets","trading","headlines","dividends","stops","bourse","officeReady","officeCheck","officeError","officeShort","officeBye"],
  "Arthur":["guardianLoot","hello","returnWon","returnLost","returnFive","returnPerfect","guardian","origins","keyring","trial","guardianBye"],
@@ -115,9 +130,9 @@ const sources={
  "Aboubakar":["hello",...sport,"sportBye"],
  "Kevin Garnett":["hello",...sport,"sportBye"],
  "Jacobin": ["hello","coins","tryOn","buy","store","shopBye"],
- "Amber": ["officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBye","pcRules","dividends","guardianLoot","guardian","origins","keyring","trial","guardianBye","rock","games","tables21","wheel","reels","box","clubApp","clubBye","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
+ "Amber": ["whoC","taleC","jobC","appC","byeC","officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBye","pcRules","dividends","guardianLoot","guardian","origins","keyring","trial","guardianBye","rock","games","tables21","wheel","reels","box","clubApp","clubBye","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
  "Porto": ["hello","who","rude","sack","phone","joke","bye","names","single","multiple","winner","more","done"],
- "Choix": ["officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBack","officeInstall","pcTwo","pcThree","pcRules","tradingHelp","dividends","guardianLoot","guardian","origins","keyring","trial","rock","games","tables21","wheel","reels","box","clubApp","clubBuy","clubBack","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
+ "Choix": ["whoC","taleC","jobC","appC","acceptC","backC","installC","officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBack","officeInstall","pcTwo","pcThree","pcRules","tradingHelp","dividends","guardianLoot","guardian","origins","keyring","trial","rock","games","tables21","wheel","reels","box","clubApp","clubBuy","clubBack","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
 };
 function lire(fichier){
  const file=path.join(__dirname,'Dialogues',fichier+'.txt');

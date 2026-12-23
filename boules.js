@@ -1,7 +1,7 @@
 'use strict';
 // Jeu de neige indépendant du combat et des sports. Les positions physiques et
 // le point de chute sont évalués sur la même parabole, sans correction de visée.
-function AmberNeige(T,scene,world,camera,avatar,village,fx,audio){
+function AmberNeige(T,scene,world,camera,avatar,village,fx,audio,event=()=>{}){
  const {sin,cos,min,max,PI,hypot,abs}=Math,{angle,ground,clamp,damp}=SnowMotion;
  const ease=x=>(x=clamp(x,0,1),x*x*(3-2*x));
  const root=new T.Group();scene.add(root);
@@ -81,6 +81,7 @@ function AmberNeige(T,scene,world,camera,avatar,village,fx,audio){
      if(y<=ground(x,z)+b.r*.72)return true;
      if(t>.02){
        for(const npc of actors){
+         if(npc.hidden)continue;
          const q=npc.n;
          if(abs(q.x-x)<.87&&abs(q.z-z)<.87&&y>q.y&&y<q.y+2.54-.68*q.sitting&&hypot(q.x-x,q.z-z)<.53+b.r){
            result.npc=npc;return true;
@@ -113,11 +114,11 @@ function AmberNeige(T,scene,world,camera,avatar,village,fx,audio){
    audio.fx('splat',{gain:1/(1+d*.09),pan});
    o?.knock?.(t,fx,audio,.28,pan,1/(1+d*.106));
    if(i>=0){
-     const m=badges[i];m.age=0;
+     event('bonhomme',i);const m=badges[i];m.age=0;
      if(!m.lit){m.lit=true;ready++}
      audio.fx('twinkle',notes[i]);m.group.visible=true;
      if(ready===badges.length&&!friend.timer)wake(p,t);
-   }else if(o?.kind==='gift')village.parcels.ring(o,t,fx,audio);
+   }else if(o?.kind==='gift'){village.parcels.ring(o,t,fx,audio);event('train')}
    else if(o?.kind==='fir'){
      for(let j=0;j<29;j++){
        const a=j*2.4,r=.5+Math.random()*1.13;
@@ -125,6 +126,8 @@ function AmberNeige(T,scene,world,camera,avatar,village,fx,audio){
      }
    }else if(npc){
      // Une réaction amicale, en dehors du système des coups.
+     event('neigePNJ',npc.name||'Porto');
+     if(!npc.name&&!npc.seller)event('boule');
      npc.greet?.();
    }else if(!o&&!AmberPark.surface(x,z)){
      village.cat.snow(x,z,t);

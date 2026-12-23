@@ -269,6 +269,11 @@ function AmberJardin(T,scene,outside,plaza,camera,avatar,fx,audio,plantation,hoo
      noticeAt=now+800;
      const n=plantation.report(now);
      if(n&&(!active||p.z> -5.2))notify(n);
+     else if(bell>0){
+      const count=plantation.ready(now).length;
+      if(!count){alert.classList.remove('rise');bell=0}
+      else alert.lastElementChild.textContent=count>1?count+' récoltes prêtes !':'Une récolte est prête !'
+     }
    }
  }
  // La sortie du bec est calculée après l’animation des doigts, dans les deux vues.
