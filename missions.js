@@ -186,9 +186,7 @@ function AmberMissions({balance,commit,eligible,notify,now=Date.now,rand=Math.ra
   if(ok){batch++;notify('change',next)}
   return ok
  }
- function event(key,value=1){
-  if(!data.rows.some(r=>byCode.get(r.code).event===key))return;
-  update();
+ function apply(key,value,notices){
   for(let i=0;i<data.rows.length;i++){
    const prev=data.rows[i],q=byCode.get(prev.code);
    if(q.event!==key||prev.n>=q.goal)continue;
@@ -199,7 +197,7 @@ function AmberMissions({balance,commit,eligible,notify,now=Date.now,rand=Math.ra
    }else if(q.rule==='run'&&value===0)r.n=0;
    else r.n=Math.min(q.goal,r.n+value);
    if(!Number.isFinite(r.n)||r.n===prev.n)continue;
-   const before=data,oldLevel=level(),won=r.n>=q.goal;
+   const oldLevel=level(),won=r.n>=q.goal;
    data={...data,rows:data.rows.slice()};data.rows[i]=r;
    let prize=0,bonus=0;
    if(won){
@@ -211,12 +209,25 @@ function AmberMissions({balance,commit,eligible,notify,now=Date.now,rand=Math.ra
     }
     prize=q.pay+bonus;data.earned+=prize
    }
-   if(!commit(prize)){data=before;continue}
-   serial++;
-   if(won||r.n>prev.n&&(key!=='metre'||!prev.n||Math.floor(prev.n/50)!==Math.floor(r.n/50)))notify(won?'win':'progress',q,r.n,bonus,level()>oldLevel?level():0)
+   if(won||r.n>prev.n&&(key!=='metre'||!prev.n||Math.floor(prev.n/50)!==Math.floor(r.n/50)))notices.push([won?'win':'progress',q,r.n,bonus,level()>oldLevel?level():0])
   }
  }
- return {load,check,update,install,take,replace,event,complete,level,get data(){return data},get batch(){return batch},get serial(){return serial},get error(){return error}}
+ // Un seul enregistrement pour le résultat, toutes les quêtes et leurs primes.
+ // Une partie perdue (gain = 0) doit elle aussi effacer son ticket de la sauvegarde.
+ function settle(events,gain=null){
+  update();
+  const before=data,notices=[];
+  for(const [key,value] of events)apply(key,value,notices);
+  if(before===data&&gain===null)return true;
+  if(!commit((gain??0)+(data.earned-before.earned))){data=before;return false}
+  if(before!==data)serial++;
+  for(const args of notices)notify(...args);
+  return true
+ }
+ function event(key,value=1){
+  if(data.rows.some(r=>byCode.get(r.code).event===key))settle([[key,value]])
+ }
+ return {load,check,update,install,take,replace,event,settle,complete,level,get data(){return data},get batch(){return batch},get serial(){return serial},get error(){return error}}
 }
 
 // Ne pas compter les reventes de vieux objets comme des gains de table.
@@ -233,8 +244,8 @@ function AmberPartie(send,cost,gain,kind,details){
    if(natural)send('naturel')
   }
  }else if(kind==='roulette'){
-  for(const stake of details.stakes){
-   const b=AmberJeux.bets[stake.id];
+  for(const id of new Set(details.stakes.map(s=>s.id))){
+   const b=AmberJeux.bets[id];
    if(b.numbers.includes(details.n)){
     const code={Rouge:'rouge',Noir:'noir',Pair:'paire',Impair:'impair'}[b.label];
     if(code)send(code)

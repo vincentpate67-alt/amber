@@ -148,20 +148,42 @@
  const cash=AmberCaisse((cost,gain,kind,detail)=>{
    const before=player.coins;
    if(before<cost)return false;
-   player.coins=before-cost+gain;
+   // Débiter la mise sans révéler le gain. Le résultat suit la sauvegarde
+   // jusqu'à la dernière image du jeu, même en cas de rechargement.
+   const animated=casino.busy&&['roulette','blackjack','slots','boxes','card'].includes(kind);
+   if(animated){
+    const events=[];
+    AmberPartie((key,value=1)=>events.push([key,value]),cost,gain,kind,detail);
+    cash.data.ticket={day:daily.data.day,round:daily.data.round,gain,events}
+   }
+   player.coins=before-cost+(animated?0:gain);
    if(!shop.save(player,true)){player.coins=before;return false}
-   if(cost){stat.count('spent',cost);stat.count('casinoCost',cost)}
-   if(gain){stat.count('earned',gain);stat.count('casinoPay',gain)}
+   if(cost){stat.count('spent',cost);stat.count('casinoCost',cost);fieldHUD.paid(before-cost,cost)}
    if(['roulette','blackjack','slots','boxes','kept'].includes(kind))stat.count(kind);
-   if(cost)fieldHUD.paid(before-cost,cost);
-   if(gain)casino.credit(gain);
-   AmberPartie(report,cost,gain,kind,detail);
+   if(!animated){
+    if(gain){
+     stat.count('earned',gain);stat.count('casinoPay',gain);
+     fieldHUD.pickedUp(player.coins,gain);audio.fx('coin')
+    }
+    AmberPartie(report,cost,gain,kind,detail)
+   }
    stat.flush();return true;
  },()=>player.coins);
+ function revealCasino(){
+  const ticket=cash.data.ticket;
+  if(!ticket)return;
+  daily.update();
+  const sameRound=ticket.day===daily.data.day&&ticket.round===daily.data.round;
+  delete cash.data.ticket;
+  if(!daily.settle(sameRound?ticket.events:[],ticket.gain)){
+   cash.data.ticket=ticket;return
+  }
+  if(ticket.gain){stat.count('casinoPay',ticket.gain);stat.flush()}
+ }
  const toys=AmberBreloques(T,renderer);
  const casino=AmberCasino(T,scene,outside,plaza,camera,avatar,audio,fx,cash,toys,{
    travel:enter=>shop.travel(enter,'casino'),sit:benches.use,start:()=>chat.begin(),end:()=>chat.end(),
-   credit:n=>{fieldHUD.pickedUp(player.coins,n);audio.fx('coin')},time:()=>clock
+   pay:revealCasino,time:()=>clock
  });
  const quest=AmberAventure(cash,(delta,kind)=>{
    const initial=player.coins;
@@ -224,7 +246,7 @@
    stat.flush();return true
  });
  const offices=AmberAffaires(T,scene,outside,plaza,renderer,avatar,audio,fx,stat,toys,cash,accounts,{
-  travel:(enter,type)=>shop.travel(enter,type),sit:benches.use,start:()=>chat.begin(),end:()=>chat.end(),time:()=>clock
+  camera,travel:(enter,type)=>shop.travel(enter,type),sit:benches.use,start:()=>chat.begin(),end:()=>chat.end(),time:()=>clock
  });
  let syncTime=-1;
  function synchronize(){
@@ -445,7 +467,9 @@
  }
  function play(){
    audio.start();if(mode==='title'||origin==='title'&&mode==='pause'){player.idle=0;pitch=.122;runTime=0;lastX=player.x;lastY=player.y;lastZ=player.z}
-   setMode('play');origin='play';caves.resume();canvas.focus({preventScroll:true});lock();audio.fx('tap');lockGrace=performance.now()+480;
+   setMode('play');origin='play';caves.resume();
+   if(!casino.busy)revealCasino();
+   canvas.focus({preventScroll:true});lock();audio.fx('tap');lockGrace=performance.now()+480;
  }
  function modal(which){
    audio.start();audio.fx('tap');
@@ -925,10 +949,10 @@
      if(!title){
        const surface=player.indoor?(offices.active?offices.kind:casino.active?'casino':garden.active?'jardin':caves.active?'grotte':'boutique'):AmberPark.surface(player.x,player.z)||'place';
        walk.listen(music,dt);
-       tracker.tick(daily,surface,dt,chat.active||photo.active||shop.busy||casino.busy||offices.busy||!!caves.menu||!!caves.duel||document.body.classList.contains('postcard'),phone.active)
+       tracker.tick(daily,surface,dt,chat.active||photo.active||(shop.busy&&!casino.busy)||!!caves.menu||!!caves.duel||document.body.classList.contains('postcard'),phone.active)
      }
      if(title)frameCam(dt,true,player,clock);else drawPlayer(dt);
-     offices.tick(player,clock,dt);
+     offices.tick(player,clock,dt,chat.active);
      if(player.indoor&&!offices.active&&!caves.active&&!garden.active&&!casino.active){decor.tick(dt);atelier.update(clock,dt,player,decor.saleAge)}else if(!player.indoor){
        if(player.smash||player.slide||player.dash||sports.active)neige.cancel();
        neige.update(player,clock,dt,villagers,!chat.active&&!shop.busy&&!sports.active,fps);

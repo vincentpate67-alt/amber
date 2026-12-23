@@ -586,7 +586,7 @@ function AmberParole(T,root,camera,audio,b){
  const bubble=new T.Sprite(material),pos=new T.Vector3(),eye=new T.Vector3();
  bubble.renderOrder=12;bubble.center.set(.5,0);bubble.visible=false;root.add(bubble);
  const voices=['star','speed','gardenBoss','coast','teacher'];
- const rate=[.038,.031,.044,.036,.043][b.id];
+ const rate=b.rate??[.038,.031,.044,.036,.043][b.id];
  let tail=0,tucked=false,lines=[],spoken=0,left=0,next=0,text='',age=0,width=0,height=0;
  function draw(n){
   ctx.clearRect(0,0,512,152);
@@ -619,16 +619,16 @@ function AmberParole(T,root,camera,audio,b){
   }
   lines.push(row);text=lines.join('');
   width=Math.min(504,Math.ceil(Math.max(...lines.map(s=>ctx.measureText(s).width))+40));height=26+32*lines.length;
-  spoken=age=next=0;left=1.255+rate*text.length;
+  spoken=age=next=0;left=(b.hold??1.255)+rate*text.length;
   draw(0);
  }
- function tick(dt,head,f){
+ function tick(dt,head,f={}){
   if(!left){bubble.visible=false;tucked=false;return}
   left=Math.max(0,left-dt);age+=dt;next-=dt;
   const before=spoken;
   while(next<=0&&spoken<text.length){
    const ch=text[spoken++];
-   if(/[a-zÀ-ÿ0-9]/i.test(ch))audio.letter(ch,false,spoken,f.demon&&(f.stage!=='rebirth'||f.cinemaAge>2.12)?'infernal':voices[b.id],Math.max(0,(spoken-before-1)*rate));
+   if(/[a-zÀ-ÿ0-9]/i.test(ch))audio.letter(ch,false,spoken,f.demon&&(f.stage!=='rebirth'||f.cinemaAge>2.12)?'infernal':b.voice??voices[b.id],Math.max(0,(spoken-before-1)*rate));
    next+=/[,.!?…]/.test(ch)?.096:rate;
   }
   const exit=['won','lost'].includes(f.stage);
@@ -657,11 +657,11 @@ function AmberParole(T,root,camera,audio,b){
   bubble.position.copy(pos);
   bubble.scale.set(w,w*152/512,1);
   material.opacity=Math.min(1,left*6.4,age*11);
-  bubble.visible=eye.z<1&&eye.z>-1&&eye.y<1&&Math.abs(eye.x)<1.17&&f.submerged<.17&&!!left;
+  bubble.visible=eye.z<1&&eye.z>-1&&eye.y<1&&Math.abs(eye.x)<1.17&&(f.submerged??0)<.17&&!!left;
   // Libérer l'espace juste sous le vitrail quand le personnage y parle.
   tucked=bubble.visible&&Math.abs(eye.x)<.651&&eye.y>.367;
  }
- return {say,tick,get tucked(){return tucked&&bubble.visible},get speaking(){return left>0&&spoken<text.length},clear(){left=0;bubble.visible=false}};
+ return {say,tick,get active(){return left>0},get tucked(){return tucked&&bubble.visible},get speaking(){return left>0&&spoken<text.length},clear(){left=0;bubble.visible=false}};
 }
 
 function AmberVitrail(T,camera,b,audio,root){

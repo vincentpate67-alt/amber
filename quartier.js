@@ -10,14 +10,17 @@ function AmberAffaires(T,scene,outside,plaza,renderer,avatar,audio,fx,stat,toys,
  }
  let inside=null,prompt=null,terminal=null,station=null,paper=null,busy=false;
  function set(type){
-  if(inside)inside.shell.visible=false;
+  if(inside){inside.speech?.clear();inside.shell.visible=false}
   inside=sites[type]||null;prompt=null;
   if(!inside)return;
   if(!inside.shell){
    const shell=B.group(scene),room=SnowMotion.world(true,6.53);
    inside.shell=shell;inside.room=room;
    inside.decor=AmberAgences(T,B,K,shell,room,accounts,screens,toys,inside.stock);
-   inside.npc=AmberPatron(T,B,shell,room,audio,fx,inside.stock)
+   inside.npc=AmberPatron(T,B,shell,room,audio,fx,inside.stock);
+   if(inside.stock)inside.speech=AmberParole(T,shell,hooks.camera,audio,{
+    voice:'bourse',size:0,css:'#ef9d2b',rate:.031,hold:2.55
+   })
   }
   inside.npc.reset();inside.decor.swim?.reset();inside.shell.visible=true;
  }
@@ -61,6 +64,7 @@ function AmberAffaires(T,scene,outside,plaza,renderer,avatar,audio,fx,stat,toys,
   if(s.kind==='bell'){
    if(hooks.time()-lastRing>.71){
     inside.decor.ring(hooks.time());audio.fx('wallBell');inside.npc.greet();lastRing=hooks.time();
+    inside.speech.say('ALERTE DÉCLENCHÉE');
     stat.count('bells')
    }
    return true
@@ -73,9 +77,13 @@ function AmberAffaires(T,scene,outside,plaza,renderer,avatar,audio,fx,stat,toys,
   return false
  }
  let lastRing=-5;
- function tick(p,t,dt){
+ function tick(p,t,dt,talking){
   if(inside){
    inside.decor.update(t,p);
+   if(inside.speech?.active){
+    if(busy||talking)inside.speech.clear();
+    else inside.speech.tick(dt,inside.npc.headTop())
+   }
    if(busy)terminal.tick(dt,t)
   }else if(!p.indoor)for(const site of Object.values(sites))site.tick(t,p);
  }

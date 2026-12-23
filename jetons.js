@@ -147,12 +147,19 @@ function AmberCaisse(commit,balance){
   if(Array.isArray(raw.featured))data.featured=[...new Set(raw.featured.filter(id=>Number.isInteger(id)&&data.inventory[id]))].slice(0,4);
   if(data.installed&&J.items[raw.pending])data.pending=raw.pending;
   if(Array.isArray(raw.recent))data.recent=raw.recent.filter(n=>J.wheel.includes(n)).slice(0,12);
+  // Une fermeture en cours d’animation conserve le tirage, jamais une seconde mise.
+  const ticket=raw.ticket;
+  if(ticket&&Number.isSafeInteger(ticket.gain)&&ticket.gain>=0&&Number.isInteger(ticket.day)&&
+    Number.isInteger(ticket.round)&&Array.isArray(ticket.events)&&ticket.events.length<=24&&
+    ticket.events.every(e=>Array.isArray(e)&&e.length===2&&typeof e[0]==='string'&&
+      (Number.isSafeInteger(e[1])||typeof e[1]==='string')))data.ticket=ticket;
   const g=raw.blackjack;
   if(g&&['play','insurance'].includes(g.phase)&&Array.isArray(g.deck)&&g.hands?.[g.turn]&&g.bank?.length===2)data.blackjack=g;
  }
  // Débit, gain, main en attente et inventaire forment un seul enregistrement.
  function pay(cost,gain,kind,change,detail){
   error='';
+  if(data.ticket){error='Le résultat précédent est encore en attente.';return false}
   if(!Number.isSafeInteger(cost)||cost<0||cost>balance()){error='Pas assez de pièces.';return false}
   const before=data,amount=gain+data.half,entier=Math.floor(amount);
   if(!Number.isSafeInteger(entier)||!Number.isSafeInteger(balance()-cost+entier)){error='Solde trop grand pour cette opération.';return false}

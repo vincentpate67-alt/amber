@@ -3,7 +3,7 @@ function AmberCasino(T,scene,outside,plaza,camera,avatar,audio,fx,cash,toys,hook
  const {sin,cos,hypot,min,max,PI,abs}=Math,{clamp,damp}=SnowMotion;
  const angle=3.94,room=SnowMotion.world(true),B=AmberBois(T),badge=AmberBlason(T,B);
  const flash=AmberFacade(T,B,badge,outside,plaza,angle),salon=B.group(scene);salon.visible=false;
- let active=false,npc=null,lighting,tables,drink,ui,prompt=null,game='',mix=0,closing=false,payment=0,ready=false,focus=0;
+ let active=false,npc=null,lighting,tables,drink,ui,prompt=null,game='',mix=0,closing=false,ready=false,focus=0;
  const spots=[
   ['blackjack','Blackjack',-4.1,-1.85,1.77,3.54],
   ['roulette','Roulette',4.1,-1.85,1.97,3.54],
@@ -24,7 +24,7 @@ function AmberCasino(T,scene,outside,plaza,camera,avatar,audio,fx,cash,toys,hook
    npc=AmberCharles(T,B,salon,room,audio,fx);
    tables=AmberTables(T,B,salon,toys,npc,audio);
    drink=AmberTasse(T,B,camera);
-   ui=AmberTapis(cash,tables,toys,npc,audio,{camera,close:leave,pay,detail:on=>focus=+on});
+   ui=AmberTapis(cash,tables,toys,npc,audio,{camera,close:leave,pay:hooks.pay,detail:on=>focus=+on});
   }
   npc.reset();
  }
@@ -63,13 +63,9 @@ function AmberCasino(T,scene,outside,plaza,camera,avatar,audio,fx,cash,toys,hook
   npc.summon(game);
   ui.open(game);audio.fx('chip');return true;
  }
- function pay(){
-  if(!payment)return;
-  hooks.credit(payment);payment=0
- }
  function leave(){
   if(closing)return;
-  pay();ui.hide();closing=true;audio.fx('back');
+  hooks.pay();ui.hide();closing=true;audio.fx('back');
  }
  function tick(p,t,dt){
   if(closing){
@@ -119,7 +115,6 @@ function AmberCasino(T,scene,outside,plaza,camera,avatar,audio,fx,cash,toys,hook
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
  }
  return {room,angle,set,marker,action,frame,tick,outside:flash,
-  credit(n){if(game)payment+=n;else hooks.credit(n)},
   key(e,k){if(!closing)ui.key(e,k)},
   get active(){return active},get npc(){return npc},get busy(){return !!game},get prompt(){return prompt}};
 }

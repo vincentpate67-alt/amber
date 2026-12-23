@@ -16,6 +16,18 @@
 #questTracker span{overflow-wrap:anywhere;line-height:.96}
 #questTracker div{height:.52em;background:#d6c6b6;border:2px solid #553449;border-radius:.25em;grid-column:2/4;overflow:hidden}
 #questTracker i{display:block;width:100%;height:100%;background:var(--questColor);box-shadow:inset 0 2px #ffffff77;transform:scaleX(0);transform-origin:left;transition:transform .31s cubic-bezier(.22,.67,.25,1)}
+body.casino-play #questTracker{font-size:clamp(15px,2.4dvh,20px);width:min(14em,34vw)}
+/* Laisser la grille des mises entièrement dégagée sur les petits écrans. */
+@media(max-aspect-ratio:1/1),(max-height:610px){
+ body.casino-play #cornerHUD{top:clamp(5px,1.3dvh,12px);--rowGap:2px}
+ body.casino-play :is(#coinSlot,#coinHUD){font-size:clamp(21px,3.8dvh,28px)}
+ body.casino-play #questTracker{padding-block:.16em .21em;gap:.07em .28em;font-size:clamp(13px,1.95dvh,16px);width:min(16em,40vw)}
+}
+@media(max-aspect-ratio:1/1){
+ body.casino-play #cornerHUD{flex-direction:row;width:calc(100vw - var(--edge)*2)}
+ body.casino-play #cornerHUD #questTracker{position:relative;top:0;margin:0 0 0 .45em;width:16em}
+ body.casino-play #questTracker:not(.show){transform:translateY(calc(-120% - var(--edge)))}
+}
 #questTracker.won{background:#f1ffce}
 #questTracker.won strong{color:#26723c}
 #questTracker small{grid-column:1/4;text-align:center;padding-top:.12em;color:#66422d}

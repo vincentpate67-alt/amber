@@ -141,10 +141,10 @@ function AmberSuivi(audio){
  const node=document.getElementById('questTracker'),bell=document.getElementById('questBell');
  const {canvas,colors}=CesarPixels;
  canvas(bell.querySelector('canvas'),'carnet');
- let zone='',pending=false,bellTime=0,time=0,active=null,lastDay=0;
+ let pending=false,bellTime=0,time=0,active=null,lastDay=0;
  const queue=[];
  function reset(){
-  zone='';pending=false;time=bellTime=lastDay=0;active=null;queue.length=0;
+  pending=false;time=bellTime=lastDay=0;active=null;queue.length=0;
   node.classList.remove('show');bell.classList.remove('rise');node.replaceChildren()
  }
  function push(kind,q,n,bonus,level){
@@ -189,7 +189,7 @@ function AmberSuivi(audio){
  }
  function tick(daily,place,dt,busy,phone){
   const data=daily.data;
-  if(lastDay&&lastDay!==data.day){zone='';queue.length=0;time=0;active=null;node.classList.remove('show')}
+  if(lastDay&&lastDay!==data.day){queue.length=0;time=0;active=null;node.classList.remove('show')}
   lastDay=data.day;
   const blocked=busy||phone||(pending||bellTime>0)&&document.querySelector('.harvestAlert.rise,#marketBell.show');
   if(bellTime>0){
@@ -202,17 +202,27 @@ function AmberSuivi(audio){
    pending=false;
    if(data.installed&&!data.rows.length){bell.classList.add('rise');bellTime=3.55;audio.fx('dailyBell')}
   }
-  if(zone!==place){
-   zone=place;
-   const row=data.rows.find(r=>CarnetCesar.byCode.get(r.code).zone===place);
-   if(row){
-    const q=CarnetCesar.byCode.get(row.code);
-    if(row.n<q.goal&&!queue.some(x=>x.q===q)&&q!==active?.q)queue.push({kind:'zone',q,n:row.n})
-   }
+  // Le suivi de zone reste derrière les annonces ponctuelles. Reprendre
+  // la ligne courante après une annonce, même sans changer de lieu.
+  const row=data.rows.find(r=>{
+   const q=CarnetCesar.byCode.get(r.code);
+   return q.zone===place&&r.n<q.goal
+  });
+  const here=row&&CarnetCesar.byCode.get(row.code);
+  if(here&&active?.q===here&&!queue.length&&active.kind!=='win'){
+   if(active.n!==row.n){active.n=row.n;update()}
+   active.kind='zone';
+   if(!node.classList.contains('show'))node.classList.add('show');
+   return
   }
+  if(active?.kind==='zone')time=Math.min(.25,time);
   time=Math.max(0,time-dt);
   if(time<.29)node.classList.remove('show');
-  if(time===0){active=null;if(queue.length)display(queue.shift())}
+  if(time===0){
+   active=null;
+   if(queue.length)display(queue.shift());
+   else if(here)display({kind:'zone',q:here,n:row.n})
+  }
  }
  return {push,reset,tick}
 }
