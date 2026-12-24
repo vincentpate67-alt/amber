@@ -38,6 +38,12 @@ Passe entre les terrains de foot et de basket pour trouver la grotte. Achète un
 
 Une défaite rétrograde la clé d’un rang. La clé verte se brise. Après une victoire, ouvre ton coffre au camp avec **E**. Approche-toi de chaque objet et appuie sur **E** pour le vendre ou sur **F** pour le garder si Charles a installé **Inventaire**. Les objets laissés au sol t’attendent au prochain passage.
 
+### Le Dernier Service
+
+Réunis les cinq trophées pour faire apparaître l’échelle. Monte du côté du feu et utilise **E** sur la trappe au plafond. Arthur vend la clé cosmique pour 500 pièces.
+
+Pendant le duel, **1** lance Comète, **2** déclenche Traversée et **3** arme le Poing solaire. Rapproche-toi avant de frapper. Le poing touche après une demi-seconde et tu reprends le contrôle au retour en garde. Un coup bien placé peut briser le sceau du chef.
+
 ## La villa d’Alexandre
 
 Dépose un objet de ton **Inventaire** sur l’un des trois ordinateurs pour gagner des pièces. L’application **Bureau** te permet de suivre tes réserves. Repasse à la villa pour récupérer les pièces entières. Le PC conserve les fractions de pièce.

@@ -225,7 +225,7 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
   const wallColor=[stone1,stone2,stone3,stone2][j%4];
   facet(wall,wallColor,0,6.92,0,3.8,15.41,2.035,'cut');
   stone(wall,wallColor,.031,h*.45,-.03,1.994,h*.687,1.573,1).rotation.z=.082*sin(j);
-  const near=AmberGardiens.some(b=>absArc(a-(b.id-2)*.865)<.24)||absArc(a-PI)<.223;
+  const near=AmberGardiens.slice(0,5).some(b=>absArc(a-(b.id-2)*.865)<.24)||absArc(a-PI)<.223;
   if(!near){
    for(let i=0;i<5;i++){
     const v=rand(),r=1.14+v*.39;
@@ -255,11 +255,16 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
   }
  }
  function absArc(a){return Math.abs(SnowMotion.angle(a))}
- disk(land,onyx,0,13.41,0,17,.47,36);
+ // Ouverture réelle dans la voûte, scellée jusqu’à l’alignement.
+ const seal=group(root);
+ const vault=band(land,onyx,0,13.18,0,17,13.55,0,2*PI,48);
+ vault.rotation.x=PI/2;
+ disk(seal,onyx,0,13.41,0,3.54,.47,36);
  for(let j=0;j<30;j++){
   const [x,z]=circle(rand()*6.3,1+rand()*10.073);
-  stone(land,j%2?stone1:stone2,x,13.08,z,3.351,2.584*rand(),3.108);
+  stone(Math.hypot(x,z)<7.1?seal:land,j%2?stone1:stone2,x,13.08,z,3.351,2.584*rand(),3.108);
  }
+ bake(seal);
  // Une meurtrière au plafond laisse passer une colonne de lumière.
  for(let i=0;i<5;i++){
   const a=group(root);
@@ -499,7 +504,9 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
   pool(a,0,.862,0,2.624,2.626,0xff9348,.61,true,true);
  }
  // Coffre muni d’une charnière et d’une serrure en étoile.
- const chest=group(root,2.048,0,1.264);chest.rotation.y=-.321;
+ // Garder un passage à pied à droite du montant, même après la
+ // sixième victoire, lorsque le trophée occupe le côté gauche.
+ const chest=group(root,2.58,0,1.144);chest.rotation.y=-.321;
  const lid=AmberMalle(B,chest);
  const treasure=group(chest,0,.744,0);
  for(let i=0;i<32;i++){
@@ -509,7 +516,7 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
   if(i%5===1)stone(treasure,i%2?0x49e2ff:0xff5457,x,y+.042,z,.104,.087,.086);
  }
  bake(treasure);
- room.add(2.048,1.264,.681,.484,-.07,1.026,-.321,false,'wood');
+ room.add(chest.position.x,chest.position.z,.681,.484,-.07,1.026,chest.rotation.y,false,'wood');
  const gleam=pool(chest,0,1.28,-.132,2.722,3.31,gold,.63,true,true);
  // Chauves-souris en papier et deux minuscules yeux dans une fissure.
  for(let i=0;i<5;i++){
@@ -568,7 +575,7 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
   }
  }
  function tick(p,t,dt,menus,celebrate,allowed,seeing=false,value=gold){
-  if(seeing&&chestLift<.321)sparks.burst(2.05,1.021,1.273,value,11,3.55);
+  if(seeing&&chestLift<.321)sparks.burst(chest.position.x,1.021,chest.position.z,value,11,3.55);
   gleam.material.color.setHex(seeing?value:gold);
   chestLift=SnowMotion.damp(chestLift,+seeing,8,dt);lid.rotation.x=-1.988*chestLift;
   treasure.visible=chestLift>.115;
@@ -609,12 +616,12 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
    d.lock.scale.setScalar(1-.89*k);d.gate.visible=d.lock.visible=k<.998;
    d.halo.visible=d.open>.317;d.halo.scale.x=3.72+.328*sin(3*t+d.j);
    const viewing=menus.mode==='trophy'&&menus.trophyId===d.j;
-   d.trophy.rotation.y=viewing?.346*sin(menus.age*1.942):sin(t+d.j)*.604;
+   if(!d.turning)d.trophy.rotation.y=viewing?.346*sin(menus.age*1.942):sin(t+d.j)*.604;
    if(viewing&&soot<0){
     const phi=t*2.381;
     sparks.bit(d.plinth.x+.471*cos(phi),1.277,d.plinth.z+.496*sin(phi),d.color,0,1.425,0,.044,.716,.376);
    }
-   d.trophy.position.y=1.237+.061*sin(t*2.746+d.j);
+   if(!d.turning)d.trophy.position.y=1.237+.061*sin(t*2.746+d.j);
    if(d.mastery.visible){
     d.mastery.scale.setScalar(.826+.172*sin(t*3.976+d.j));
     d.mastery.position.y=d.trophy.position.y+1.489;
@@ -624,7 +631,7 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
   cooling-=dt;soot-=dt;ambient-=dt;
   if(soot<0){
    soot=.034;
-   if(gleam.visible)sparks.bit(2.06+rand()-.5,1.067,1.266+rand()-.5,seeing?value:0xffdc7f,0,.57+rand(),0,.054,.923,.122);
+   if(gleam.visible)sparks.bit(chest.position.x+rand()-.5,1.067,chest.position.z+rand()-.5,seeing?value:0xffdc7f,0,.57+rand(),0,.054,.923,.122);
    sparks.bit(rand()-.5,.717,rand()-.5,rand()>.42?gold:cream,.212*rand(),1.42+rand(),.281*(rand()-.5),.05,1.346,.29,1.58);
    const d=doors[Math.floor(rand()*5)];
    if(d.open>.32)sparks.bit(d.x+rand()*2-1,.086,d.z+rand()-.5,d.color,0,2.38,0,.062,1.562,.4,1.52);
@@ -636,10 +643,10 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
    sparks.bit(x,y,z,ice,0,-1.6,0,.049,1.701,8.52,2.45);
    if(!seeing)audio.fx('cavern',max(.1,1-hypot(p.x,p.z)*.088));
   }
-  if(celebrate&&!appraised)sparks.burst(2.044,1.134,1.232,gold,48,4.4);
+  if(celebrate&&!appraised)sparks.burst(chest.position.x,1.134,chest.position.z,gold,48,4.4);
   appraised=celebrate;sparks.update(dt);
  }
  const atan=Math.atan2;
  root.visible=false;
- return {root,room,fog,doors,arthur,sparks,tick,refresh,chest};
+ return {root,room,fog,seal,doors,arthur,sparks,tick,refresh,chest};
 }

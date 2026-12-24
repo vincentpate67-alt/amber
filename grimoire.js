@@ -11,7 +11,7 @@ function AmberGrimoire(B,quest,cash,toys,audio){
   const hints=AmberDialogues.Conseils[b.dialogue];
   return hints[i]||hints[0];
  };
- const ranks=['Novice','Adepte','Expert','Héroïque','Légendaire'];
+ const ranks=['Novice','Adepte','Expert','Héroïque','Légendaire','Astral'];
  let trophyId=0,details=false,mode='',onClose=null,index=0,age=0,dirty=0,preview;
  function open(kind,back){
   mode=kind;onClose=back;age=0;dirty=0;modal.hidden=false;
@@ -37,7 +37,7 @@ function AmberGrimoire(B,quest,cash,toys,audio){
  }
  function draw(b){
   const card=$('keyPage'),wallet=cash.balance(),owns=quest.data.keys;
-  card.style.setProperty('--enamel',b.css);
+  card.style.setProperty('--enamel',b.css);card.classList.toggle('celestial',index===5);
   $('keyWallet').innerHTML=coin+wallet.toLocaleString('fr-FR');
   modal.querySelectorAll('.keyChoice').forEach((el,j)=>{
    el.classList.toggle('picked',j===index);el.setAttribute('aria-pressed',j===index);
@@ -55,7 +55,7 @@ function AmberGrimoire(B,quest,cash,toys,audio){
   preview=keys[index];dirty=0;
  }
  function pick(j){
-  index=(j+5)%5;audio.fx('ui');draw(AmberGardiens[index]);
+  const n=quest.unlocked?6:5;index=(j+n)%n;audio.fx('ui');draw(AmberGardiens[index]);
  }
  function pay(){
   if(quest.buy(index)){
@@ -66,10 +66,10 @@ function AmberGrimoire(B,quest,cash,toys,audio){
   }else{$('keyMsg').textContent=quest.error;audio.fx('back')}
  }
  function ring(back){
-  open('keys',back);details=false;
+  open('keys',back);details=false;if(!quest.unlocked&&index>4)index=0;
   modal.setAttribute('aria-label','Les clés d’Arthur');
   modal.innerHTML='<section id="keyPage"><div class="keyHead">'+glyph+'<strong>Le trousseau</strong><span id="keyWallet"></span><button class="caveBack" aria-label="Retour">‹</button></div>'+
-   '<div class="keyGrid"><div id="keyList">'+AmberGardiens.map(b=>
+   '<div class="keyGrid"><div id="keyList">'+AmberGardiens.slice(0,quest.unlocked?6:5).map(b=>
     '<button type="button" class="keyChoice" style="--enamel:'+b.css+'"><em>'+glyph+'</em><span>'+b.gem+'<small>× 0</small></span><b>'+coin+b.cost+'</b></button>'
    ).join('')+'</div><div class="keyCard"><div class="keyVista"><canvas id="keyPic" width="112" height="112"></canvas><div><span id="keyRank"></span><strong id="keyBoss"></strong><small id="keyPlace"></small></div><button id="keyFlip" type="button" aria-controls="treasureTable" title="Détail des récompenses · Tab"></button></div>'+
    '<div id="keyGuide"><div class="keyLine"><span>Prix de la clé</span><strong id="keyPrice"></strong></div>'+
@@ -83,7 +83,7 @@ function AmberGrimoire(B,quest,cash,toys,audio){
  function trophy(id,back){
   open('trophy',back);trophyId=id;
   const b=AmberGardiens[id],stats=quest.data;
-  const titles=['Le micro des lanternes','La manette du couchant','Les ciseaux du ciel','Le castor de la digue','L’atome d’or'];
+  const titles=['Le micro des lanternes','La manette du couchant','Les ciseaux du ciel','Le castor de la digue','L’atome d’or','La toque des étoiles'];
   audio.fx('keyMade',id);
   modal.setAttribute('aria-label','Trophée de '+b.name);
   modal.innerHTML='<div class="trophyHead" style="--enamel:'+b.css+'">'+glyph+
@@ -99,7 +99,14 @@ function AmberGrimoire(B,quest,cash,toys,audio){
   const b=AmberGardiens[f.id];
   modal.innerHTML='<section class="pauseBook" style="--enamel:'+b.css+'"><div class="keyHead">'+glyph+'<strong>Duel en pause</strong>'+glyph+'</div>'+
    '<div class="pauseSheet"><div class="pauseTitle">'+b.name+'<b>'+AmberTempsDuel(Math.round(f.time*10))+'</b></div><div><b>Clic droit</b> Suivre le boss</div><div><b>Clic gauche</b> Frapper ou charger</div><div><b>Maj</b> Esquiver</div><div><b>Ctrl en vol</b> Charge au sol</div></div><div class="pauseAdvice"><b>Carnet d’Arthur</b><p></p></div><button>Reprendre</button></section>';
-  modal.querySelector('p').textContent=advice(b,f.phase===1?1:2);
+  if(f.id===5){
+   const flying=['flight','turbo'].includes(f.stage);
+   const fields=modal.querySelectorAll('.pauseSheet>div');
+   fields[1].innerHTML=flying?'<b>ZQSD</b> Piloter':'<b>1 · 2 · 3</b> Lancer ou charger';
+   fields[2].innerHTML=flying?'<b>Clic gauche</b> Tirer ou charger':'<b>Clic gauche ou E</b> Frapper / renvoyer';
+   fields[4].innerHTML=flying?'<b>Gros rocher</b> Tir chargé':'<b>Clic droit</b> Suivre la cible';
+   modal.querySelector('p').textContent=advice(b,flying?4:f.stage==='launch'?5:f.phase);
+  }else modal.querySelector('p').textContent=advice(b,f.phase===1?1:2);
   modal.querySelector('button').onclick=close;
  }
  function key(code){
@@ -111,7 +118,7 @@ function AmberGrimoire(B,quest,cash,toys,audio){
    else if(accept)pay();
    else if(['ArrowUp','ArrowLeft'].includes(code))pick(index-1);
    else if(['ArrowDown','ArrowRight'].includes(code))pick(index+1);
-   else if(/^(Digit|Numpad)[1-5]$/.test(code))pick(Number(code.slice(-1))-1);
+   else if(/^(Digit|Numpad)[1-6]$/.test(code)&&(quest.unlocked||!code.endsWith("6")))pick(Number(code.slice(-1))-1);
   }
  }
  function update(dt){

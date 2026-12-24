@@ -641,15 +641,15 @@ const SnowBaby=(T,scene,camera,wardrobe)=>{
    }
    halo.count=n;halo.instanceMatrix.needsUpdate=true;if(halo.instanceColor)halo.instanceColor.needsUpdate=true;
  }
- function finishPose(p,t,dt,held,fp,intro){
+ function finishPose(p,t,dt,held,fp,intro,hideCharge=false){
    wear(p,dt,held,fp,intro);
    fit.tick(p,t,dt);
    if(!held&&!fp&&!p.converse&&['V04','V05','V17','V19','V23'].includes(p.mask)){
      const time=p.idle%9;
      if(time>4.5&&time<5.4)hands[1].position.lerp(adjustHand.set(.341,.426,.514),sin((time-4.5)*PI/.9));
    }
-   if(intro||held>.08||fp&&p.sportActive){halo.visible=false;return}
+   if(hideCharge||intro||held>.08||fp&&p.sportActive){halo.visible=false;return}
    chargeAura(p,t,fp);
  }
- return {fit,root,body,head,soles:soleShadow,animate,eyeHands,posePhone,finishPose,hands,fpsHands,feet};
+ return {fit,root,body,head,shade,soles:soleShadow,feetView,kickFoot,animate,eyeHands,posePhone,finishPose,hands,fpsHands,feet};
 };

@@ -85,6 +85,7 @@
     if(journey.active&&!journey.moving)return;
     if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||pressAt!==null)return;
     if(caves.duel?.skip())return;
+    if(caves.duel?.sim.f.solar||caves.duel?.sim.f.recoil)return;
     if(photo.active){photo.shoot();return}
     if(garden.held){garden.water(player,yaw,clock);return}
     if(neige.active)return;
@@ -215,7 +216,7 @@
    return true;
  });
  const caves=AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,{
-   daily:report,travel:(enter,kind)=>shop.travel(enter,kind),start:()=>chat.begin(),end:()=>chat.end(),toast,
+   still:()=>{clear();cancelPress()},daily:report,travel:(enter,kind)=>shop.travel(enter,kind),start:()=>chat.begin(),end:()=>chat.end(),toast,
    freeze(){
     wasFree=freeMouse;freeMouse=true;clear();cancelPress();cameraPointer=null;
     if(document.pointerLockElement===canvas)document.exitPointerLock();
@@ -565,6 +566,9 @@
  function turn(dx,dy,k=1){
    if(journey.active&&!journey.moving)return;
    if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||Math.abs(dx)>800||Math.abs(dy)>600)return;
+   const combat=caves.duel?.sim.f;
+   if(caves.climbing)return;
+   if(combat?.id===5&&(combat.movie||combat.stage==='flight'))return;
    if(sports.active&&orbit)k*=.59;
    if(photo.active)k/=photo.zoom;
    yaw+=dx*.000295*config.sens*k;
@@ -626,8 +630,28 @@
    if(fromGame&&phone.active)phone.close();
    emit('coin',100);return true;
  }
+ let secretKeys='',lastSecret=0;
+ function trophyCode(e,k){
+   if(e.repeat||e.altKey||e.metaKey||e.ctrlKey||mode==='pause'||phone.active||chat.active||shop.busy||caves.menu||caves.duel||
+     e.target?.matches?.('input,textarea,[contenteditable=true]'))return false;
+   const now=performance.now(),word='skibidi';
+   if(now-lastSecret>1730)secretKeys='';
+   if(!/^Key[A-Z]$/.test(k))return false;
+   lastSecret=now;
+   const letter=k.slice(-1).toLowerCase();
+   secretKeys=word.startsWith(secretKeys+letter)?secretKeys+letter:letter==='s'?'s':'';
+   if(secretKeys===word){
+    secretKeys='';
+    if(!quest.unlocked&&!quest.testTrophies()){toast(quest.error);return true}
+    audio.fx('keyMade',4);if(!caves.active)toast('Cinq trophées réunis  •  Retourne chez Arthur',2900);
+    if(caves.camp&&caves.active)caves.camp.refresh();
+    return true
+   }
+   return secretKeys.length>1
+ }
  document.addEventListener('keydown',e=>{
    const k=inputCode(e);
+   if(trophyCode(e,k)){e.preventDefault();return}
    if(mode==='pause'){
      if(k==='Escape'&&!e.repeat){e.preventDefault();if(!$('resetConfirm').hidden)secret(false);else back()}
      return;
@@ -644,7 +668,10 @@
      if(caves.duel&&!shop.busy){
        if(k==='Escape'||k==='ArrowUp'){e.preventDefault();if(!e.repeat)caves.pauseDuel();return}
        if(['KeyP','KeyH','KeyB','Tab'].includes(k)){e.preventDefault();return}
-       if(['Enter','Space'].includes(k)&&caves.duel.skip()){e.preventDefault();return}
+       if(caves.duel.select&&/^(Digit|Numpad)[1-3]$/.test(k)){
+        e.preventDefault();if(!e.repeat)caves.duel.select(Number(k.slice(-1))-1);return
+      }
+      if(['Enter','Space'].includes(k)&&caves.duel.skip()){e.preventDefault();return}
      }
      if(k==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&caves.active&&!chat.active&&!phone.active&&!shop.busy&&!photo.active&&caves.keep(player,e.repeat)){e.preventDefault();return}
      if(offices.busy){offices.key(e,k);return}
@@ -717,6 +744,7 @@
    down.add(k);
  });
  window.addEventListener('keyup',e=>{const code=inputCode(e);down.delete(code);if(code==='KeyR')journey.release();
+    if(/^(Digit|Numpad)[1-3]$/.test(code))caves.duel?.release?.(Number(code.slice(-1))-1);
     if(code==='KeyB'&&neige.active)neige.release(player,yaw,pitch);
     if(code==='ArrowUp')openingArrow=false;if(code==='KeyE')endHit()});
  window.addEventListener('blur',()=>{journey.release();clear();cancelPress();awaitingFocus=true});
@@ -810,7 +838,7 @@
    if(k==='jump'&&v==='saut')helpTakeoff(player);
    if(caves.duel)caves.duel.event(k,player,yaw,fps);
    if(k==='hit'||k==='slam')for(const npc of villagers)npc.impact(player,k==='slam');
-   const hit=fx.event(k,v,player,physics);
+   const hit=k==='hit'&&caves.duel?.sim.f.id===5?null:fx.event(k,v,player,physics);
    audio.fx(k,v,player);
    if(hit){
      audio.fx('contact',fx.finish(hit),player);
@@ -830,7 +858,9 @@
    if(duel?.slow>0)dt*=.57;
    const key=k=>down.has(k)?1:0;
    let x=key('KeyD')-key('KeyA')+touch.x,z=key('KeyS')-key('KeyW')+touch.z;
-   input.x=x*cos(yaw)-z*sin(yaw);input.z=x*sin(yaw)+z*cos(yaw);
+   // Le pilotage reste relatif à l’écran, même si on tournait la caméra en embarquant.
+   if(duel?.id===5&&duel.stage==='flight'){input.x=x;input.z=z}
+   else{input.x=x*cos(yaw)-z*sin(yaw);input.z=x*sin(yaw)+z*cos(yaw)}
    input.look=PI-yaw;input.fp=fps;
    input.slow=key('AltLeft')||key('AltRight')||key('KeyX');
    input.low=key('KeyC')||key('ControlLeft')||key('ControlRight')||held.has('low');
@@ -851,7 +881,7 @@
    }
    // Le très bref arrêt sur impact ne doit pas avaler la touche suivante.
    const stop=caves.duel?.sim.f.hitStop>0;
-   const waiting=caves.duel?.before(player,input,dt);
+   const waiting=caves.duel?caves.duel.before(player,input,dt):caves.ladder(player,input,x,z,dt);
    if(!stop)for(const k in pending)pending[k]=false;
    if(waiting)return;
    if(benches.tick(player,input,dt))return;
@@ -923,7 +953,8 @@
    // Les mains de la vue subjective gardent leur taille apparente mais restent
    // en deçà des vitres et du dossier. Rétablir l’échelle de prise du téléphone.
    avatar.eyeHands.scale.setScalar(fp&&(offices.active||garden.active||casino.active||p.chair)?.336+.664*phone.amount:1);
-   avatar.finishPose(p,t,dt,phone.amount,fp,title);
+   avatar.finishPose(p,t,dt,phone.amount,fp,title,caves.duel?.sim.f.id===5);
+   caves.hands(avatar,p,t,fp);
    journey.look(avatar,t);
    benches.pose(p,t,fp,phone.amount);offices.pose(p,t,dt,fp,handsBusy);
    neige.pose(p,dt,t,a,pitch,fp,villagers,document.body.classList.contains('postcard'));

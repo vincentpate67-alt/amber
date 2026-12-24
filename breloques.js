@@ -1,11 +1,34 @@
 'use strict';
+// Le métal céleste change d’une facette à l’autre. Appliquer la palette dans
+// le repère du modèle après assemblage conserve les arêtes entre ses pièces.
+// Le cuivre, le chocolat, l’or et les incrustations nacrées gardent leur teinte.
+function AmberOpale(T,group){
+ const shades=[0x4c32b5,0xa35ffc,0xff9ecf,0x7758ff,0x287bff,0x40f9ff,0xeaffff,0x608eff,0x492bd2].map(c=>new T.Color(c));
+ const c=new T.Color();
+ group.traverse(mesh=>{
+  const data=mesh.geometry?.attributes;
+  if(!data?.color||mesh.isInstancedMesh)return;
+  const {color,position}=data;
+  for(let i=0;i<position.count;i++){
+   const r=color.getX(i),g=color.getY(i),b=color.getZ(i);
+   if(b<=Math.max(r,g)*1.12)continue;
+   const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+   const v=4+3.99*Math.sin(.28+1.642*y-.698*x+.24*Math.sin(z*3.1+x*3));
+   const n=Math.floor(v);
+   c.copy(shades[n]).lerp(shades[n+1],v-n).multiplyScalar(b>.372?1.22:.386);
+   color.setXYZ(i,c.r,c.g,c.b)
+  }
+ }
+ );
+}
 // Modèles de vitrine et miniatures issus de la même scène, sans deuxième contexte WebGL.
 function AmberBreloques(T,renderer){
  const B=AmberBois(T),{group,box,cyl,ring,ball,star,bake}=B;
  const {PI,sin,cos}=Math,J=AmberJeux;
  const variants=[
   [0x33b5ec,0xfdf6e3,0x354eaa],[0xb385ff,0xffcb73,0x6232a5],[0xff6694,0xfff0cc,0xc43864],
-  [0xf44235,0xff9f33,0x28182f],[0xffb521,0xffed79,0xb45619],[0x39cedd,0xc0fffb,0x35336c]
+  [0xf44235,0xff9f33,0x28182f],[0xffb521,0xffed79,0xb45619],[0x39cedd,0xc0fffb,0x35336c],
+  [0x4b59ff,0xffea92,0x25246a]
  ];
  function model(item){
   if(item.shape==='Clef')return item.build();
@@ -16,7 +39,59 @@ function AmberBreloques(T,renderer){
    for(let i=0;i<6;i++)cyl(g,0xffe26b,.282*sin(i*PI/3),y+.113,.282*cos(i*PI/3),.104,.219,0,4);
    box(g,0xee2651,0,y,.354,.116,.116,.064,PI/4)
   }
-  if(shape==='Relique'){
+  if(shape==='Cosmos'){
+   const gold=0xffac37,milk=0xfff5dd,mint=0xa2ffff;
+   if(item.id===23){
+    box(g,0x5d2334,0,0,0,1.08,1.6,.25);
+    for(let i=0;i<3;i++)for(let j=0;j<4;j++)box(g,0x9a4a32,(i-1)*.349,.6-j*.38,.143,.304,.331,.13);
+    box(g,dark,0,-.35,0,1.16,.981,.49);
+    for(const y of [.15,-.82])box(g,gold,0,y,0,1.18,.084,.5);
+    star(g,0,-.281,.281,.37,light);
+   }else if(item.id===24){
+    cyl(g,milk,0,-.024,0,.389,1.076,.956,8);
+    cyl(g,base,0,.703,0,.401,.524,.071,8);
+    cyl(g,dark,0,-.652,0,.343,.215,.786,8);
+    ring(g,gold,0,.122,.358,.216,.224);ball(g,mint,0,.122,.371,.181,.181,.069);
+    for(const s of [-1,1])box(g,base,s*.441,-.376,0,.245,.769,.311,s*.317);
+    for(let i=-1;i<2;i++)ball(g,light,i*.144,-.811,0,.076,.193,.082);
+   }else if(item.id===25){
+    cyl(g,milk,0,-.327,0,.489,.657,1.071,10);
+    for(let i=-2;i<=2;i++)ball(g,white,i*.25,.287+.113*cos(i),0,.365,.474,.53);
+    cyl(g,base,0,-.532,0,.51,.197,1,10);
+    star(g,0,-.469,.52,.222,gold);
+   }else if(item.id===26){
+    cyl(g,dark,0,-.463,0,.136,.977,.663,8);
+    for(const y of [-.811,-.11])cyl(g,gold,0,y,0,.154,.092,.936,8);
+    for(let j=0;j<4;j++){
+     const a=group(g,0,.388,0);a.rotation.y=j*.785;
+     ring(a,j%2?light:gold,0,0,0,.366,.066).scale.y=.548;
+    }
+    ball(g,base,0,.412,0,.186);star(g,0,.409,.22,.151,light);
+   }else if(item.id===27){
+    ball(g,light,0,-.202,0,.726,.756,.726);
+    cyl(g,dark,0,-.363,0,.782,.144,1,12);
+    ball(g,base,0,.632,0,.153);
+    ring(g,base,0,0,0,.936,.078).rotation.set(1.03,-.35,0);
+    ball(g,mint,.905,-.199,.035,.149);
+   }else{
+    ball(g,0x652734,0,0,0,.582);
+    for(let j=0;j<12;j++){
+     const a=group(g);a.rotation.z=j*PI/6;
+     cyl(a,j%2?gold:base,0,.66,0,.135,j%2?.46:.642,.074,5);
+    }
+    for(const s of [-1,1])box(g,milk,s*.166,0,.536,.099,.206,.078);
+    ring(g,light,0,0,0,.575,.073);
+   }
+   // Liséré en apesanteur et deux satellites en orbite sur chaque souvenir.
+   const orbit=group(g,0,-.116,0);
+   orbit.rotation.z=-.33;
+   ring(orbit,base,0,0,0,.976,.027).rotation.x=1.38;
+   for(const s of [-1,1]){
+    const moon=group(orbit,s*.918,.057,.322);
+    box(moon,0xe4fdff,0,0,0,.177,.177,.092,PI*.25);
+    for(const k of [-1,1])box(moon,base,0,k*.128,0,.089,.092,.057,PI*.25)
+   }
+  }else if(shape==='Relique'){
    const gold=0xffbb39;
    if(item.id===20){
     ball(g,dark,0,.1,0,.72,.74,.62);
@@ -102,7 +177,8 @@ function AmberBreloques(T,renderer){
     for(const s of [-1,1])box(g,black,s*.263,.393,.656,.468,.206,.103,s*.18);
    }else{cyl(g,white,0,.745,.111,.389,.132);cyl(g,dark,0,.691,.111,.401,.044)}
   }
-  bake(g);return g;
+  bake(g);if(shape==='Cosmos')AmberOpale(T,g);
+  return g;
  }
  const views=new Map(),pics=new Map();
  let scene,cam,target,pixels,live;
@@ -177,8 +253,18 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
   }
   const pick=i=>{confirm=false;message='';selected=i;page=Math.floor(i/6);select(i%6)};
   const item=owned[selected],pinned=featured.includes(item.id);
+  function aurora(x,y,w,h){
+   const stripe=ctx.createLinearGradient(x,y,x+w,y+h);
+   ['#6b8eff','#abfaff','#fffefa','#f5a8ff','#b68cff','#78f7ff'].forEach((col,i)=>stripe.addColorStop(i/5,col));
+   return stripe
+  }
+  const opal=item.tier===6,ink=opal?aurora(20,97,116,132):item.color;
   tile(9,88,302,155,navy,8);tile(13,92,294,147,cream,6);
-  tile(17,97,121,136,item.color,5);tile(20,100,115,130,'#47315d',4);
+  tile(17,97,121,136,ink,5);tile(20,100,115,130,opal?'#221643':'#47315d',4);
+  if(opal)for(let i=0;i<15;i++){
+   const x=26+i*7,y=203-i*5+Math.round(4*sin(i*.671+t*.0015));
+   rect(x,y-8,7,24,'#382369');rect(x,y-2,7,8,'#493194')
+  }
   for(let i=0;i<16;i++){
    const x=24+(i*43)%109,y=104+(i*i*29)%109;
    rect(x,y,2,2,i%3?cream:item.color);
@@ -187,7 +273,7 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
   for(let j=0;j<3;j++)rect(22+j*4,204-j*4,2,8,item.color);
   rect(27,219,101,4,'#291936');rect(38,216,79,3,item.color);
   ctx.drawImage(toys.picture(item,Math.sin(t*.002)*.68-.24),16,99,122,122);
-  tile(145,99,154,25,navy,4);text(item.label.toUpperCase(),222,112,19,item.color,'center',145);
+  tile(145,99,154,25,navy,4);text(item.label.toUpperCase(),222,112,19,opal?aurora(161,110,120,0):item.color,'center',145);
   text(item.name,222,144,26,navy,'center',155);
   text(item.price+' pièces   × '+all[item.id],222,174,21,berry,'center',152);
   // Les six poches restent alignées, même quand la dernière page est incomplète.
@@ -200,9 +286,9 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
   }
   entries.forEach((it,i)=>{
    const x=13+(i%3)*100,y=250+Math.floor(i/3)*86,on=button(x,y,93,80,()=>pick(page*6+i)),a=selected===page*6+i;
-   tile(x,y+2,93,79,navy,6);tile(x,y,93,77,on?cream:a?gold:it.color,6);
+   tile(x,y+2,93,79,navy,6);tile(x,y,93,77,on?cream:a?gold:it.tier===6?aurora(x,y,93,76):it.color,6);
    tile(x+4,y+4,85,69,a?'#614053':'#25344c');
-   rect(x+7,y+6,79,4,'#191a32');rect(x+14,y+64,65,3,it.color);
+   rect(x+7,y+6,79,4,'#191a32');rect(x+14,y+64,65,3,it.tier===6?aurora(x+15,y,65,0):it.color);
    if(a)for(const d of [6,80]){rect(x+d,y+5,7,3,cream);rect(x+d+(d===6?0:4),y+5,3,7,cream)}
    ctx.drawImage(toys.picture(it),x+11,y+1,73,73);
    if(featured.includes(it.id))star(x+5,y+5,true);

@@ -81,7 +81,7 @@ function AmberStat(warn,adventure,missions,signal=()=>{}){
      case 6:{
        const a=adventure(),sum=arr=>arr.reduce((v,n)=>v+n,0);
        return ['Grotte','Victoires',num(sum(a.wins)),[
-        ...AmberGardiens.map((b,i)=>[b.name+'  × '+num(a.wins[i]),AmberTempsDuel(a.best[i])]),
+        ...AmberGardiens.slice(0,a.wins.slice(0,5).every(n=>n>0)?6:5).map((b,i)=>[b.name+'  × '+num(a.wins[i]),AmberTempsDuel(a.best[i])]),
         ['Défaites',num(sum(a.lost))],['Pièces des coffres',num(d.lootCoins)]]];
      }
      case 5:return ['Casino','Bilan en pièces',(d.casinoPay>d.casinoCost?'+':'')+num(d.casinoPay-d.casinoCost),[

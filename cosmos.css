@@ -1,0 +1,87 @@
+/* Le Dernier Service • métal bleui, or et émaux */
+#duelHUD.cosmic [hidden]{display:none!important}
+.cosmic .titreBoss i{color:#ffd874;font-style:normal}
+.cosmic .nameplate{width:min(48vw,22em)}
+.cosmic .sang.flight{background:linear-gradient(#feef9e 0 20%,#ffb545 20% 65%,#dd5c39 65%)}
+.cosmic .nameplate,.cosmic .playerLife{transition:translate .32s cubic-bezier(.3,.88,.25,1.3)}
+.cosmic .playerLife.ship .lifeGem,.cosmic .playerLife.ship .lifeGem i{clip-path:polygon(9% 0,91% 0,91% 67%,50% 100%,9% 67%)}
+.cosmic .ship .lifeGem:not(.spent) i{background:linear-gradient(#e4feff 0 15%,#81edff 15% 50%,#439cdb 50% 75%,#454aa7 75%)}
+.cosmic .chefShield{text-align:center;color:#ffdc66;font-size:1.04em;margin-top:.077em}
+.cosmic .chefShield:empty,.cosmic .cosHint:empty{display:none}
+.cosmic .scopeShade{position:absolute;inset:0}
+.cosmic .cinFrame{position:absolute;inset:0;pointer-events:none}
+.cosmic .cinFrame:before,.cosmic .cinFrame:after{content:'';position:absolute;left:0;width:100%;height:7.7dvh;background:#100e21;transition:transform .384s cubic-bezier(.24,.74,.27,1)}
+.cosmic .cinFrame:before{top:0;transform:translateY(-104%)}
+.cosmic .cinFrame:after{bottom:0;transform:translateY(104%)}
+.cosmic .cinFrame.show:before,.cosmic .cinFrame.show:after{transform:none}
+.cosmic .cosHint,.cosmic .spellMenu,.cosmic .flightMeter{
+ position:absolute;bottom:10%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1;
+}
+.cosmic .titleDuel{width:max-content;max-width:95vw}
+.cosmic .titleDuel small{max-width:93vw}
+.cosmic .spellMenu{display:flex;align-items:center;gap:.319em;bottom:calc(1.7dvh + .64em);border-radius:.32em;padding:.22em;background:#211a35ee;
+ box-shadow:0 0 0 .071em #cf9a58,0 0 0 .172em #22162e,inset 0 .12em #685275,0 .22em .441em #12082388;animation:drawWand .391s backwards}
+@keyframes drawWand{from{translate:0 170%}76%{translate:0 -6%}to{translate:0}}
+.cosmic .spellMenu:after,.cosmic .spellMenu:before{content:'';position:absolute;left:-.457em;top:calc(50% - .29em);width:.58em;height:.58em;transform:rotate(45deg);background:#ffd067;box-shadow:inset -.143em -.131em #a76238,inset .089em .089em #ffefb1,0 0 0 .09em var(--deep)}
+.cosmic .spellMenu:after{left:auto;right:-.457em}
+.cosmic button.spell{
+ display:block;position:relative;box-sizing:border-box;font:inherit;width:2.32em;height:2.32em;padding:.15em;
+ background:linear-gradient(145deg,#fff1bf,#b08b61 44%,#865569 46%,#634b6e);border-radius:.235em;
+ box-shadow:0 0 0 .094em #0e1028,inset .052em .049em #ffe6aa;
+ border:none;pointer-events:auto;cursor:pointer;touch-action:none;transition:translate .135s,scale .135s;
+}
+.cosmic .spell canvas{display:block;width:100%;height:100%;border-radius:.12em;image-rendering:pixelated;box-shadow:0 0 0 .061em #171229}
+.cosmic .spell.sealed{background:#795642;box-shadow:inset 0 2px #db9855,inset 0 -3px #442838}
+.cosmic .spell.sealed canvas:first-child,.cosmic .spell:not(.sealed) .clasp{display:none}
+.cosmic .spell.sealed kbd{color:#ebc987}
+.cosmic .spell.current{box-shadow:0 0 0 .072em #fff7ce,0 0 .54em var(--magic),inset 0 0 .145em #fff8cc;background:var(--magic);translate:0 -.116em}
+.cosmic .spell:not(.sealed):hover{scale:1.052}
+.cosmic .spell kbd{font:.83em/.96 var(--ui);position:absolute;bottom:-.21em;right:-.063em;min-width:.87em;text-align:center;border-radius:.154em;background:#291e43;color:#fff4db;box-shadow:0 0 0 .055em #f9cc7e}
+.cosmic .spell.current kbd{color:#201331;background:#fff2ba}
+.cosmic .spell>i{position:absolute;inset:.139em;border-radius:.11em;background:conic-gradient(transparent 0deg var(--elapsed),#110e23c9 var(--elapsed) 360deg);overflow:hidden}
+.cosmic .spell>i:after{content:'';position:absolute;left:49%;bottom:50%;height:82%;width:.067em;background:#ffffffa9;transform-origin:50% bottom;transform:rotate(var(--elapsed))}
+.cosmic .spell>strong,.cosmic .spell>span{display:grid;place-items:center;position:absolute;inset:0;font:400 1.139em/1 var(--ui);color:white;text-shadow:.052em .072em #141121,-.055em 0 #141121,0 -.051em #141121}
+.cosmic .spell>span{color:#fffde1;font-size:2.17em;scale:0;text-shadow:0 0 .23em var(--magic)}
+.cosmic .chargeLine{position:absolute;height:.115em;bottom:-.444em;left:2%;width:96%;border-radius:.095em}
+.cosmic .chargeLine i,.cosmic .flightMeter i{display:block;background:currentColor;box-shadow:0 0 .22em currentColor;width:100%;height:100%;transform-origin:left}
+.cosmic .flightMeter{bottom:5dvh;width:9em;height:.255em;color:#69f7ff;background:#211634;box-shadow:0 0 0 .086em #221631,0 0 0 .13em #fff0ab}
+.cosmic .flightMeter span{position:absolute;bottom:145%;left:0;font-size:.835em}
+.cosmic .flightMeter.full{color:#ffda5f}
+.cosmic .cosHint{font-size:.911em;white-space:normal;width:max-content;max-width:83%;color:#fff7d1;padding:.167em .56em .211em;border-radius:.216em;background:#221a38df}
+.cosmic .cosHint.high{bottom:calc(2dvh + 4.12em)}
+.cosmic .chefVoice,.cosmic .aimArrow,.cosmic .tabletHP,.cosmic .aimChef,.cosmic .cosValue{position:absolute;translate:-50% -50%}
+.cosmic .chefVoice{z-index:2;translate:-50% -100%;padding:.142em .48em .223em;color:#382338;background:#fff7db;border-radius:.427em;text-shadow:none;box-shadow:0 0 0 .075em #291d34,0 .167em #3d25368c;white-space:normal;overflow-wrap:break-word;text-align:center;transform-origin:50% 100%}
+.cosmic .chefVoice:after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:.231em solid transparent;border-top-color:#fff7db}
+.cosmic .aimChef{width:1.675em;height:1.675em;background:currentColor;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 11%,11% 50%,50% 89%,89% 50%,50% 11%);animation:aimBeat 1.212s infinite}
+@keyframes aimBeat{50%{scale:.871}}
+.cosmic .arrowText{position:absolute;translate:-50% calc(1.46em - 4%);font-size:.833em;white-space:nowrap;border-radius:.172em;padding:0 .25em;background:#211633dc}
+.cosmic .aimArrow{width:1em;height:1.18em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%,26% 50%)}
+.cosmic .cosValue{font-size:1.46em}
+.cosmic .tabletHP{text-shadow:none;background:#281931;color:#ffe36a;padding:.02em .28em .1em;border-radius:.269em;box-shadow:0 0 0 .11em #ffbf5b,0 .16em #281a24;font-size:.81em}
+.cosmic .tabletHP i{font-style:normal}
+.cosmic .tabletHP.ready{color:#230d36;background:#fae3ff;box-shadow:0 0 0 .126em #aa52d9,0 .18em #512875;animation:aimBeat 1.035s infinite;font-size:1.184em}
+body:has(#duelHUD.cosmic) #focus{visibility:hidden}
+body:has(#grottePanel:not([hidden])) #duelHUD.cosmic .spell{pointer-events:none}
+@media (max-aspect-ratio:1/1){
+ .cosmic .nameplate{width:72vw}
+ .cosmic .playerLife{bottom:auto;top:17%;font-size:3.59vw}
+ .cosmic .cosHint{font-size:3.8vw}
+ .cosmic .cosHint.high{bottom:5.48rem}
+}
+@media(pointer:coarse){.cosmic .spellMenu{bottom:3dvh}.cosmic .playerLife{bottom:auto;top:18%}.cosmic .spell{font-size:.87em}}
+
+body.ritual:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:11;border-block:5dvh solid #100e21;animation:drawRitual .37s}
+body.ritual :is(#handset,#focus,#songHUD,#dashbar,#touchUI,#pauseBtn){visibility:hidden}
+@keyframes drawRitual{from{border-width:0}}
+
+#duelHUD.cosmic[hidden]{display:none!important}
+body.ritual :is(#money,#coins,#coinHUD,#notice,#moneyHUD){visibility:hidden}
+
+body.ritual #cornerHUD{visibility:hidden}
+
+.cosmic .cosHint.counter{color:#442332;background:#ffe69d;text-shadow:none;box-shadow:0 .14em #b95631,0 0 0 .11em #743349,0 0 0 .2em #ffdf71}
+.cosmic .chefShield.counter{color:#fff7d1;text-shadow:0 .115em #904335,0 0 .2em #ffb549}
+
+.cosmic .spell.primed {background:#ffe9ad;box-shadow:0 0 0 .091em #fff7ce,0 0 .58em #ff7728}
+.cosmic .spell.primed>i{background:conic-gradient(#ff782433 0 var(--elapsed),#481b1ed9 var(--elapsed) 360deg)}
+.cosmic .spell.primed>strong{color:#fffab5;text-shadow:0 .06em #541520,.055em 0 #541520,-.055em 0 #541520,0 -.055em #541520}

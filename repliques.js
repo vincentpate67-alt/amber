@@ -175,8 +175,21 @@ const AmberDialogues={
    "On souffle un peu ? La dernière fois que j’ai affronté {boss}, je me suis caché derrière le coffre."
   ],
   "returnFive": [
-   "Les cinq ! Même le prof ? Amber, je te nomme gardienne du refuge. Moi, je garde la soupe.",
+   "Les cinq ! Même le prof ? Amber, je te nomme gardienne du refuge. Moi, je garde la soupe. Si tu montes, méfie-toi du dessert.",
    "Cinq trophées et pas une place pour ma coupe de lancer de chaussette. Quelle injustice !"
+  ],
+  "returnSix": [
+   "Tu as rattrapé {boss} en fusée ? Je t’aurais accompagnée, mais je dois surveiller la soupe. Elle décolle aussi.",
+   "Une toque en or ! Évidemment que je savais pour la manivelle. C’est moi qui ai écrit TURBO dessus.",
+   "Je t’ai vue traverser le ciel, Amber. J’ai fait un vœu. Et te revoilà."
+  ],
+  "returnSky": [
+   "{boss} t’a fait goûter sa spécialité ? Reprends ton souffle. J’ai sauvé une clé céleste dans la chute.",
+   "Quand j’ai affronté {boss}, je me suis arrêté au dessert. Tiens, ta clé est redevenue céleste."
+  ],
+  "cosmicKey": [
+   "Pour 500 pièces, ma clé cosmique ouvre la trappe du plafond. Tu peux déjà grimper à l’échelle. Moi, je préfère avoir les deux pieds dans mes bottes.",
+   "Tu peux monter et descendre sans clé. Pour ouvrir la trappe, il te faudra la clé cosmique. 500 pièces et je t’offre la vue !"
   ],
   "returnPerfect": [
    "Pas une égratignure contre {boss} ! Regarde ton trophée. J’ai astiqué les étoiles moi-même.",
@@ -184,10 +197,10 @@ const AmberDialogues={
   ],
   "guardian": [
    "Arthur, pour te servir ! J’ai vaincu treize dragons avec cette épée. Le quatorzième m’a demandé d’arrêter de raconter ça.",
-   "Je garde les cinq passages. Je suis aussi l’inventeur du repli héroïque. Ça ressemble beaucoup à une fuite, vu de dos."
+   "Je garde les passages. Je suis aussi l’inventeur du repli héroïque. Ça ressemble beaucoup à une fuite, vu de dos."
   ],
   "origins": [
-   "Cinq portes, cinq mondes. Le feu au milieu, c’est ma cuisine. Les socles près des portes, c’est pour tes trophées.",
+   "Cinq portes autour de nous. Pour le reste, regarde en l’air. Le feu au milieu, c’est ma cuisine. Les socles près des portes, c’est pour tes trophées.",
    "Écoute la roche. Une chanson, des cisailles, une craie qui grince… Chaque porte donne sur un duel. Le feu, lui, donne sur ma soupe."
   ],
   "keyring": [
@@ -255,6 +268,16 @@ const AmberDialogues={
    "Ce n’était pas prévu…",
    "La cloche a sonné…",
    "QUI A DIT QUE LE COURS ÉTAIT FINI ?"
+  ],
+  "ducasse": [
+   "Plaît-il ?",
+   "Bien reçu.",
+   "ATTENTION !",
+   "Je préfère le chocolat noir.",
+   "On ne touche pas au dressage !",
+   "À table !",
+   "Ce n’était que l’entrée.",
+   "Je vous laisse l’addition !"
   ]
  },
  "Conseils": {
@@ -282,6 +305,14 @@ const AmberDialogues={
    "Seul son cou est vulnérable.",
    "Saute pour lui frapper le cou. Après sa plongée, le cou reste bas et subit plus de dégâts. Écrase-le avec Ctrl en plein saut !",
    "Saute au-dessus du cou pendant le balayage. Après une double inspection, frappe entre sa tête et ses épaules. Gare aux ondes !"
+  ],
+  "ducasse": [
+   "La trappe est au plafond. Grimpe avec Z, redescends avec S. Utilise E au sommet pour affronter le chef.",
+   "Charge la Comète avec 1. Quand Alain se protège, frappe une praline juste avant le contact pour la renvoyer. Saute par-dessus les braises.",
+   "Les trois tablettes alimentent le bouclier. Traverse-les avec 2 ou ébrèche-les avec 1. Vise le chef entre les deux séries.",
+   "Rapproche-toi avec 2 puis appuie sur 3. Le poing frappe en une demi-seconde. Vise le sceau quand il descend pour le briser ! Quand le chef vacille, bondis avec 2 et écrase son crâne avec Ctrl.",
+   "Charge ton laser jusqu’à « Perforant » pour briser les gros blocs. Frôle les rochers ou touche Alain pour te rapprocher.",
+   "Approche-toi de la fusée sur la dalle centrale et monte avec E."
   ]
  },
  "Charles": {

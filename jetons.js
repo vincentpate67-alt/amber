@@ -17,6 +17,10 @@ const AmberJeux=(()=>{
  ['Heaume de l’aube','Égide de givre','Lame du zénith'].forEach((name,i)=>items.push({
   id:20+i,name,label:'Relique',tier:5,color:'#90fff2',price:[1420,1650,2000][i],weight:0,shape:'Relique'
  }));
+ // Le Dernier Service. Uniquement dans les coffres du toit.
+ ['Tablette sidérale','Fusée pralinée','Toque de minuit','Fouet stellaire','Cloche de Saturne','Soleil de cacao'].forEach((name,i)=>items.push({
+  id:23+i,name,label:'Cosmique',tier:6,color:'#97edff',price:[1430,1570,1760,1960,2140,2380][i],weight:0,shape:'Cosmos'
+ }));
  const roll=n=>Math.floor(Math.random()*n);
  function draw(ticket=roll(10000)){
   for(const item of items)if((ticket-=item.weight)<0)return item;

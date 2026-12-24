@@ -1,7 +1,94 @@
 'use strict';
 // A small sound-effects engine. Lo-fi noise tables, short synthesized one-shots,
 // Separate ambience, menu bells, character and foley buses.
+// Le dernier service. Les prises mono sont lues en mémoire, même sous file://.
+// Le volume suit la piste des bruitages. Les petits éclats d'une salve
+// partagent une réserve de voix pour ne jamais couvrir l'attaque suivante.
+function AmberChocs(ac,fx){
+ const cache=new Map(),history=new Map(),last=new Map();
+ const random=(a,b)=>a+Math.random()*(b-a);
+ function decode(name){
+  if(cache.has(name))return cache.get(name);
+  const bytes=atob(AmberPrises[name]),clip=ac.createBuffer(1,bytes.length>>1,24000);
+  const channel=clip.getChannelData(0);
+  for(let n=0,j=0;n<channel.length;n++,j+=2){
+   const value=bytes.charCodeAt(j)|(bytes.charCodeAt(j+1)<<8);
+   channel[n]=(value>32767?value-65536:value)/32768
+  }
+  cache.set(name,clip);return clip
+ }
+ // Les variations sont indépendantes de l'aléatoire des attaques.
+ function take(group,names){
+  let bag=history.get(group);
+  if(!bag){bag={last:'',pool:[]};history.set(group,bag)}
+  if(!bag.pool.length){
+   bag.pool=names.slice();
+   for(let j=bag.pool.length-1;j>0;j--){
+    const i=Math.floor(random(0,j+1));
+    [bag.pool[i],bag.pool[j]]=[bag.pool[j],bag.pool[i]]
+   }
+   if(bag.pool.at(-1)===bag.last)bag.pool.unshift(bag.pool.pop())
+  }
+  return bag.last=bag.pool.pop()
+ }
+ const pops=['direct','pouf','ploc','souffle'],bits=['cacao','brisures','fouet'];
+ let voices=0;
+ return function play({cue,pan=0,level=1}){
+  const now=ac.currentTime;
+  // Plusieurs projectiles peuvent être détruits durant le même pas physique.
+  if(now-(last.get(cue)??-1)<.046)return;
+  last.set(cue,now);
+  const pop=()=>take('pops',pops),crack=()=>take('bits',bits);
+  function put(name,gain,rate=1,delay=0,offset=0){
+   if(voices>=18||voices>=12&&gain<.39)return;
+   const source=ac.createBufferSource(),mix=ac.createGain();
+   source.buffer=decode(name);source.playbackRate.value=rate;
+   mix.gain.value=gain*level;source.connect(mix);
+   if(ac.createStereoPanner){
+    const stereo=ac.createStereoPanner();
+    stereo.pan.value=Math.min(.91,Math.max(-.91,pan+offset));
+    mix.connect(stereo);stereo.connect(fx)
+   }else mix.connect(fx);
+   source.onended=()=>{voices--;source.disconnect();mix.disconnect()};
+   source.start(now+delay);voices++
+  }
+  const scatter=(n,volume)=>{
+   for(let i=0;i<n;i++)put(pop(),volume/(1+.38*i),random(.86,1.51),
+    .049+i*.088+random(0,.039),random(.14,.43)*(i%2?1:-1))
+  };
+  switch(cue){
+   case 'direct':put(take('gloves',['direct','souffle','pouf']),.43,random(1.15,1.43));break;
+   case 'spark':put(pop(),.28,random(1.31,1.66));break;
+   case 'comet':put(take('launch',['fouet','grille','souffle']),.24,random(1.19,1.61));break;
+   case 'rebound':put('souffle',.48,1.27);put(crack(),.32,random(.78,1.13),.04);break;
+   case 'break':put('cacao',.58,random(.8,1.1));scatter(2,.26);break;
+   case 'spike':put(crack(),.32,random(.73,1.31));put(pop(),.21,random(.74,1.22),.018);break;
+   case 'seal':put('roche',.54,1.24);put('direct',.61,.71);scatter(2,.3);break;
+   case 'rock':put('roche',.63,random(.8,1.14));scatter(3,.33);break;
+   case 'shower':put(pop(),.51,random(.69,1.02));put(crack(),.3,random(.82,1.26),.056);break;
+   case 'rumble':put('gravier',.29,random(.72,1.4));break;
+   case 'fault':put('rafale',.35,random(.72,1.2));put(pop(),.48,.68);break;
+   case 'laser':put('rayon',.42,random(.65,.94));break;
+   case 'wave':put('direct',.47,random(.65,.8));put('gravier',.19,1.48,.089);break;
+   case 'solarDraw':put('gant',.64,1);break;
+   case 'solarHit':put('direct',.71,.73);put('bombe',.49,1.48,.017);scatter(2,.31);break;
+   case 'solarMiss':put('souffle',.31,1.05);break;
+   case 'salvo':put('rafale',.37,1.55);break;
+   case 'engine':put('rafale',.53,.61);put('gravier',.39,.76,.14);break;
+   case 'fire':put(take('fire',['grille','fouet','pouf']),.26,random(1.37,1.86));break;
+   case 'charged':put('rayon',.39,1.51);put('ploc',.32,1.06);break;
+   case 'asteroid':put('bombe',.49,random(1.1,1.41));put('cacao',.31,.86);scatter(2,.28);break;
+   case 'crash':put('roche',.59,1.14);put('rafale',.41,1.03);break;
+   case 'blast':put('bombe',.73,random(.75,.95));scatter(3,.42);break;
+   case 'turbo':
+    put('roche',.68,.78);put('bombe',.75,.71,.041);scatter(4,.46);
+    put('rafale',.37,.73,.41,.275);put('gravier',.33,.81,.62,-.261);break
+  }
+ }
+}
+
 function SnowSounds(config){
+ let chocs;
  const {max,min,sin,cos,hypot,PI,random,abs}=Math;
  let ac,main,fx,amb,air,snow,cloth,airFilter,noise,grain,tickAt=0,nextGust=0,nextBranch=0,nextCabin=0;
  let nextOwl=0,lastFoot=0,lastUi=0,oldLow=false,oldIdle=0,oldCD=0,oldSlide=false,oldWall=false;
@@ -237,6 +324,10 @@ function SnowSounds(config){
  }
  function event(k,v,p){
    if(!awake||!ac||config.mute)return;
+   if(k==='cosmos'){
+    if(typeof AmberPrises!=='undefined')(chocs??=AmberChocs(ac,fx))(v);
+    return
+   }
    const now=ac.currentTime,r=pick(.95,1.051);
    switch(k){
     // Refuge, armures et coffres. Les échos respectent le volume d’ambiance.

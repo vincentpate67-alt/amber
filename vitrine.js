@@ -266,15 +266,16 @@ function AmberVitrine(T,kit,scene,camera,renderer){
        world.position.copy(nearPoint).applyMatrix4(camera.matrixWorld)
      }
    }
-   if(live.crop||f.kind==='loan'||f.kind==='can'){
+   const rocket=f.kind==='rocket';
+   if(live.crop||f.kind==='loan'||f.kind==='can'||rocket){
       // Décoller le papier des pétales et de l’objet tendu en vue subjective.
       camera.updateMatrixWorld();
       nearPoint.copy(world.position).applyMatrix4(camera.matrixWorldInverse);
       const depth=-nearPoint.z;
-      if(depth>.04&&(depth<4.326||live.crop)){
+      if(depth>.04&&(depth<4.326||live.crop||rocket)){
         const half=depth*tan(camera.fov*PI/360);
         w=min(w,half*min(.874,1.19*camera.aspect));
-        nearPoint.y=min(nearPoint.y,half*.64);
+        nearPoint.y=min(nearPoint.y,half*(rocket?.717:.64));
         if(live.crop&&f.third)nearPoint.y=max(nearPoint.y,half*.289);
         const ratio=1-min(live.crop?.736:.36,depth*.54)/depth;
         nearPoint.multiplyScalar(ratio);w*=ratio;
@@ -287,7 +288,7 @@ function AmberVitrine(T,kit,scene,camera,renderer){
    world.scale.setScalar(w*((solid?e:.59+.41*e)+.053*sin(PI*age)));
    // Dans la portée de l’action, les feuilles suspendues et les pétales ne
    // doivent pas masquer la touche sur l’objet tendu ou la récolte.
-   paper.material.depthTest=!(live.crop||f.kind==='loan');
+   paper.material.depthTest=!(live.crop||f.kind==='loan'||rocket);
    paper.material.opacity=solid?1:e;paper.position.set(isItem?.066:0,0,0);paper.scale.set(1,.383,1);
    openItem(f.item,t);swapAge+=dt;
    if(isItem){

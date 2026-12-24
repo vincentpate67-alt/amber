@@ -100,6 +100,41 @@ function AmberTaillerie(T){
  function keyModel(parent,id){
   const g=group(parent),gold=0xffb734,pale=0xffeb9c,c=AmberGardiens[id].color;
   const set=group(g);
+  if(id===5){
+   // Une planète ceinte d'un anneau d'or. L'émail se prolonge sur le panneton.
+   const opal=0x465fff,deep=0x241656,moon=mat(0xc9fdff,false);
+   facet(set,deep,0,-.37,0,.213,1.128,.168,'bevel');
+   for(let j=0;j<7;j++){
+    const y=-.849+.137*j;
+    cyl(set,opal,0,y,0,.103,.145,1,7)
+   }
+   for(const s of [-1,1])box(set,pale,s*.082,-.37,0,.025,1.014,.125);
+   for(let i=0;i<3;i++){
+    const y=-.791+.175*i,w=[.412,.228,.357][i];
+    box(set,opal,w*.5,y,0,w,.121,.155);
+    box(set,pale,w,y,0,.093,.092,.147,PI/4)
+   }
+   for(const y of [-.949,-.287,.025])cyl(set,y<-.4?opal:gold,0,y,0,.121,.064,1.127,9);
+   facet(set,pale,0,-.14,0,.232,.232,.193,'bevel').rotation.z=PI/4;
+   const orb=group(set,0,.412,0);
+   B.ring(orb,opal,0,0,0,.41,.154);
+   B.ring(orb,pale,0,0,0,.346,.062);
+   stone(orb,opal,0,0,0,.298,.298,.268,1);
+   const tilt=group(orb);
+   tilt.rotation.z=.349;
+   B.ring(tilt,gold,0,0,0,.626,.048).rotation.x=1.342;
+   B.ring(tilt,moon,0,0,0,.549,.021).rotation.x=1.342;
+   for(const s of [-1,1]){
+    stone(tilt,s===1?opal:pale,s*.632,0,0,.086);
+    star(orb,0,.039,s*.263,.171,0xfffadd)
+   }
+   for(let i=-1;i<=1;i++){
+    const a=i*.821,k=i?.082:.118;
+    const gem=facet(orb,i?moon:opal,.513*sin(a),.513*cos(a),0,k*1.35,k*2,.128,'gem');
+    gem.rotation.z=PI-a
+   }
+   bake(set);AmberOpale(T,set);return g
+  }
   B.ring(set,gold,0,.443,0,.315,.267);
   B.ring(set,pale,0,.443,.041,.32,.116);
   facet(set,c,0,.451,0,.402,.402,.173,'bevel').rotation.z=PI/4;
