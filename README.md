@@ -40,9 +40,11 @@ Une défaite rétrograde la clé d’un rang. La clé verte se brise. Après une
 
 ### Le Dernier Service
 
-Réunis les cinq trophées pour faire apparaître l’échelle. Monte du côté du feu et utilise **E** sur la trappe au plafond. Arthur vend la clé cosmique pour 500 pièces.
+Réunis les cinq trophées pour faire apparaître l’échelle. Monte du côté du feu et utilise **E** sur la trappe au plafond. Arthur vend la clé cosmique pour 750 pièces.
 
 Pendant le duel, **1** lance Comète, **2** déclenche Traversée et **3** arme le Poing solaire. Rapproche-toi avant de frapper. Le poing touche après une demi-seconde et tu reprends le contrôle au retour en garde. Un coup bien placé peut briser le sceau du chef.
+
+Au décollage, chaque cœur restant d’Amber donne un point de blindage à la fusée. Une victoire sans dégâts fait briller trois étoiles sur le trophée en chocolat près de l’échelle.
 
 ## La villa d’Alexandre
 

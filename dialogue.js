@@ -362,7 +362,7 @@ function PortoDialogue(T,camera,world,porto,audio,hooks){
    if(porto.guardian){
     customer=p;
     const report=hooks.caves.greeting();
-    const greeting=report?pick('Arthur',report.line).replaceAll('{boss}',report.name):pick('Arthur','hello');
+    const greeting=report?pick('Arthur',report.line).replaceAll('{boss}',report.name).replaceAll('{prix}',report.price):pick('Arthur','hello');
     say('Arthur',greeting,report&&report.line!=='returnLost'?'joke':'greet',guardianHome);
   }
    else if(porto.camper){customer=p;cesar('hello',campHome,'greet')}

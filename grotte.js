@@ -69,7 +69,7 @@ function AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,hooks
  function engage(d){
   if(delay>0)return true;
   if(!quest.data.keys[d.j]){
-   hooks.toast(d.j===5?'Clé cosmique  •  500 pièces chez Arthur':'Arthur vend la clé '+AmberGardiens[d.j].gem+' au camp.',2100);
+   hooks.toast(d.j===5?'Clé cosmique  •  '+AmberGardiens[d.j].cost+' pièces chez Arthur':'Arthur vend la clé '+AmberGardiens[d.j].gem+' au camp.',2100);
    audio.fx('back');return true;
   }
   if(!quest.start(d.j)){hooks.toast(quest.error);return true}
@@ -157,7 +157,7 @@ function AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,hooks
  window.addEventListener('pagehide',()=>duel?.save());
  function greeting(){
   const result=report;report=null;
-  if(!result&&quest.data.revealed&&!quest.data.wins[5]&&!quest.data.keys[5])return {line:'cosmicKey',name:AmberGardiens[5].name};
+  if(!result&&quest.data.revealed&&!quest.data.wins[5]&&!quest.data.keys[5])return {line:'cosmicKey',name:AmberGardiens[5].name,price:AmberGardiens[5].cost};
   return result;
  }
  return {set,resume,greeting,action,keep,tick,marker,

@@ -19,9 +19,9 @@ On souffle un peu ? La dernière fois que j’ai affronté {boss}, je me suis ca
 Les cinq ! Même le prof ? Amber, je te nomme gardienne du refuge. Moi, je garde la soupe. Si tu montes, méfie-toi du dessert.
 Cinq trophées et pas une place pour ma coupe de lancer de chaussette. Quelle injustice !
 
-[La toque des étoiles]
+[La tablette des étoiles]
 Tu as rattrapé {boss} en fusée ? Je t’aurais accompagnée, mais je dois surveiller la soupe. Elle décolle aussi.
-Une toque en or ! Évidemment que je savais pour la manivelle. C’est moi qui ai écrit TURBO dessus.
+Une tablette de chocolat ! Tu me gardes un carré ? C’est quand même moi qui ai écrit TURBO sur la manivelle.
 Je t’ai vue traverser le ciel, Amber. J’ai fait un vœu. Et te revoilà.
 
 [Après une chute]
@@ -29,8 +29,8 @@ Je t’ai vue traverser le ciel, Amber. J’ai fait un vœu. Et te revoilà.
 Quand j’ai affronté {boss}, je me suis arrêté au dessert. Tiens, ta clé est redevenue céleste.
 
 [La clé cosmique]
-Pour 500 pièces, ma clé cosmique ouvre la trappe du plafond. Tu peux déjà grimper à l’échelle. Moi, je préfère avoir les deux pieds dans mes bottes.
-Tu peux monter et descendre sans clé. Pour ouvrir la trappe, il te faudra la clé cosmique. 500 pièces et je t’offre la vue !
+Pour {prix} pièces, ma clé cosmique ouvre la trappe du plafond. Tu peux déjà grimper à l’échelle. Moi, je préfère avoir les deux pieds dans mes bottes.
+Tu peux monter et descendre sans clé. Pour ouvrir la trappe, il te faudra la clé cosmique. {prix} pièces et je t’offre la vue !
 
 [Sans dégâts]
 Pas une égratignure contre {boss} ! Regarde ton trophée. J’ai astiqué les étoiles moi-même.

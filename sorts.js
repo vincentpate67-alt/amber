@@ -150,7 +150,7 @@ function AmberServiceHUD(T,sim,camera,audio){
    txt(phase,flying?Math.max(0,Math.ceil(1800*(1-f.chase)))+' m':['','I','II','III'][f.phase]);
    hp.style.transform='scaleX('+ratio+')';lag.style.transform='scaleX('+slowHP+')';
    hp.classList.toggle('flight',flying);
-   const count=flying?f.armor:f.life;
+   const count=f.life;
    health.classList.toggle('low',count===1);health.classList.toggle('ship',flying);
    health.setAttribute('aria-label',(flying?'Blindage ':'Vie ')+count+' sur 3');
    lives.forEach((v,i)=>v.classList.toggle('spent',i>=count));txt(healthCaption,flying?'Blindage':'');

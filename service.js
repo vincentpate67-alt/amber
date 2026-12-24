@@ -121,7 +121,7 @@ function AmberService(checkpoint,signal,random=Math.random){
   slammed:!!checkpoint.slammed,stage:'prairie',phase:0,age:0,movie:'',u:0,duration:0,
   x:0,y:0,z:-6,face:0,size:2.58,iframes:0,hurt:0,hitStop:0,slow:0,ending:null,
   last:0,selected:0,casting:0,hand:1,charge:0,flash:0,focus:false,
-  cracks:0,falls:0,armor:3,chase:0,deck:[],hazards:[],shots:[],rocks:[],beams:[],debris:[],
+  cracks:0,falls:0,chase:0,deck:[],hazards:[],shots:[],rocks:[],beams:[],debris:[],
   head:false,guard:0,seals:0,tabletRound:0,reforge:0,returning:null,blink:null,chargeHit:0,
   ship:{x:0,y:0,z:0,vx:0,vy:0,boost:0,dash:0,dashCD:0,cd:0},tgt:null};
  const saved=checkpoint.service;
@@ -1151,9 +1151,9 @@ function AmberService(checkpoint,signal,random=Math.random){
      ship.boost=.609;signal('evade');sound('fling',1);
      burst(ship.x,ship.y,plane,0x77edff,28,6)
     }else if(f.iframes<=0){
-     ship.boost=0;f.damage++;f.armor--;f.iframes=1.746;f.hurt=.478;
+     ship.boost=0;f.damage++;f.life--;f.iframes=1.746;f.hurt=.478;
      f.chase=max(0,f.chase-.032);signal('shake',.745);choc('crash',o);signal('hurt');
-     shatter(o,true);if(!f.armor){f.rocks.splice(j,1);loss();return}dirty()
+     shatter(o,true);if(!f.life){f.rocks.splice(j,1);loss();return}dirty()
     }
    }else if(o.z>plane+1.76&&!o.grazed&&dist<o.r+1.926){
     o.grazed=true;ship.boost=.476;f.chase+=.0031;sound('fling',1);signal('evade')

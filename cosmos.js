@@ -1247,6 +1247,24 @@ function AmberArtillerie(T,B,root,sim,M,sparks,boss){
    }
   }
  }
+ // Le Poing solaire s'éteint en fin de course. Ses couleurs sont déjà
+ // inscrites sur les sommets par bake ; le matériau commun reste opaque.
+ function solarWave(key,alpha,build){
+  const g=one(key,()=>{
+   const g=group(root);
+   build(g);bake(g);
+   const light=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false});
+   g.traverse(o=>{if(o.isMesh)o.material=light});
+   g.userData.light=light;
+   return g
+  });
+  g.userData.light.opacity=alpha;
+  return g
+ }
+ function dim(t){
+  const u=sat(t);
+  return 1-u*u*(3-2*u)
+ }
  function groundFX(t,p){
   if(f.movie){
    if((f.movie==='ring'||f.movie==='join')&&f.u>1.322&&f.u<6.268)wingTrace(t,p);
@@ -1255,20 +1273,21 @@ function AmberArtillerie(T,B,root,sim,M,sparks,boss){
   if(f.returning||f.blink)wingTrace(t,p);
   locator(t,p);
   if(f.chargeHit>0){
-   const k=1-f.chargeHit/.593;
-   const v=one('haloCounter',()=>{
-    const g=group(root);
+   const k=sat(1-f.chargeHit/.593),travel=1-(1-k)**1.5;
+   const alpha=dim((k-.22)/.78);
+   const v=solarWave('haloCounter',alpha,g=>{
     for(let i=0;i<10;i++){
      const h=group(g);h.rotation.y=PI*.2*i;
      const a=stone(h,un(i%2?0xff572a:0xffce73),0,.024,1.34,.195,.487,.184);
      a.rotation.z=.415;
      box(h,un(white),0,0,.842,.047,.026,.841)
     }
-    bake(g);return g
    });
-   v.position.set(p.x,p.y+.268,p.z);v.rotation.y=k*1.486;
-   v.scale.set(.55+2.493*k,1.566*sin(PI*k),.55+2.493*k);
-   ringOn(p.x,p.y+.08,p.z,.531+3.46*k,bright,.087)
+   v.position.set(p.x,p.y+.268,p.z);v.rotation.y=travel*1.486;
+   v.scale.set(.55+2.493*travel,1.566*sin(PI*k),.55+2.493*travel);
+   const rim=solarWave('solarRim',alpha,g=>band(g,bright,0,0,0,1,.0435));
+   rim.position.set(p.x,p.y+.08,p.z);
+   rim.scale.setScalar(.531+3.46*travel)
   }
   if(f.head)for(const o of sim.steps){
    const v=sat((f.stairTime-.142*(o.rank-1))/.53);
@@ -1601,20 +1620,20 @@ function AmberArtillerie(T,B,root,sim,M,sparks,boss){
     const distance=hypot(o.x-p.x,o.z-p.z);
     const projection=fp?sat((distance-1.11)*.184):1;
     g.scale.setScalar(projection*(1-fall)*(.202+1.177*k));
-    const wave=one('flare',()=>{
-     const g=group(root);
+    // Les arcs poursuivent leur expansion pendant le retrait du gant.
+    const recoil=f.recoil?sat(1-f.recoil/AmberSorts[2].recovery):0;
+    const wave=solarWave('flare',dim(recoil),g=>{
      for(const side of [-1,1]){
       const arm=group(g);
       arm.rotation.z=side*.593;
       band(arm,0xff9424,0,0,0,1,.142,.69,1.76,16);
       band(arm,0xffef8b,0,0,0,1.07,.041,.874,1.39,16)
      }
-     bake(g);return g
     });
     if(fp)wave.position.set(o.x,o.y,o.z);
     else wave.position.set(o.sx,o.sy,o.sz);
     wave.rotation.y=yaw+PI;
-    wave.scale.setScalar((fp?.33*projection:1)*(.79+progress*3.23)*(1-fall));
+    wave.scale.setScalar((fp?.33*projection:1)*(.79+progress*3.23+.82*recoil));
     if(!fall&&!fp)for(const a of [-1,1])sparks.bit(o.x+a*.41,o.y+.156,o.z,0xffb84f,a*3.031,4.76,0,.135,.381,6.17)
   }
   for(const o of f.shots){

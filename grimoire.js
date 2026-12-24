@@ -83,7 +83,7 @@ function AmberGrimoire(B,quest,cash,toys,audio){
  function trophy(id,back){
   open('trophy',back);trophyId=id;
   const b=AmberGardiens[id],stats=quest.data;
-  const titles=['Le micro des lanternes','La manette du couchant','Les ciseaux du ciel','Le castor de la digue','L’atome d’or','La toque des étoiles'];
+  const titles=['Le micro des lanternes','La manette du couchant','Les ciseaux du ciel','Le castor de la digue','L’atome d’or','La tablette des étoiles'];
   audio.fx('keyMade',id);
   modal.setAttribute('aria-label','Trophée de '+b.name);
   modal.innerHTML='<div class="trophyHead" style="--enamel:'+b.css+'">'+glyph+

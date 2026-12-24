@@ -44,7 +44,7 @@ const rubriques={
  tradingHelp:"Fonctionnement du marché",
  dividends:"Gains du village",
  guardianLoot:"Coffre et inventaire",
- "returnWon":"Au retour","returnLost":"Après une défaite","returnFive":"Les cinq trophées","returnSix":"La toque des étoiles","returnSky":"Après une chute","cosmicKey":"La clé cosmique","returnPerfect":"Sans dégâts","guardian":"Le gardien","origins":"La grotte","keyring":"Les clés","trial":"Les duels","guardianBye":"Au revoir Arthur","idol":"Super Idol","tahmed":"Tahmed","hamta":"Hamta","victor":"Victor","allard":"Allard","ducasse":"Alain Ducasse",
+ "returnWon":"Au retour","returnLost":"Après une défaite","returnFive":"Les cinq trophées","returnSix":"La tablette des étoiles","returnSky":"Après une chute","cosmicKey":"La clé cosmique","returnPerfect":"Sans dégâts","guardian":"Le gardien","origins":"La grotte","keyring":"Les clés","trial":"Les duels","guardianBye":"Au revoir Arthur","idol":"Super Idol","tahmed":"Tahmed","hamta":"Hamta","victor":"Victor","allard":"Allard","ducasse":"Alain Ducasse",
  rock:"Le croupier",
  games:"Les tables",
  tables21:"Vingt-et-un",

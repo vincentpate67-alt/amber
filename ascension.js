@@ -23,18 +23,58 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
   const a=i*PI/4;
   box(plinth,gold,.354*sin(a),.738,.354*cos(a),.045,.76,.045);
  }
- cyl(crown,gold,0,.137,0,.329,.265,.46,9);
- cyl(crown,0xffdb7d,0,.41,0,.15,.354,2.4,10);
- cyl(crown,0xfffff1,0,.755,0,.343,.383,1.14,12);
- for(let i=0;i<7;i++)ball(crown,0xfff9f2,.25*sin(i*.898),.98,.25*cos(i*.898),.249,.324,.23);
- cyl(crown,neon,0,.661,0,.38,.119,1,12);
- star(crown,0,.656,.4,.148,gold);
- ring(crown,gold,0,1.402,0,.373,.07).rotation.x=PI*.426;
+ // La tablette des étoiles. Les deux faces restent lisibles en faisant
+ // le tour de l'échelle, le ruban enserre le pied du chocolat.
+ cyl(crown,brass,0,.051,0,.357,.101,.95,10);
+ cyl(crown,gold,0,.102,0,.343,.066,.83,10);
+ cyl(crown,gold,0,.181,0,.244,.126,.61,10);
+ facet(crown,0x401c29,0,.831,0,.731,1.146,.117,'bevel',.07);
+ facet(crown,0x452a70,0,.356,0,.778,.283,.317,'bevel',.109);
+ for(const y of [.23,.482])facet(crown,gold,0,y,0,.796,.041,.333,'bevel',.12);
+ for(const side of [-1,1]){
+  const face=group(crown);
+  if(side<0)face.rotation.y=PI;
+  for(let i=0;i<3;i++)for(let j=0;j<4;j++){
+   const x=(i-1)*.236,y=.616+.223*j;
+   // Rainure sombre, bords biseautés et petit reflet de chocolat tempéré.
+   facet(face,0x702e25,x,y,.078,.224,.057,.212,'plinth',.103).rotation.x=PI/2;
+   facet(face,0xa34b2b,x,y,.118,.185,.047,.174,'bevel',.12).rotation.x=PI/2;
+   box(face,0xe68c52,x-.019,y+.065,.143,.107,.013,.008);
+  }
+  for(let i=0;i<6;i++){
+   const x=(i-2.5)*.126,h=[.097,.071,.032,.046,.078,.104][i];
+   box(face,i%2?gold:0xffe6a3,x,.499+h*.5,.151,.126,h,.027)
+  }
+  for(const s of [-1,1]){
+   box(face,neon,s*.262,.354,.161,.204,.023,.012);
+   star(face,s*.242,.353,.176,.052,cream)
+  }
+  cyl(face,brass,0,.355,.175,.157,.053,1,10).rotation.x=PI*.5;
+  cyl(face,gold,0,.355,.203,.144,.019,.88,10).rotation.x=PI*.5;
+  cyl(face,navy,0,.355,.216,.107,.015,1,10).rotation.x=PI*.5;
+  star(face,0,.355,.226,.098,cream);
+  // Deux rameaux d'or recourbés de chaque côté de la tablette.
+  const sprig=group(crown);
+  if(side<0)sprig.rotation.y=PI;
+  beam(sprig,gold,[.283,.245,0],[.495,.417,0],.04);
+  beam(sprig,gold,[.495,.404,0],[.546,.773,0],.032);
+  for(let i=0;i<4;i++){
+   const x=.49+.017*i,y=.449+.101*i;
+   stone(sprig,i%2?gold:0xeea039,x+.058,y,0,.046,.113,.036).rotation.z=-.852;
+   stone(sprig,gold,x-.045,y+.055,0,.043,.095,.032).rotation.z=.634
+  }
+  stone(sprig,gold,.541,.864,0,.051,.131,.04).rotation.z=.074
+ }
  bake(plinth);bake(crown);
  const cupBase=hall.room.add(cup.plinth.x,cup.plinth.z,.507,0,-3.15,-3,0,true,'stone');
- const perfect=group(pedestal,0,3.189,0);
- star(perfect,0,0,0,.316,0xffdf6c);
- for(const side of [-1,1])star(perfect,side*.511,-.174,0,.129,0xfff8cf);
+ // Une victoire sans dégâts dore les trois carrés du haut, juste
+ // sous le titre dans la vue d'inspection.
+ const perfect=group(crown,0,1.285,0);
+ for(const side of [-1,1]){
+  const face=group(perfect);
+  if(side<0)face.rotation.y=PI;
+  for(let i=-1;i<=1;i++)star(face,i*.236,0,.151,i?.058:.076,i?0xffefb5:gold)
+ }
  bake(perfect);
  // Une ouverture de 6,9 unités. Les bagues chevauchent la roche et la
  // feuillure est assez profonde pour que les portes s’y escamotent.
@@ -410,8 +450,8 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
   world.visible=saved||mode==='align';if(!world.visible)return;
   pedestal.visible=quest.data.wins[5]>0;
   if(pedestal.visible){
-   perfect.position.y=3.176+.072*sin(t*3);perfect.rotation.y=.64*cos(t*1.751);
-   crown.position.y=1.327+.086*sin(t*2.3);crown.rotation.y=.56*sin(t*.891);
+   perfect.scale.y=1+.14*sin(t*3);
+   crown.position.y=1.325+.044*sin(t*2.3);crown.rotation.y=.43*sin(t*.891);
    if(rng()<dt*(perfect.visible?20:6))sparks.bit(cup.plinth.x+.499*cos(t*3),1.25,cup.plinth.z+.499*sin(t*3),
     perfect.visible?gold:neon,0,1.467,0,.052,.861,.14)
   }

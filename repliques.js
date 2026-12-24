@@ -180,7 +180,7 @@ const AmberDialogues={
   ],
   "returnSix": [
    "Tu as rattrapé {boss} en fusée ? Je t’aurais accompagnée, mais je dois surveiller la soupe. Elle décolle aussi.",
-   "Une toque en or ! Évidemment que je savais pour la manivelle. C’est moi qui ai écrit TURBO dessus.",
+   "Une tablette de chocolat ! Tu me gardes un carré ? C’est quand même moi qui ai écrit TURBO sur la manivelle.",
    "Je t’ai vue traverser le ciel, Amber. J’ai fait un vœu. Et te revoilà."
   ],
   "returnSky": [
@@ -188,8 +188,8 @@ const AmberDialogues={
    "Quand j’ai affronté {boss}, je me suis arrêté au dessert. Tiens, ta clé est redevenue céleste."
   ],
   "cosmicKey": [
-   "Pour 500 pièces, ma clé cosmique ouvre la trappe du plafond. Tu peux déjà grimper à l’échelle. Moi, je préfère avoir les deux pieds dans mes bottes.",
-   "Tu peux monter et descendre sans clé. Pour ouvrir la trappe, il te faudra la clé cosmique. 500 pièces et je t’offre la vue !"
+   "Pour {prix} pièces, ma clé cosmique ouvre la trappe du plafond. Tu peux déjà grimper à l’échelle. Moi, je préfère avoir les deux pieds dans mes bottes.",
+   "Tu peux monter et descendre sans clé. Pour ouvrir la trappe, il te faudra la clé cosmique. {prix} pièces et je t’offre la vue !"
   ],
   "returnPerfect": [
    "Pas une égratignure contre {boss} ! Regarde ton trophée. J’ai astiqué les étoiles moi-même.",

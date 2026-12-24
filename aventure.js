@@ -8,7 +8,7 @@ const AmberGardiens=(()=>{
   ['Hamta','Améthyste',0xb186ff,75,'Le potager suspendu',410,4.52],
   ['Victor','Rubis',0xff475f,150,'La digue de Plancoët',510,4.92],
   ['Allard','Céleste',0xffce44,300,'Amphithéâtre zéro',612,6.45],
-  ['Alain Ducasse','Cosmique',0x87edff,500,'Le Dernier Service',1200,8.2]
+  ['Alain Ducasse','Cosmique',0x87edff,750,'Le Dernier Service',1200,8.2]
  ];
  const items=AmberJeux.items;
  return list.map(([name,gem,color,cost,place,hp,size],id)=>{
@@ -79,6 +79,10 @@ function AmberAventure(cash,commit){
    meals:Math.min(2,safe(f.meals)),openings:safe(f.openings)};
   if(f?.id===5){
    data.fight.service=serviceSave(f.service||{});
+   // Les anciennes poursuites ont deux compteurs. Conserver le plus bas
+   // à la reprise pour ne rendre ni cœur ni point de blindage.
+   if(['flight','turbo'].includes(data.fight.service.stage))
+    data.fight.life=Math.min(data.fight.life,safe(f.service.armor)||3);
    data.revealed=true;
   }
   const toy=n=>Number.isInteger(n)&&!!AmberJeux.items[n];
@@ -128,7 +132,7 @@ function AmberAventure(cash,commit){
    // Une frappe engagée reprend à la bonne distance, y compris si
    // l'onglet s'est fermé entre l'anticipation et le contact.
    solarX:cap(s.solarX,-13.6,13.6,0),solarZ:cap(s.solarZ,-13.6,13.6,9.18),
-   solar:cap(s.solar,0,.5,0),cds:[0,1,2].map(i=>cap(s.cds?.[i],0,12)),cracks:safe(s.cracks),armor:cap(s.armor,1,3,3),
+   solar:cap(s.solar,0,.5,0),cds:[0,1,2].map(i=>cap(s.cds?.[i],0,12)),cracks:safe(s.cracks),
    chase:cap(s.chase,0,1),falls:safe(s.falls),
    guard:s.guard?1:0,seals:cap(safe(s.seals),0,2),tabletRound:s.tabletRound?1:0};
  }
