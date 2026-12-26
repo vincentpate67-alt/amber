@@ -11,7 +11,7 @@ function AmberComptes(cash,commit,now=Date.now){
  const models=['Cathodique','Standard','Prestige'],prices=[0,250,750],appPrice=50;
  // Bonus uniforme, arrondi au centième avant le multiplicateur de logiciel.
  // Doubler le seul coefficient du prix aurait presque doublé les gros dépôts.
- const rate=(id,j,bonus=36)=>items[id]?Math.round((100+items[id].price)*(100+bonus)/100)*2*programs[j].x:0;
+ const rate=(id,j,bonus=36)=>AmberJeux.item(id)?Math.round((100+AmberJeux.item(id).price)*(100+bonus)/100)*2*programs[j].x:0;
  const creditMax=unit+cap*Math.max(...items.map(it=>rate(it.id,2)));
  const pc=i=>({owned:i===0,apps:[true,false,false],program:0,item:null,used:0,stamp:0,credit:0});
  const fresh=()=>({step:AmberCours.step,fastFrom:0,seed:Math.floor(Math.random()*2147483647),bureau:false,bourse:false,pcs:[0,1,2].map(pc),positions:[],log:[],serial:0,last:0,change:0});
@@ -37,7 +37,7 @@ function AmberComptes(cash,commit,now=Date.now){
     p.owned=i===0||a.owned===true;if(!p.owned)return;
     p.apps=[true,a.apps?.[1]===true,a.apps?.[2]===true];
     p.program=valid(a.program)&&p.apps[a.program]?a.program:0;
-    p.item=valid(a.item)&&items[a.item]?a.item:null;
+    p.item=valid(a.item)&&AmberJeux.item(a.item)?a.item:null;
     p.credit=valid(a.credit)?Math.min(creditMax,a.credit):0;
     p.used=valid(a.used)?Math.min(a.used,cap):0;p.stamp=valid(a.stamp)?a.stamp:data.last;
     if(legacy&&p.item!==null){
@@ -105,7 +105,7 @@ function AmberComptes(cash,commit,now=Date.now){
  function equip(i,id){
   const p=data.pcs[i];
   if(!p?.owned||p.item===id)return false;
-  if(id!==null&&(!cash.data.installed||!valid(id)||!items[id]||!(cash.data.inventory[id]>0)))return refuse('Objet indisponible.');
+  if(id!==null&&(!cash.data.installed||!valid(id)||!AmberJeux.item(id)||!(cash.data.inventory[id]>0)))return refuse('Objet indisponible.');
   return transact(0,0,'objet',(d,c)=>{
    settle(d,i);
    if(p.item!==null)c.inventory[p.item]=(c.inventory[p.item]||0)+1;
@@ -116,6 +116,25 @@ function AmberComptes(cash,commit,now=Date.now){
    }
    d.pcs[i].item=id;
   },id);
+ }
+ // Les logiciels et le temps de fonctionnement appartiennent au poste.
+ // Le transfert ne transite jamais par l'inventaire, même avec deux objets.
+ function movePlan(i,j){
+   const a=data.pcs[i],b=data.pcs[j];
+   if(!valid(i)||!valid(j)||!a?.owned||!b?.owned||!cash.data.installed||
+      a.item===null||a.item===b.item)return null;
+   const at=time(),first=reserve(i,at),second=reserve(j,at);
+   const hourly=(r,s)=>((first.full?0:rate(r,a.program))+(second.full?0:rate(s,b.program)))/200;
+   return {from:a.item,to:b.item,before:hourly(a.item,b.item),after:hourly(b.item,a.item),paused:second.full||first.full&&b.item!==null}
+ }
+ function transfer(i,j,plan){
+   const next=movePlan(i,j);
+   if(!next||plan&&(next.from!==plan.from||next.to!==plan.to||next.after!==plan.after||next.before!==plan.before))
+     return refuse('Les postes ont changé. Vérifie le transfert.');
+   return transact(0,0,'transfert',d=>{
+     settle(d,i);settle(d,j);
+     d.pcs[i].item=next.to;d.pcs[j].item=next.from
+   })
  }
  function collect(i=-1){
   const at=time(),take=data.pcs.map((p,j)=>i===-1||i===j?reserve(j,at).coins:0);
@@ -132,6 +151,24 @@ function AmberComptes(cash,commit,now=Date.now){
   const diff=p.side*(price-p.entry),pct=100*diff/p.entry;
   const total=Math.max(0,amount*(1+diff/p.entry));
   return {pct:Math.max(-100,pct),total,net:total-amount};
+ }
+ // Cotations en centièmes. Le cours retenu est le premier centième qui
+ // franchit effectivement le seuil, même pour une position à la baisse.
+ function trigger(p,pct){
+   if(!pct)return null;
+   const sign=p.side*Math.sign(pct);
+   const v=p.entry*(100+pct*p.side)/100;
+   return sign>0?Math.ceil(v):Math.floor(v)
+ }
+ function overview(at=tick()){
+   const groups=market.stocks.map((s,i)=>({i,price:market.price(i,at),count:0,amount:0,total:0,net:0}));
+   let amount=0,total=0;
+   for(const p of data.positions){
+     const g=groups[p.i],v=value(p,g.price);
+     g.count++;g.amount+=p.amount;g.total+=v.total;g.net+=v.net;
+     amount+=p.amount;total+=v.total
+   }
+   return {groups,amount,total,net:total-amount,count:data.positions.length}
  }
  function reason(p,price){
   const move=(price-p.entry)*p.side*100;
@@ -199,6 +236,7 @@ function AmberComptes(cash,commit,now=Date.now){
   const p=current(id);
   if(!p||limit(up,500)!==up||limit(down,100)!==down)return refuse('Seuil invalide.');
   const t=tick();
+  if(up&&trigger(p,up)<1)return refuse('Un cours ne peut pas tomber à zéro.');
   if(reason({...p,up,down},market.price(p.i,t)))return refuse('Seuil déjà franchi.');
   return transact(0,0,'seuils',d=>Object.assign(current(id),{up,down,from:t}));
  }
@@ -223,6 +261,6 @@ function AmberComptes(cash,commit,now=Date.now){
   if(!seen.length)return true;
   return transact(0,0,'lecture',d=>{for(const n of seen)d.log[n].unread=false});
  }
- return {activity,read,unread,reasons,receipt,load,programs,prices,models,appPrice,cap,unit,time,tick,install,buyPC,run,equip,collect,reserve,rate,sync,current,value,proceeds,buy,sell,limits,
+ return {activity,overview,trigger,read,unread,reasons,receipt,load,programs,prices,models,appPrice,cap,unit,time,tick,install,buyPC,run,equip,movePlan,transfer,collect,reserve,rate,sync,current,value,proceeds,buy,sell,limits,
   get data(){return data},get error(){return error},get market(){return market}};
 }

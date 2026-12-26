@@ -44,7 +44,7 @@ function AmberBancs(T,world,scene,camera,avatar,audio,event=()=>{}){
  function use(p,seat=null){
    if(state){state.leaving=true;return true}
    const b=seat||find(p);if(!b)return false;
-   state={b,x:p.x,z:p.z,y:p.y,base:p.ground,object:p.object,face:p.face,amount:0,age:0,sip:0,next:2.08,level:1,startLevel:1,refill:0,leaving:false};
+   state={b,x:p.x,z:p.z,y:p.y,base:p.ground,object:p.object,face:p.face,amount:0,age:0,sip:0,next:2.08,level:1,startLevel:1,refill:0,steam:0,leaving:false};
    Object.assign(p,{vx:0,vz:0,vy:0,speed:0,walk:0,idle:0,sit:0,turn:0,low:0,lowTime:0,pivot:0,punchQ:0,
      jumpQ:0,windup:0,attackHold:0,impact:0,flipTime:0,slide:false,chain:0,chainWindow:0,bounce:0});
    if(b.kind==='bench')event('banc',b.x+','+b.z);
@@ -52,7 +52,7 @@ function AmberBancs(T,world,scene,camera,avatar,audio,event=()=>{}){
  }
  function sip(p){
    if(!state||state.leaving||state.amount<.99||state.sip>0||state.refill>0||p.hi)return;
-   if(state.level<.001){
+   if(!state.level){
      state.refill=1.414;state.next=state.age+4.78;audio.fx('cocoaRefill');
      return;
    }
@@ -79,14 +79,19 @@ function AmberBancs(T,world,scene,camera,avatar,audio,event=()=>{}){
    o.amount=clamp(o.amount+dt*(o.leaving?-4.1:2.37),0,1);
    if(!o.amount&&o.leaving){end(p);return false}
    o.age+=dt;p.clock+=dt;p.idle=0;p.dashCD=max(0,p.dashCD-dt);
+   o.steam=max(0,o.steam-dt);
    if(input.phone||p.hi)o.sip=0;
    else if(!o.leaving&&o.age>o.next)sip(p);
    if(o.sip>0){
      o.sip=max(0,o.sip-dt);
      // Une gorgée dure un quart de tasse, seulement lorsqu’elle atteint les lèvres.
      const before=o.level;
-     o.level=max(0,o.startLevel-.25*ease((1.068-o.sip)/.545));
-     if(before>0&&o.level===0)event('chocolat');
+     o.level=min(before,max(0,o.startLevel-.25*ease((1.068-o.sip)/.545)));
+     // Même si une gorgée est interrompue en ouvrant le téléphone,
+     // ne pas oublier le fond de la tasse ni compter deux fois la fin.
+     if(before>0&&o.level<.001){
+       o.level=0;o.steam=1.896;event('chocolat');
+     }
    }
    if(o.refill>0){
      o.refill=max(0,o.refill-dt);o.level=ease((1.246-o.refill)/.907);
@@ -148,6 +153,17 @@ function AmberBancs(T,world,scene,camera,avatar,audio,event=()=>{}){
    const mat=new T.MeshBasicMaterial({color:0xfff7e5,transparent:true,depthWrite:false});
    const q=new T.Mesh(puff,mat);cup.add(q);return q;
  });
+ // À la dernière gorgée, la vapeur dessine un petit cœur vanille.
+ const sugar=AmberHiver.sheet(T,13,12,(r)=>{
+   const rows=['..ooo...ooo..','.owwwo.owwwo.','owwwwwowwwwwo','owhhwwwwwwwwo',
+     'owhwwwwwwwwwo','owwwwwwwwwwwo','.owwwwwwwwwo.','..owwwwwwwo..',
+     '...owwwwwo...','....owwwo....','.....owo.....','......o......'];
+   rows.forEach((row,y)=>[...row].forEach((c,x)=>{
+     if(c!=='.')r(x,y,1,1,c==='o'?'#ff8b79':c==='h'?'#ffffff':'#fff0c7');
+   }));
+ });
+ const heart=new T.Sprite(new T.SpriteMaterial({map:sugar,depthWrite:false,transparent:true,toneMapped:false}));
+ heart.visible=false;cup.add(heart);
  const at=new T.Vector3(),hand=new T.Vector3();
  function pose(p,t,fp,phone){
    const show=(p.cup||0)*(1-ease(phone*2));
@@ -174,6 +190,16 @@ function AmberBancs(T,world,scene,camera,avatar,audio,event=()=>{}){
      m.visible=refill>0&&u>0&&u<1;if(!m.visible)continue;
      m.position.set(.103*cos(a),.44-.285*u,.103*sin(a));
      const w=sin(u*PI)*.019;m.scale.set(w,.032*sin(u*PI),w);
+   }
+   const breath=1-(state?.steam||0)/1.896;
+   heart.visible=breath>.226&&breath<1&&show>.6;
+   if(heart.visible){
+     const u=(breath-.226)/.774,open=ease(u*4.4),drift=sin(PI*u);
+     const size=(.239+.067*drift+.024*sin(u*PI*5))*open*(fp?.55:1);
+     heart.position.set((fp?.208:.934)*sin(u*1.824),.21+u*(fp?.645:1.04),fp?-.08:.257*drift);
+     heart.scale.set(size,.921*size,1);
+     heart.material.rotation=sin(u*7.52)*.122;
+     heart.material.opacity=.92*open*(1-ease((u-.61)/.39));
    }
    const hands=fp?avatar.fpsHands:avatar.hands;
    for(let j=0;j<2;j++){

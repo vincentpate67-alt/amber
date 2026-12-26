@@ -591,8 +591,8 @@ function AmberSouvenirs(T,B,hall,toys,collision){
  return (t,{inventory,featured})=>{
   if(last!==inventory){
    last=inventory;
-   const owned=featured.map(id=>AmberJeux.items[id]).concat(
-    AmberJeux.items.filter(o=>inventory[o.id]&&!featured.includes(o.id)).sort((a,b)=>b.price-a.price)
+   const owned=featured.map(AmberJeux.item).concat(
+    AmberJeux.owned(inventory).filter(o=>!featured.includes(o.id)).sort((a,b)=>b.price-a.price)
    );
    const preview=[18,15,7,0,9,10,5,16].filter(i=>!inventory[i]);
    const c=plaque.map.image.getContext('2d');

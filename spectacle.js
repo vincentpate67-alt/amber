@@ -653,7 +653,7 @@ function AmberParole(T,root,camera,audio,b){
    pos.copy(eye).unproject(camera);
   }
   // Une bulle déportée reste attachée au locuteur, devant ses cornes.
-  material.depthTest=!high;
+  material.depthTest=!high&&!b.foreground;
   bubble.position.copy(pos);
   bubble.scale.set(w,w*152/512,1);
   material.opacity=Math.min(1,left*6.4,age*11);

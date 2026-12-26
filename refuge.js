@@ -538,7 +538,7 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
    d.trophy.visible=quest.data.wins[d.j]>0;
    d.mastery.visible=quest.data.perfect[d.j]>0;
    if(reset){
-    d.open=quest.data.keys[d.j]?1:0;
+    d.preview=null;d.open=quest.data.keys[d.j]?1:0;
     d.release=false;d.flying=null;
     if(d.key)d.key.visible=false;
    }
@@ -596,7 +596,8 @@ function AmberRefuge(T,B,scene,quest,fx,audio){
   });
   let stagger=0;
   for(const d of doors){
-   const drive=quest.data.keys[d.j]>0;
+   // Pendant le retour de défaite, la herse et sa collision suivent la scène.
+   const drive=d.preview??(quest.data.keys[d.j]>0);
    if(drive&&!d.open&&!d.flying&&menus.mode==='keys')d.release=true;
    const launching=d.release&&allowed;
    if(d.release||d.flying)unlock(d,dt,allowed,stagger);

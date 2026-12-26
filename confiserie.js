@@ -218,11 +218,53 @@ function AmberConfiserie(T,B){
  }
 
  function rocket(parent){
-  const root=group(parent),hull=group(root),hatch=group(root,-.542,2.721,1.025);
+  const root=group(parent),hull=group(root);
+  // Même repère pour les mains, le seuil, les charnières et la sortie en vol.
+  const portY=2.664,portZ=1.112,radius=.743,hinge=.805;
+  const hatch=group(root,-hinge,portY,portZ),well=group(hull,0,portY,0);
   const metal=0x465274,iron=0x212139,red=0xc63836,porcelain=0xffeed9;
   for(const [col,y,r,h,top] of [[iron,.671,.819,.531,.815],[metal,.873,.904,.21,.937],[red,1.12,.825,.475,1.23],
-    [porcelain,2.395,1.014,2.16,1.021],[red,1.74,1.058,.214,1],[metal,3.54,1.078,.168,.984],
+    [porcelain,1.55,1.018,.459,1.015],[red,1.74,1.058,.214,1],[metal,3.54,1.078,.168,.984],
     [porcelain,3.841,1.028,.45,.776],[red,4.686,.798,1.257,.075],[gold,5.36,.097,.107,.416]])cyl(hull,col,0,y,0,r,h,top,12);
+  // Dérouler la tôle de part et d'autre du cercle pour laisser un vrai
+  // passage. Le tube sombre descend jusqu'à l'intérieur de la carlingue.
+  const R=1.034,cut=Math.asin(radius/R),shell=[],inside=[];
+  B.mesh(hull,new T.CylinderGeometry(R,R,1.794,11,1,true,cut,2*(PI-cut)),porcelain,0,portY,0);
+  function quad(out,a,b,c,d){out.push(...a,...b,...c,...a,...c,...d)}
+  function lip(i){
+   const a=PI*i/16,x=-radius*cos(a),z=Math.sqrt(R*R-x*x);
+   return y=>[x,y,z]
+  }
+  for(let i=0;i<16;i++){
+   const L=lip(i),H=lip(i+1),y=radius*sin(PI*i/16),w=radius*sin(PI*(i+1)/16);
+   quad(shell,L(-.897),H(-.897),H(-w),L(-y));
+   quad(shell,L(y),H(w),H(.897),L(.897));
+   for(const s of [-1,1]){
+    const a=s>0?L(y):H(-w),b=s>0?H(w):L(-y);
+    quad(inside,[a[0],a[1],-.5],[b[0],b[1],-.5],[b[0],b[1],portZ],[a[0],a[1],portZ])
+   }
+  }
+  for(const [coords,color] of [[shell,porcelain],[inside,metal]]){
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));geo.computeVertexNormals();
+   B.mesh(well,geo,color,0,0,0)
+  }
+  // Fond en retrait et nervures intérieures, visibles depuis le rebord.
+  cyl(well,0x15142e,0,0,-.496,.855,.075,1,24).rotation.x=PI/2;
+  for(const z of [.22,.59,.854,1.027]){
+   ring(well,z>.9?gold:metal,0,0,z,.753,z>.9?.041:.076);
+   if(z<.8)for(const s of [-1,1])box(well,glow(0xffaf55),s*.552,.399,z,.153,.049,.051,-s*.773)
+  }
+  ring(well,iron,0,0,portZ,.796,.111);
+  ring(well,metal,0,0,portZ+.047,.791,.086);
+  for(const s of [-1,1]){
+   cyl(well,gold,-hinge,s*.236,portZ,.077,.226,1,8);
+   box(well,iron,s*.485,-.602,portZ+.088,.272,.07,.092,s*.614);
+   box(well,glow(gold),s*.485,-.602,portZ+.139,.172,.03,.021,s*.614)
+  }
+  const lock=group(root,0,portY,0);
+  for(let i=0;i<3;i++)box(lock,glow(i===1?cream:cyan),(i-1)*.118,-.934,1.076,.085,.044,.035);
+  bake(lock);
   for(const a of [-1,1,PI]){
    const fin=group(hull);fin.rotation.y=a;
    facet(fin,red,0,1.062,1.21,.294,2.005,.837,'boot').rotation.x=-.188;
@@ -231,11 +273,13 @@ function AmberConfiserie(T,B){
    box(fin,cream,0,.858,1.289,.309,.119,.67)
   }
   for(const s of [-1,1]){
-   const port=s===1?group(hatch,.542,0,0):group(hull,0,2.721,-1.025);port.rotation.y=s===1?0:PI;
+   const port=s===1?group(hatch,hinge,0,.088):group(hull,0,2.721,-1.025);port.rotation.y=s===1?0:PI;
    if(s===1){
-    ball(hull,iron,0,2.721,1.011,.529,.535,.037);
-    ring(hull,metal,0,2.721,1.025,.548,.132);
-    for(const dy of [-.19,.19])cyl(hull,gold,-.542,2.721+dy,1.034,.058,.134,1,7)
+    port.scale.set(1.353,1.353,1);
+    cyl(port,iron,0,0,-.026,.536,.078,1,18).rotation.x=PI/2;
+    ring(port,gold,0,0,-.065,.361,.081);
+    box(port,red,0,0,-.123,.43,.062,.047,.245);
+    for(let i=-1;i<=1;i++)box(port,glow(i?cyan:cream),.141+i*.051,-.148,.111,.032,.024,.009)
    }
    ring(port,metal,0,0,.021,.526,.234);
    ring(port,gold,0,0,.072,.406,.095);
@@ -254,7 +298,7 @@ function AmberConfiserie(T,B){
    const k=i*PI/6;
    for(const y of [1.745,3.519])ball(hull,0xf5c47e,1.047*sin(k),y,1.047*cos(k),.054)
   }
-  star(hull,0,2.041,1.082,.159,gold);star(hull,0,2.043,-1.092,.158,gold);
+  star(hull,0,2.043,-1.092,.158,gold);
   // Deux radiateurs céramiques et leurs conduites, amortisseurs de vol.
   for(const s of [-1,1]){
    const wing=group(hull,s*.717,1.756,-.085);
@@ -271,10 +315,10 @@ function AmberConfiserie(T,B){
    box(vane,iron,.751*s,-.515,0,.079,1.094,.237);
    cyl(vane,gold,.747*s,.053,0,.101,.117,.392,8);
    ball(vane,glow(s>0?hot:cyan),.748*s,.099,0,.064);
-   for(let i=0;i<5;i++){
-    box(hull,s<0?metal:0x9d645c,s*.712,3.376-i*.18,.716,.058,.098,.039,s*.271);
-    box(hull,red,s*.375,1.564,-.948,.31,.171,.032,s*.19)
-   }
+   const seam=group(hull,s*.866,3.286,.552);
+   seam.rotation.y=s*1.013;
+   for(let i=0;i<5;i++)box(seam,metal,0,-.18*i,0,.104,.047,.061,s*.271);
+   box(hull,red,s*.375,1.564,-.948,.31,.171,.032,s*.19);
    for(const y of [.643,.843])ball(hull,glow(cyan),s*.64,y,-.523,.066);
   }
   for(const k of [.023,2.095,4.189]){
@@ -288,7 +332,7 @@ function AmberConfiserie(T,B){
    box(o,iron,0,.636,.81,.106,.521,.063);
    box(o,metal,0,.608,.879,.06,.36,.038)
   }
-  for(const s of [-1,1])box(hatch,gold,.542+s*.538,.002,.147,.079,.236,.077);
+  for(const s of [-1,1])box(hatch,gold,hinge+s*.731,.002,.238,.082,.236,.083);
   bake(hull);bake(hatch);
   const fire=group(root,0,.461,0);
   for(let i=-1;i<=1;i++){
@@ -298,17 +342,71 @@ function AmberConfiserie(T,B){
    cyl(g,glow(0xf6ffff),0,-.439,0,.053,1.538,11.86,7)
   }
   bake(fire);
-  return {root,fire,hatch}
+  return {root,fire,hatch,portY,portZ,lock}
+ }
+ // Coque intérieure, sol et pare-brise en une seule pièce, même en
+ // écran large. L'unique ouverture donne sur le trajet du chef.
+ function cockpit(back){
+  const navy=0x1d192e,steel=0x454161,edge=0x77729a,lacquer=0x9d3542;
+  const frame=[[-1.28,1.411],[1.28,1.411],[1.594,1.722],[1.594,2.383],
+   [1.124,2.853],[-1.124,2.853],[-1.594,2.383],[-1.594,1.722]];
+  const shell=[[-1.28,-.24],[1.28,-.24],[2.55,-.24],[2.55,3.54],
+   [1.124,3.54],[-1.124,3.54],[-2.55,3.54],[-2.55,-.24]];
+  const plate=[];
+  for(let i=0;i<8;i++){
+   const j=(i+1)%8,a=frame[i],b=frame[j],c=shell[i],d=shell[j];
+   plate.push(...a,-1.34,...c,-1.34,...d,-1.34,...a,-1.34,...d,-1.34,...b,-1.34);
+   beam(back,navy,[...a,-1.284],[...b,-1.284],.216,.164);
+   beam(back,edge,[...a,-1.193],[...b,-1.193],.125,.074);
+   beam(back,0xe29d62,[...a,-1.152],[...b,-1.152],.037,.018);
+   cyl(back,steel,a[0],a[1],-1.166,.084,.085,1,8).rotation.x=PI/2;
+   ball(back,gold,a[0],a[1],-1.116,.038);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(plate,3));geo.computeVertexNormals();
+  B.mesh(back,geo,steel,0,0,0);
+  box(back,navy,0,-.091,1.38,5.06,.185,5.714);
+  box(back,navy,0,3.492,1.337,5.18,.167,5.684);
+  box(back,navy,0,1.597,4.092,5.19,3.824,.14);
+  for(let i=0;i<11;i++){
+   const x=(i-5)*.451;
+   box(back,i%2?0x393953:0x45425e,x,.014,1.343,.434,.035,5.515);
+   for(const z of [.23,1.624,2.951])box(back,0x211c36,x,.034,z,.372,.012,.02)
+  }
+  for(const s of [-1,1]){
+   const x=s*2.444;
+   box(back,0x29233f,x,1.597,1.319,.182,3.844,5.526);
+   box(back,steel,2.105*s,3.078,1.319,.256,1.066,5.514,s*.799);
+   for(let i=0;i<4;i++){
+    const z=-.704+i*1.322;
+    box(back,i%2?steel:0x403959,x-s*.121,1.388,z,.102,2.756,1.29);
+    box(back,navy,s*2.24,1.408,z-.637,.217,2.868,.111);
+    box(back,edge,s*2.183,1.408,z-.637,.126,2.764,.057);
+    box(back,navy,s*2.047,2.993,z-.637,.157,1.084,.126,s*.799);
+    box(back,0x955445,s*2.209,1.988,z,.056,.139,1.307);
+    box(back,edge,s*2.191,.32,z,.072,.113,1.306);
+    for(const y of [.563,1.63,2.415])ball(back,0xffcb74,s*2.109,y,z-.633,.037);
+    // Prises d'air et éclairage de la coursive.
+    box(back,navy,s*2.263,1.167,z,.085,.671,.881);
+    for(let n=0;n<5;n++)box(back,edge,s*2.202,.934+.119*n,z,.052,.044,.719);
+    box(back,navy,s*2.205,2.408,z,.137,.229,.909);
+    box(back,glow(0x9af5ff),s*2.117,2.408,z,.043,.094,.743);
+   }
+   for(let i=0;i<2;i++){
+    const x=(1.887+.166*i)*s;
+    cyl(back,i?lacquer:0xbe7848,x,1.722,-1.103,.064,3.31,1,8);
+    for(const y of [.696,1.614,2.686])cyl(back,edge,x,y,-1.103,.085,.086,1,8);
+   }
+   box(back,navy,s*1.741,1.474,-1.043,.182,1.977,.133);
+   for(let j=0;j<4;j++)box(back,glow(j<2?cyan:gold),s*1.741,.891+.096*j,-.97,.111,.056,.035);
+   box(back,lacquer,s*.705,3.146,-1.233,1.322,.242,.11);
+   box(back,glow(cream),s*.705,3.146,-1.168,.916,.05,.024)
+  }
  }
  function controls(parent){
   const root=group(parent),back=group(root),lever=group(root,1.187,.915,-.392);
   const panelColor=0x34304c,navy=0x1d192e;
-  for(const s of [-1,1]){
-   box(back,0x4c456f,s*1.878,1.18,-.542,.153,4.524,.65,-s*.192);
-   beam(back,0x988b97,[s*1.635,2.331,-.462],[s*.574,3.18,-.521],.182)
-  }
-  box(back,navy,0,-.088,1,4.633,.167,2.77);
-  for(let i=0;i<9;i++)box(back,i%2?0x34304c:0x443650,-2+i*.5,.014,1,.426,.035,2.71);
+  cockpit(back);
   facet(back,panelColor,0,.249,-.691,4.564,1.096,1.359,'bevel');
   box(back,navy,0,.828,-.677,4.087,.139,1.108);
   box(back,0x765367,1.187,.849,-.471,.451,.15,.868);
@@ -334,15 +432,10 @@ function AmberConfiserie(T,B){
    const x=-1.52+.471*j;
    box(back,0x2a233e,x,1.073,-1.09,.432,.493,.264);
    ring(back,gold,x,1.128,-.922,.172,.165);
-   box(back,glow(cyan),x,1.128,-.922,.025,.231,.021,j*.733-1.144);
+   cyl(back,navy,x,1.128,-.925,.143,.03,1,14).rotation.x=PI/2;
    for(let i=0;i<3;i++)box(back,glow([0x60ffe8,0xffcb43,0xf95066][i]),x,.919,-.201-i*.186,.294,.096,.109);
   }
-  // Joint du hublot, cadrans à aiguille, grille et butées de la manette.
-  for(let j=0;j<11;j++){
-   const a=j*PI/10;
-   box(back,0x383454,1.933*cos(a),1.319+1.764*sin(a),-.681,.332,.687,.418,a-PI*.5);
-   ball(back,0xdda96b,1.881*cos(a),1.319+1.69*sin(a),-.466,.036)
-  }
+  // Cadrans à aiguille, grille et butées de la manette.
   const needles=[];
   for(let j=0;j<3;j++){
    const x=-1.52+.471*j;
@@ -358,10 +451,43 @@ function AmberConfiserie(T,B){
   for(let i=0;i<3;i++)cyl(lever,0x1f2443,0,.143+.086*i,0,.092-.013*i,.043,1,9);
   const bulbs=[];
   for(const side of [-1,1]){
-   ball(back,panelColor,side*1.584,2.123,-.49,.157);
-   bulbs.push(ball(root,glow(0xff5634),side*1.584,2.124,-.397,.107))
+   box(back,navy,side*1.741,2.109,-1.014,.254,.306,.15);
+   ball(back,0x8e2645,side*1.741,2.109,-.923,.106);
+   bulbs.push(ball(root,glow(0xff7546),side*1.741,2.109,-.893,.106))
   }
-  bake(back);bake(lever);root.visible=false;return {root,lever,gauges,needles,bulbs}
+  const shade=B.pool(root,0,.043,0,1.663,1.064,0x151022,.81);
+  for(const bulb of bulbs)B.pool(bulb,0,0,1.13,7.44,7.44,0xff6532,.58,true,true);
+  bake(back);bake(lever);root.visible=false;return {root,lever,gauges,needles,bulbs,shade}
  }
- return {chocolate,chef,rocket,controls}
+ // La même malle qu'au bivouac. Les ailes ne servent qu'au trajet
+ // de retour et le sceau reste fermé jusqu'à la vraie ouverture.
+ function flyingChest(parent){
+  const root=group(parent),chest=group(root,0,-.52,0),wings=[],stars=[];
+  AmberMalle(B,chest);
+  const seal=group(chest,0,.629,.601);
+  star(seal,0,0,0,.162,0xfffbab);
+  B.pool(seal,0,0,.05,.941,.941,0xffb532,.81,true,true);
+  B.pool(root,0,.034,-.521,3.54,2.52,0x90dfff,.65,true,true);
+  for(const s of [-1,1]){
+   const wing=group(root,s*.621,.087,-.137);
+   for(let j=0;j<3;j++){
+    const feather=group(wing,s*.041,.112-j*.099,0);
+    feather.rotation.z=s*(.76-.432*j);
+    const length=.659-.103*j;
+    facet(feather,0xaff8ff,s*length*.49,0,0,length,.166,.091,'bevel',.426);
+    facet(feather,glow(j?0xffeed1:0xfffdf1),s*length*.49,.041,.046,length*.926,.124,.048,'bevel',.381)
+   }
+   cyl(wing,gold,s*.077,0,.071,.175,.094,1,8).rotation.x=PI*.5;
+   cyl(wing,0x513161,s*.077,0,.132,.122,.042,1,8).rotation.x=PI*.5;
+   star(wing,s*.077,0,.158,.099,cyan);
+   bake(wing);wings.push(wing)
+  }
+  for(const [x,y,z] of [[-.524,.427,.47],[.519,.231,.496],[.357,.541,.067]]){
+   const spark=group(root,x,y,z);
+   star(spark,0,0,0,1,0xffffda);stars.push(spark)
+  }
+  root.visible=false;
+  return {root,seal,stars,wings}
+ }
+ return {chocolate,chef,rocket,controls,flyingChest}
 }

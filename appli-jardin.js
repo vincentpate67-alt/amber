@@ -25,21 +25,30 @@ function AmberPoche({ctx,rect,tile,text,pixel,glyph,button,plantation}){
  }
  // Même orientation que la vue depuis le salon. Les cases 1 à 3 sont au premier plan.
  const at=i=>6-3*Math.floor(i/3)+i%3;
- const selected=()=>{date=false;const beds=plantation.data.beds;
-   let i=beds.findIndex(b=>b&&!Herbier.remaining(b));
-   if(i<0)i=beds.findIndex(Boolean);
-   return at(Math.max(i,0));
- };
+ // Quand des plantes sont prêtes, passer de l'une à l'autre. Sinon
+ // présenter les prochains carrés dans l'ordre de fin de pousse.
+ function ordered(beds){
+   const order=[];
+   for(let j=0;j<beds.length;j++)if(beds[j])order.push(j);
+   return order.sort((a,b)=>beds[a].end-beds[b].end||a-b);
+ }
+ function selected(){
+   date=false;
+   return at(ordered(plantation.data.beds)[0]??0);
+ }
  let date=false;
  function draw(t,cursor,select){
    const now=Date.now(),beds=plantation.data.beds,chosen=at(cursor),bed=beds[chosen];
-   const count=beds.filter(b=>b&&!Herbier.remaining(b,now)).length;
-   const populated=beds.filter(Boolean).length;
+   const order=ordered(beds),populated=order.length;
+   let count=0,total=0;
+   for(const j of order){
+     if(Herbier.remaining(beds[j],now))break;
+     total+=Herbier.crop(beds[j]).price;
+     count++;
+   }
    rect(0,33,320,495,dark);
    rect(0,33,320,54,green);rect(0,85,320,2,'#113c3a');
    glyph('back',22,58,3,milk);text('Jardin',51,58,33,milk);
-   tile(188,41,122,34,dark,6);
-   text(count?count+(count>1?' prêtes !':' prête !'):populated+' / 9 semés',248,59,23,count?sun:'#9bebb3','center',113);
    rect(0,87,320,272,'#b4d664');
    for(let j=0;j<39;j++){
      const x=5+(j*53)%312,y=92+(j*97)%266;
@@ -64,14 +73,26 @@ function AmberPoche({ctx,rect,tile,text,pixel,glyph,button,plantation}){
      text(ready?'100 %':Math.floor(f*100)+' %',x+48,y+57,19,milk,'center');
      if(!ready&&f>0)rect(x+18,y+66,60*f,3,grade.color);
    }
+   // Les neuf premiers boutons correspondent toujours aux flèches du clavier.
+   const hover=populated&&button(180,39,133,40,()=>{
+     const n=count||populated,index=order.indexOf(chosen);
+     date=false;
+     select(at(order[index<0||index>=n-1?0:index+1]));
+   });
+   const label=count?count+(count>1?' prêtes':' prête'):populated+' / 9 semés';
+   tile(181,42,128,35,'#0e513e',5);
+   tile(181,40,128,34,hover?milk:dark,5);
+   const accent=hover?dark:count?sun:'#9bebb3';
+   text(label,populated?235:245,58,23,accent,'center',99);
+   if(populated)pixel(['1..','11.','.11','11.','1..'],290,50,3,{1:accent});
    rect(0,356,320,4,'#80a94c');
    tile(8,368,304,150,milk,7);tile(16,377,33,30,green,5);
    text(chosen+1,32,394,24,milk,'center');
    text(bed?Herbier.byId[bed.id].name:'Carré libre',58,394,27,dark,'left',244);
    if(bed){
      const crop=Herbier.crop(bed),grade=crop.grade;
-     const ms=Herbier.remaining(bed,now),end=new Date(bed.end);
-     const stamp=(end.toDateString()===new Date(now).toDateString()?'À ':'Demain à ')+end.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+     const ms=Herbier.remaining(bed,now),end=new Date(Math.ceil(bed.end/1000)*1000);
+     const stamp=(end.toDateString()===new Date(now).toDateString()?'À ':'Demain à ')+end.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
      const countdown=date?stamp:Herbier.clock(ms);
      tile(17,413,286,54,dark,5);
      tile(22,418,107,44,grade.color,4);
@@ -83,6 +104,9 @@ function AmberPoche({ctx,rect,tile,text,pixel,glyph,button,plantation}){
        const on=button(179,471,130,45,()=>{date=!date;select(cursor)});
        tile(182,476,118,32,on?sun:'#bfe58e',5);
        text(date?'Voir le délai':'Voir l’heure',241,493,20,dark,'center',112);
+     }else if(count>1){
+       tile(182,476,118,32,'#ffe294',5);
+       text('Total  '+total,241,493,20,dark,'center',111);
      }else text('Chez Antoine',298,492,19,green,'right',116);
    }else{
      text('Demande des graines à Antoine.',160,439,23,green,'center',276);

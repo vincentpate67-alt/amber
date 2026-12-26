@@ -1,8 +1,77 @@
 // Fichier automatique. Pour écrire les dialogues, ouvre le dossier Dialogues.
 const AmberDialogues={
+ "Fabien": {
+  "hello": [
+   "Salut, Amber. Tu vois les petits cercles à la surface ? Il y a du monde au déjeuner.",
+   "Bienvenue au lac ! Ici, la neige tombe si doucement que même les poissons lèvent la tête.",
+   "Chut… Tu entends la cascade ? C’est mon réveil, tous les matins."
+  ],
+  "whoF": [
+   "Moi, c’est Fabien. Je connais chaque recoin de cette rive. Le chat, lui, connaît chaque poisson par son prénom.",
+   "Je garde la cabane et je répare les cannes. J’aurais bien pris un assistant, mais il dort dans la barque."
+  ],
+  "tipsF": [
+   "Prends une canne au tonneau. Vise et lance dans les cercles blancs. Les gros mordent plus vite là-bas.",
+   "Au milieu de la jauge, il y a un tout petit trait doré. Même ma canne en bambou peut y arriver.",
+   "Essaie les roseaux au sud, puis la cascade en face. Tu y trouveras d’autres espèces, même à la même profondeur.",
+   "Je garde le souvenir de tes trois plus belles prises dans mon aquarium. Même celles que tu as vendues !"
+  ],
+  "rodsF": [
+   "Tu peux emprunter le bambou gratuitement. Les autres cannes agrandissent la cible et restent à toi."
+  ],
+  "appF": [
+   "Pour 50 pièces, je t’installe Aquapedia. On y retrouve chaque espèce, son coin du lac et tes records de poids."
+  ],
+  "ownedF": [
+   "Aquapedia est déjà sur ton téléphone. Tes records y restent même si tu vends tes prises."
+  ],
+  "shortF": [
+   "Il te manque {reste}. Quelques lancers au ponton et on en reparle ?"
+  ],
+  "readyF": [
+   "C’est installé ! J’ai recopié tes anciennes prises dans le carnet."
+  ],
+  "byeF": [
+   "Bonne pêche, Amber. Et une petite caresse au chat de ma part !",
+   "À la prochaine ! Si tu trouves une botte dans l’eau, c’est la mienne."
+  ]
+ },
  "Esprit": {
   "greeting": [
    "Bonsoir, Amber ! Je suis la lueur du grand sapin. On fait quelques pas ensemble ?"
+  ],
+  "promise": [
+   "Suis les « ! » pour jouer au foot, au basket ou pêcher au lac derrière le panier. Je reviens quand tu as 25 pièces !"
+  ],
+  "returned": [
+   "Me revoilà, Amber ! Tu as réuni 25 pièces. Je te montre où les dépenser ?"
+  ],
+  "ready": [
+   "Tu as déjà 25 pièces en poche, Amber ! On fait le tour des adresses qu’il te reste à découvrir ?"
+  ],
+  "familiar": [
+   "Tu as tes 25 pièces et tu connais déjà toutes les bonnes adresses du village. Bravo, Amber !"
+  ],
+  "tourShop": [
+   "Chez Jacobin, choisis une tenue sur les mannequins et passe en cabine pour te changer."
+  ],
+  "tourGarden": [
+   "Achète des graines à Antoine, puis récolte tes plantes pour gagner des pièces."
+  ],
+  "tourCasino": [
+   "Chez Charles, tu peux miser des pièces ou acheter l’appli Inventaire pour garder tes trouvailles."
+  ],
+  "tourMarket": [
+   "Chez Dorothée, tu peux investir dans les entreprises du village. Attention, les cours peuvent baisser !"
+  ],
+  "tourVilla": [
+   "Dépose un objet sur un PC d’Alexandre pour produire des pièces, puis reviens les encaisser."
+  ],
+  "tourCave": [
+   "Entre les terrains, Arthur vend les clés qui ouvrent les portes des boss."
+  ],
+  "tourTent": [
+   "César propose trois quêtes par jour. Son appli te permet aussi de les demander à distance."
   ],
   "farewell": [
    "Pour entrer ou parler aux voisins, {action}. Et si tu me cherches, lève les yeux !"
@@ -511,6 +580,21 @@ const AmberDialogues={
   ]
  },
  "Amber": {
+  "rodsF": [
+   "Tu me montres tes cannes ?"
+  ],
+  "appF": [
+   "Je peux garder un souvenir de mes poissons ?"
+  ],
+  "whoF": [
+   "Tu habites ici toute l’année ?"
+  ],
+  "tipsF": [
+   "Dis, tu connais un secret du lac ?"
+  ],
+  "byeF": [
+   "À bientôt, Fabien !"
+  ],
   "whoC": [
    "Dis, t’es qui exactement ?"
   ],
@@ -779,6 +863,12 @@ const AmberDialogues={
   ]
  },
  "Choix": {
+  "rodsF": "Voir les cannes",
+  "appF": "Aquapedia",
+  "tipsF": "Un conseil ?",
+  "whoF": "Tu es qui ?",
+  "buyF": "Installer · 50 pièces",
+  "backF": "Retour",
   "whoC": "T’es qui ?",
   "taleC": "Ton histoire ?",
   "jobC": "Les quêtes !",

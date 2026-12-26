@@ -7,7 +7,7 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
  const B=AmberTaillerie(T),{mat,box,ball,stone,cyl,ring,star,group,bake}=B;
  const root=group(scene),pieces=AmberConfiserie(T,B),sparks=AmberEtincelles(T,root,518);
  const arena=AmberCosmos(T,B,root,sim,sparks,pieces),boss=pieces.chef(root),rocket=pieces.rocket(root),cab=pieces.controls(root);
- const souffle=AmberSouffle(T,B,root);
+ const souffle=AmberSouffle(T,B,root),parcel=pieces.flyingChest(root);
  const action=AmberArtillerie(T,B,root,sim,pieces,sparks,boss),hud=AmberServiceHUD(T,sim,camera,audio);
  root.visible=false;
  const V=(...v)=>new T.Vector3(...v),a=V(),l=V(),v=V();
@@ -156,7 +156,12 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
   if(k==='film'&&['lift','ring','join','flee','launch','turbo'].includes(data)){
    save()
   }
-  if(k==='finish'){outcome=data;settle();return}
+  if(k==='finish'){
+   // Le record précédent doit être lu avant que le coffre ne soit enregistré.
+   const best=quest.data.best[f.id];
+   f.record=data&&best>0&&Math.max(1,Math.round(f.time*10))<best;
+   outcome=data;settle();return
+  }
   if(k==='exit'){
    if(!settled||leaving)return;
    leaving=true;returnHome(outcome,5);return
@@ -240,10 +245,12 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
    fx(4.062,'pcBoot');fx(4.523,'steamCue');fx(5.072,'gardenLatch')
   }
   if(m==='launch'){
-   fx(.132,'gardenLatch');fx(.33,'gardenDoor');fx(.542,'jump');fx(1.069,'metalCall');
-   fx(1.41,'pcBoot');fx(1.58,'ironHit');fx(1.692,'crank');fx(1.939,'steamCue');
-   if(atTime(2.219)){playImpact('engine');hooks.shake(.86);effect(0,.211,slot.z,0xffcb7a,88,9)}
-   pop(2.727,'blast');pop(3.15,'shower',-.53,.62);fx(3.671,'abyss');fx(4.134,'starLaunch');fx(4.433,'reversal')
+   const b=sim.boarding;
+   fx(.101,'gardenLatch');fx(.289,'gardenDoor');fx(.394,'jump');
+   fx(1.068,'lootLand',0);fx(1.343,'ratchet');fx(1.893,'steamCue');
+   fx(2.218,'gardenDoor');fx(2.612,'ironHit');fx(2.743,'pcBoot');fx(b+1.858,'crank');
+   if(atTime(b+2.219)){playImpact('engine');hooks.shake(.86);effect(0,.211,slot.z,0xffcb7a,88,9)}
+   pop(b+2.727,'blast');pop(b+3.15,'shower',-.53,.62);fx(b+3.671,'abyss');fx(b+4.134,'starLaunch');fx(b+4.433,'reversal')
   }
   if(m==='lose'){
    if(f.stage==='flight'){
@@ -251,7 +258,10 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
    }else{fx(.28,'ouch');fx(.77,'lootLand',0);fx(1.71,'gardenLatch')}
    fx(2.849,'metalCall')
   }
-  if(m==='win'){fx(.391,'bottleClink');fx(1.16,'starMeet');fx(2.867,'lootLand',0)}
+  if(m==='win'){
+   fx(.369,'starWing');fx(1.054,'steamCue');fx(1.783,'lootLand',0);
+   fx(2.214,'starMeet');fx(3.127,'bottleClink')
+  }
   if(m==='turbo'){
    pop(.246,'fault',-.2,.59);fx(1.02,'steamCue');fx(1.891,'pcDrive');fx(2.272,'fuse',1);
    fx(2.784,'metalCall');fx(3.026,'gardenLatch');
@@ -303,7 +313,7 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
  }
  function shipPlace(x,y,z,k,drive=0,bank=0){
   rocket.root.visible=true;rocket.root.position.set(x,y,z);
-  rocket.hatch.rotation.y=0;
+  rocket.hatch.rotation.y=0;rocket.lock.visible=true;
   rocket.root.rotation.set(-PI*.5*k,bank*.19,bank,'ZXY');
   rocket.fire.visible=engine.visible=plume.visible=drive>.01;
   plume.scale.y=.652+drive*.411+.123*cos(t*24);
@@ -315,6 +325,51 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
  function shot(x,y,z,X,Y,Z,fov=57){
   a.set(x,y,z);l.set(X,Y,Z);camera.position.copy(a);camera.lookAt(l);
   camera.fov=fov+clamp((1.37-camera.aspect)*17,0,16);camera.updateProjectionMatrix()
+ }
+ function delivery(p,u){
+  // L'arrivée est calculée dans le plan de la caméra. Le coffre entre
+  // depuis le bord droit quelle que soit la largeur de la fenêtre.
+  const k=ease(u/4.813),pan=ease((u-.368)/1.517),fly=unit((u-.316)/1.486);
+  const approach=1-(1-fly)**2,rest=max(0,u-1.802);
+  const narrow=unit((1.13-camera.aspect)/.651);
+  const span=2.284-.166*narrow;
+  const bob=.151*sin(3.562*rest)*ease(rest/.56);
+  const catchUp=.274*Math.exp(-2.914*rest)*sin(7.571*rest);
+  const turn=ease((u-1.042)/.711)*(1-ease((u-2.418)/.731));
+  boss.root.visible=false;
+  position(p,0,-7.2-2.619*k,-17,.401-PI*(1-ease(u/.883))+.573*turn+.108*sin(u*3));
+  p.grounded=false;flightPose=1-.37*pan;
+  const cx=1.645+1.568*k,cz=6.463+1.227*k,yaw=atan2(cx,cz);
+  const right=cos(yaw),rear=sin(yaw),look=.924*pan;
+  shot(cx+look*right,p.y+2.858+.713*k,-11.973+1.227*k-look*rear,
+    look*right,p.y+.196+.356*pan,-18.436-look*rear,52-7*k+9*narrow);
+  const box=parcel.root;box.visible=u>.316;
+  if(!box.visible)return;
+  const edge=max(5.34,1.316+camera.aspect*Math.tan(camera.fov*PI/360)*8.55);
+  const x=span+(edge-span)*(1-approach)-catchUp;
+  const h=1.009+1.726*(1-approach)-.821*sin(fly*PI)+bob+.807*catchUp;
+  const depth=1.642*(1-approach);
+  box.position.set(x*right-rear*depth,p.y+h,p.z-x*rear-right*depth);
+  box.rotation.set(-.084+.071*sin(4*rest),yaw-.264+2*PI*approach+.096*sin(3*rest),
+    -.082+.454*sin(2*PI*fly)-.526*catchUp+.058*sin(3.562*rest),'YXZ');
+  box.scale.setScalar(1.023+.066*pan-.11*narrow);
+  for(let i=0;i<2;i++){
+   const flap=sin(14.98*min(u,1.802)+7.158*rest);
+   parcel.wings[i].rotation.z=(i?1:-1)*(.33+(.513-.212*approach)*flap)
+  }
+  const gleam=sin(PI*unit((u-1.886)/.698));
+  parcel.seal.scale.setScalar(.741+.728*gleam+.069*sin(6.11*u));
+  for(let i=0;i<3;i++){
+   const spark=parcel.stars[i],flash=max(0,cos(5.044*rest-2.174*i));
+   spark.scale.setScalar(.136*flash**5+.001);spark.rotation.z=rest*2.7
+  }
+  magicLight.position.copy(box.position);magicLight.position.z+=.73;
+  magicLight.color.setHex(0xffc463);magicLight.intensity=.457+.679*gleam;
+  if(fly<1||rest<.556){
+   const b=box.position;
+   for(const s of [-1,1])sparks.bit(b.x+.423*s,b.y+.212*sin(41*u+s),b.z-.218,
+    s>0?0xffdb77:0x9dffff,1.116+sin(25*u),.581*cos(22*u),-.533,.059,.418,.247)
+  }
  }
  function animate(p,u,m,pose){
   const s=(a,d)=>ease((u-a)/d),sinArc=(a,d)=>sin(PI*unit((u-a)/d));
@@ -479,19 +534,33 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
    return
   }
   if(m==='launch'){
-   const k=s(.394,1.033),hatch=s(.087,.309)*(1-s(1.283,.266));
-   const lift=sim.takeoff(u),{pitch:w,y,z}=lift;
-   const grow=s(1.682,.596),rumble=grow*(1-w),drive=.323+.064*grow+1.151*s(2.18,.34)-.538*s(4.462,1.154);
-   position(p,A.x*(1-k),lerp(A.y,1.949+slot.y,k)+sin(PI*k)*1.092,lerp(A.z,slot.z+1.013,k),PI);
-   p.grounded=u<.37;p.vy=cos(PI*k)*6;hideAmber=u>1.263;
+   const {u:burn,pitch:w,y,z}=sim.takeoff(u);
+   const grow=ease((burn-1.682)/.596),rumble=grow*(1-w);
+   const drive=.323+.064*grow+1.151*ease((burn-2.18)/.34)-.538*ease((burn-4.462)/1.154);
    shipPlace(.032*sin(95*u)*rumble,y+.134*sin(f.age*2.1)*(1-s(0,.364)),z,w,drive,.214*sin(w*PI));
-   rocket.hatch.rotation.y=-1.935*hatch;
-   if(u<3.482){
-    const n=s(0,3.58);
-    shot(5.41+4.716*n,3.436+7.128*n*n,z+7.112-1.383*n,0,2.737+y,z-2.034*w,51+w*12)
+   const hatch=s(.086,.524)*(1-s(2.18,.445));
+   rocket.hatch.rotation.y=-2.153*hatch;
+   rocket.lock.visible=u<.112||u>2.69;
+   // Le centre du cocon passe par l'axe du sas. Les semelles rentrent
+   // ensuite et la porte occulte Amber avant de couper son rendu.
+   const jump=unit((u-.39)/.81),rise=1-(1-jump)**2,align=s(.27,.876),pull=s(1.256,.929);
+   // La porte s'ouvre côté gauche. Même si E est pressé sous la
+   // charnière, Amber prend son élan en dehors de son débattement.
+   const pivot=slot.y+rocket.portY,clearance=slot.z+2.18+.876*unit(-A.x);
+   const approach=lerp(A.z,max(A.z,clearance),s(0,.514));
+   position(p,A.x*(1-align),lerp(A.y,pivot-.9,rise)+.105*sin(PI*jump),
+    lerp(approach,slot.z+2.129,s(.56,.558))-2.046*pull,A.face+angle(PI-A.face)*s(0,.48));
+   p.grounded=u<.39;p.low=sinArc(.044,.377)*.91;p.vy=p.grounded?0:6.9*(1-jump);
+   hideAmber=hatch===0&&pull===1;
+   if(burn<3.482){
+    const close=s(.266,1.352),wide=s(2.303,1.748),rise=s(sim.boarding+2.01,1.472);
+    const x=A.x*(1-close),tilt=1.01*(1-close);
+    shot(4.29+x*.73-1.079*close+5.834*wide,2.89+close*1.234+wide*1.927+4.456*rise,
+      z+7.494-3.065*close+1.432*wide,
+      x*.58-.111*close*(1-wide),y+rocket.portY-tilt,z+1.452*(1-wide)-2.034*w,57-12*close+6*wide+12*w)
    }else{
     // La dernière image de ce travelling a la même visée que le pilotage.
-    const q=s(3.482,2.122);
+    const q=ease((burn-3.482)/2.122);
     pose.fly=1;boss.root.visible=true;
     placeBoss(0,y+1.022+9.736*(1-q),z-79-54*(1-q),9.01,PI);
     boss.root.rotation.x=1.153;
@@ -520,26 +589,35 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
    }else if(u<4.377){
     hideAmber=false;cab.root.visible=true;cab.root.position.set(0,0,0);
     const eye=s(1.912,.686),grip=s(2.466,.526),pull=s(3.057,.394),rev=sinArc(3.441,.367);
-    position(p,-.292+.306*grip,.037,.164+.075*pull,PI-.406-.168*eye);
+    position(p,-.292+.37*grip-.143*pull,.037,.164+.134*pull,PI-.406-.168*eye);
+    cab.shade.position.set(p.x,.043,p.z);
+    boss.root.position.x-=3.843*sinArc(1.874,2.503);
+    boss.root.position.y+=1.451*sinArc(1.874,2.503);
     lever=grip*(1-s(3.996,.364));
     cab.lever.rotation.x=lerp(-.538,.961,pull)+.086*rev;
     for(let i=0;i<cab.gauges.length;i++)cab.gauges[i].visible=i===0||u>3.226+.106*i;
     cab.needles.forEach((g,i)=>g.rotation.z=1.23-i*.173-2.484*s(3.221+i*.115,.361)+.04*sin(73*u+i));
     cab.bulbs.forEach((g,i)=>g.visible=u>3.431&&sin(u*27+i)>.1);
     const h=s(1.934,1.297),j=s(3.393,.903);
-    shot(1.498+.307*h-.514*j,2.163-.289*h+.096*j,2.503-.811*h+.308*j,.335+.393*h-.341*j,1.281,-.479,55-h*8+9*j)
+    // Le poste s'éclaire à mesure que l'aiguille atteint la zone rouge.
+    magicLight.position.set(.717,1.81,-.368);
+    magicLight.color.setHex(pull>.6?0xff8445:0x79d9ff);
+    magicLight.intensity=.33+1.997*pull+.367*rev;
+    const narrow=unit((1.472-camera.aspect)/.92);
+    shot(1.296+.321*h-.468*j,2.048-.261*h+.212*j,2.843-.697*h+.576*j+.789*narrow,
+      .277+.32*h-.306*j,1.314,-.386,55-h*6+8*j)
    }else{
     // Éjection par le hublot supérieur. La fusée n'accélère qu'une fois
     // Amber hors du sillage des trois tuyères.
-    const hatch=s(4.352,.301)*(1-s(5.827,.347)),jump=s(4.717,1.693);
+    const hatch=s(4.369,.298)*(1-s(5.821,.352)),jump=s(5.022,1.385);
     const wake=s(8.422,1.246),fling=s(9.531,1.078);
-    const y=1.049+.375*jump+3.239*sinArc(4.718,2.086)+.605*sinArc(6.83,2.568);
+    const y=1.049-1.962*(1-s(4.567,.597))+.375*jump+3.239*sinArc(4.951,1.879)+.605*sinArc(6.83,2.568);
     position(p,-5.593*jump*(1-home),y*(1-fling)+2.214*sin(fling*PI)-7.2*home,
-     -2.732+1.519*jump+3.984*fling-19.771*home,.401+PI*home);
-    p.grounded=false;flightPose=jump;hideAmber=u<4.819;
+     -rocket.portY+1.451*jump+3.984*fling-19.771*home,.401*jump+PI*home);
+    p.grounded=false;flightPose=jump;hideAmber=false;
     if(u<8.419){
      shipPlace(0,0,-18.151*go*go,1,1.744+2.119*s(5.962,.72),.102*sinArc(6.07,1.418));
-     rocket.hatch.rotation.y=-1.933*hatch
+     rocket.hatch.rotation.y=-2.153*hatch;rocket.lock.visible=hatch<.05
     }
     if(u<6.372){
      const q=s(4.377,1.995);
@@ -581,10 +659,7 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
    return
   }
   if(m==='win'){
-   const k=s(0,4.813);boss.root.visible=false;
-   position(p,0,-7.2-2.619*k,-17,.401-PI*(1-s(0,.883))+.246*sin(u));p.grounded=false;
-   flightPose=1-.28*k;shot(1.645+1.568*k,p.y+2.858+.713*k,-11.973+1.227*k,0,p.y+.196,-18.436,52-7*k);
-   if(u<2.979)sparks.bit(p.x+.466*sin(54*t),p.y+1.05,p.z,0xffeaaa,.726*cos(20*t),2.581,2.677,.096,.686,.387);
+   delivery(p,u);
    return
   }
   if(m==='lose'){
@@ -628,7 +703,7 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
   root.visible=true;
   const m=f.movie,fl=f.stage==='flight',combat=!m&&f.phase>0&&f.phase<4;
   hideAmber=false;sigil=null;magicLight.intensity=lever=flightPose=0;
-  cab.root.visible=rocket.root.visible=anchor.visible=blast.visible=sphere.visible=fireball.visible=false;
+  parcel.root.visible=cab.root.visible=rocket.root.visible=anchor.visible=blast.visible=sphere.visible=fireball.visible=false;
   for(const g of fronts)g.visible=false;
   boss.root.visible=f.stage!=='launch';
   placeBoss(f.x,f.y,f.z,f.size,f.face);
@@ -696,6 +771,7 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
    if(m==='pipe')p.sportFace=u<2.39?'joy':'look';
    if(m==='lift')p.sportFace=u<2.36?'look':u<3.41?'fall':u<6.12?'jump':u<7.027?'look':u<7.897?'wink':u<10.92?'jump':'joy';
    if(m==='ring'||m==='join')p.sportFace=u<6.332?'jump':u<6.923?'look':m==='ring'?'joy':'mad';
+   if(m==='launch')p.sportFace=u<.36?'look':u<1.244?'jump':'mad';
    if(m==='flee')p.sportFace=u<2.91?'hit':u<4.481?'jump':'mad';
    if(m==='turbo')p.sportFace=u<2.763?'look':u<4.55?'mad':u<8.48?'jump':u<10.956?'fall':'joy';
    if(m==='win')p.sportFace=u<1.58?'wink':'joy';
@@ -754,12 +830,49 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
    if(lead)h.scale.multiplyScalar(1+(.256*charge+.722*frappe)*(fp?.49:1))
   }
  }
+ function boardPose(avatar,u){
+  const s=(a,d)=>ease((u-a)/d),bend=s(.673,.865),tuck=s(.41,.598),slide=s(1.304,.79);
+  const {body,head,feet,hands}=avatar;
+  body.position.y=lerp(body.position.y,.9,tuck);
+  body.rotation.x=.248*sin(PI*s(.035,.39))+bend*PI*.5;
+  body.rotation.z+=.105*sin(PI*slide)*sin(11*u);
+  head.rotation.x-=.341*s(.088,.298)*(1-s(.846,.49));
+  head.rotation.y*=1-tuck;
+  for(let i=0;i<2;i++){
+   const h=hands[i],foot=feet[i],side=i?1:-1;
+   const hold=s(.665+i*.052,.381)*(1-s(1.503+i*.088,.373));
+   const kick=side*sin((u-.524)*11.8)*tuck*(1-slide);
+   h.position.x=lerp(h.position.x,side*.403,tuck);
+   h.position.z+=.186*tuck;
+   if(hold){
+    v.set(-side*.485,rocket.portY-.602,rocket.portZ+.162);
+    rocket.root.localToWorld(v);
+    h.position.lerp(body.worldToLocal(v),hold);
+    h.rotation.x-=hold*.672
+   }
+   foot.position.y=lerp(foot.position.y,-.756+.116*kick,tuck);
+   foot.position.z=lerp(foot.position.z,.018+.165*kick,tuck);
+   foot.rotation.x=lerp(foot.rotation.x,-.32+kick*.578,tuck)
+  }
+ }
  function hands(avatar,p,time,fp){
   if(!halos.length)for(const h of [...avatar.hands,...avatar.fpsHands])halos.push(aura(h));
   if(!ready||hideAmber||flightPose||f.stage==='flight'||cab.root.visible||f.returning||f.blink||p.y<-.14||f.movie==='lift'||f.movie==='launch'||f.movie==='turbo'||f.movie==='win'){
    avatar.shade.visible=false;avatar.soles.forEach(o=>o.visible=false)
   }
   if(hideAmber){avatar.root.visible=false;avatar.eyeHands.visible=false}
+  else if(f.movie==='launch')boardPose(avatar,f.u);
+  else if(f.movie==='turbo'&&f.u>=4.377&&f.u<5.455){
+   const emerge=1-ease((f.u-4.982)/.473);
+   for(const [i,h] of avatar.hands.entries()){
+    const s=i?1:-1;
+    h.position.x=lerp(h.position.x,s*.419,emerge);
+    h.position.z=lerp(h.position.z,.116,emerge);
+    const grip=ease((f.u-4.568)/.254)*(1-ease((f.u-4.926)/.197));
+    v.set(s*.485,rocket.portY-.602,rocket.portZ+.162);
+    rocket.root.localToWorld(v);h.position.lerp(h.parent.worldToLocal(v),grip)
+   }
+  }
   // En plongée sur la cible les chaussures de la vue subjective
   // masqueraient le crâne. Conserver les mains de visée uniquement.
   if(fp&&(f.blink||f.returning||f.head&&p.y>4.36)){
@@ -806,9 +919,13 @@ function AmberDernierService(T,scene,camera,quest,audio,hooks,returnHome){
    avatar.body.rotation.z+=flightPose*.465*cos(t*2.86);
    if(f.movie==='turbo'&&f.u<12.678)avatar.body.rotation.x+=PI*2*ease((f.u-9.663)/1.56);
    if(f.movie==='win'){
-    avatar.head.rotation.z+=.151*sin(3*f.u);
-    avatar.hands[0].position.y+=.61+.221*sin(7*f.u);
-    avatar.hands[0].rotation.z+=sin(7*f.u)*.363
+    const wave=ease((f.u-2.086)/.493),reach=ease((f.u-.86)/.581)*(1-ease((f.u-2.131)/.588));
+    avatar.head.rotation.z+=.138*sin(3*f.u);
+    avatar.head.rotation.y+=.367*reach;
+    avatar.hands[1].position.x+=.294*reach;
+    avatar.hands[1].position.y+=.252*reach;
+    avatar.hands[0].position.y+=wave*(.612+.206*sin(7*f.u));
+    avatar.hands[0].rotation.z+=wave*sin(7*f.u)*.363
    }
    for(let i=0;i<2;i++){
     const a=avatar.hands[i];a.position.x+=(i?1:-1)*.243*flightPose;a.position.y+=flightPose*(.171+.18*sin(6*t+i));

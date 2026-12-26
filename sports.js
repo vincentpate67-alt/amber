@@ -93,6 +93,13 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
      if(hypot(a.x-p.x,a.z-p.z)<1.9)return spare;
    }
  }
+ // Le « ! » et la touche E se réfèrent au même ballon, y compris si
+ // le banc est déplacé ou vu de biais.
+ const landmarks=spares.map(({npc,ball})=>{
+   const f=npc.field;
+   return {id:f.id,label:f.name,at:ball.position,far:109,lift:3.34,
+     sport:{x:f.x,z:Z,project:(out,p,t)=>benchPoint(out,ball.position,f.r,p,t)}}
+ });
  const sound=(k,v=1)=>audio.fx(k,v),$=id=>document.getElementById(id);
  const message=$('sportWin'),pin=$('sportE'),meter=$('sportPower'),fill=$('sportFill');
  const vector=new T.Vector3(),local=new T.Vector3(),point=new T.Vector3();
@@ -304,7 +311,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    s.dunk=dunkable(p);s.shot.blind=!s.aimed&&!s.dunk;s.shot.fromEye=B&&s.first;
    s.aimed=false;
    s.shotPose=B?.43:.34;s.power=power;charge=0;
-   stat.count(f.id+'Tries');stat.flush();
+   stat.count(f.id+'Tries');stat.flush();hooks.shot?.(f.id);
    if(s.dunk){
      s.side=p.x>=f.x?1:-1;
      const X=f.x+s.side*rim;
@@ -381,6 +388,7 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    const amount=Math.round(base*tricks.reduce((v,t)=>v*t[1],1));
    const clean=B&&!s.iron&&!s.board&&!s.dunk;
    stat.score(f.id,amount,s.run,s.dunk,clean,points);hooks.earn(amount);
+   hooks.goal?.(s,points,clean,tricks);
    const report=hooks.daily;
    if(report){
     report('source',f.id);
@@ -562,7 +570,10 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    const live=state==='flight',distance=k*(C-b.x);
    const defend=live&&threatening(b,k,distance);
    const inHalf=k*((state==='held'?p.x:b.x)-f.x)>.04;
-   const closing=ready&&inHalf&&!defend&&(state==='held'||state==='loose'||live);
+   // Laisser le temps de lire la première consigne au banc et au milieu
+   // du terrain. Le gardien défend normalement dès le tir ou l'approche.
+   const warmup=!live&&abs((state==='held'?p.x:b.x)-f.x)<3.6&&hooks.learning?.(f.id);
+   const closing=ready&&inHalf&&!warmup&&!defend&&(state==='held'||state==='loose'||live);
    const inReach=ready&&(closing||live);
    s.chasing=false;s.stance=0;
    const move=(x,z,v)=>{
@@ -1012,20 +1023,31 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    extent.value=max(.001,length);
    elapsed.value=t;glow.value=.5-.5*cos(PI*charge);vertices.needsUpdate=arcUV.needsUpdate=true;
  }
+ let eyeView=false;
+ function benchPoint(out,ball,r,p,t){
+   out.copy(ball).applyMatrix4(camera.matrixWorldInverse);
+   const depth=max(.05,-out.z);
+   out.applyMatrix4(camera.projectionMatrix);
+   out.y+=camera.projectionMatrix.elements[5]*r/depth+(32+5*sin(t*4))/innerHeight;
+   if(!eyeView){
+     // Si Amber masque le ballon, remonter les deux repères ensemble.
+     local.set(p.x,p.y+2.18,p.z).project(camera);
+     const gap=abs(out.x-local.x)*camera.aspect;
+     out.y+=max(0,local.y-out.y)*(1-smooth((gap-.2)/.16))
+   }
+   return out
+ }
  function draw(p,t,dt,fp,phone,enabled){
+   eyeView=fp;
    spring(dt);
    const spare=enabled&&nearbyBall(p);
    const get=!!spare||enabled&&canTake(p)&&!s.view&&!charge;
    pin.hidden=!get;
    if(get){
-     point.copy((spare||s.npc).ball.position);
-     point.y+=(spare?.76:.604)+.035*sin(t*4);
-     point.project(camera);
-     if(spare&&!fp){
-       // De face, remonter la touche juste au-dessus du crâne d'Amber.
-       local.set(p.x,p.y+2.18,p.z).project(camera);
-       const gap=abs(point.x-local.x)*camera.aspect;
-       point.y+=max(0,local.y-point.y)*(1-smooth((gap-.2)/.16));
+     if(spare)benchPoint(point,spare.ball.position,spare.npc.field.r,p,t);
+     else{
+       point.copy(s.npc.ball.position);
+       point.y+=.604+.035*sin(t*4);point.project(camera)
      }
      if(point.z>1||point.z< -1)pin.hidden=true;
      pin.style.left=clamp(.5+.5*point.x,.055,.945)*100+'%';pin.style.top=clamp(.5-.5*point.y,.1,.9)*100+'%';
@@ -1044,6 +1066,6 @@ function AmberSports(T,outside,world,camera,fx,audio,stat,avatar,hooks){
    sight(p,t,enabled);
    return get;
  }
- return {players,offer,finish,draw,drop,take,before,tick,posture,updateCam,
+ return {players,landmarks,offer,finish,draw,drop,take,playable,before,tick,posture,updateCam,
    get state(){return s},get active(){return !!s&&s.state!=='offer'},get aiming(){return eye}};
 }

@@ -1,9 +1,9 @@
 'use strict';
 // Durées en secondes, distances en mètres. Jamais de coordonnées de téléportation.
-function AmberStat(warn,adventure,missions,signal=()=>{}){
+function AmberStat(warn,adventure,missions,signal=()=>{},lake=()=>AmberLac.fresh()){
  const key='amber-village-stat', data={
    time:0,distance:0,jump:0,dash:0,earned:0,spent:0,V:0,P:0,C:0,
-   businessCost:0,stations:0,software:0,passive:0,trades:0,invested:0,closed:0,sold:0,automatic:0,winsMarket:0,swims:0,bells:0,
+   businessCost:0,stations:0,software:0,passive:0,trades:0,invested:0,closed:0,sold:0,automatic:0,winsMarket:0,swims:0,baignades:0,bells:0,
    sown:0,waterings:0,harvests:0,gardenCoins:0,seedCost:0,
    keyCost:0,lootCoins:0,casinoCost:0,casinoPay:0,roulette:0,blackjack:0,slots:0,boxes:0,kept:0,
    footTries:0,footWins:0,footCoins:0,footBest:0,steals:0,
@@ -59,6 +59,14 @@ function AmberStat(warn,adventure,missions,signal=()=>{}){
  function sheet(i){
    const d=data;
    switch(i){
+     case 10:{
+       const q=lake();
+       return ['Lac de Fabien','Poissons pêchés',num(q.total),[
+        ['Espèces vues',q.best.filter(Boolean).length+' / '+AmberLac.fish.length],
+        ['Record de poids',q.total?AmberLac.weight(Math.max(...q.best)):'—'],
+        ['Série sans raté',num(q.longest)],['Légendaires',num(q.legend)],
+        ['Prises vendues',num(q.sold)],['Pièces gagnées',num(q.earned)],['Baignades',num(d.baignades)]]]
+     }
      case 9:{
        const q=missions();
        return ['Chez César','Quêtes finies',num(q.total),[

@@ -254,7 +254,14 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
   hooks.still();fx('metalCall');mode='align';age=0;cut=false;oldRung=-1;
   document.body.classList.add('ritual')
  }
- function reset(){
+ let descent=null;
+ function cancelReturn(){
+  if(mode!=='descent')return;
+  descent.finish();mode='';opened=+!!quest.data.keys[5];
+  document.body.classList.remove('ritual');hooks.still()
+ }
+ function reset(lostDoor=-1){
+  cancelReturn();
   document.body.classList.remove('ritual');mode='';age=0;failed=false;saved=quest.unlocked&&quest.data.revealed;
   climb=null;flight=null;departing=false;cut=false;block=release=glance=0;
   world.visible=saved;seal.visible=!saved;
@@ -262,6 +269,11 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
   cupBase.top=saved&&quest.data.wins[5]?1.28:-3;cupBase.bottom=cupBase.top-1.42;
   perfect.visible=quest.data.perfect[5]>0;opened=+!!quest.data.keys[5];
   for(const d of doors)d.turning=false;
+  if(lostDoor>=0){
+   descent??=AmberRetourCle(T,B,hall,quest,camera,audio,hooks);
+   descent.start(lostDoor);mode='descent';hooks.still();
+   document.body.classList.add('ritual')
+  }
  }
  function pulse(x,y,z,c,n,r){
   for(let j=0;j<n;j++){
@@ -353,7 +365,8 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
  }
  function hatch(t,dt,allowed){
   const owns=quest.data.keys[5]>0;
-  if(!owns&&!departing)opened=0;
+  if(mode==='descent'&&descent.ceiling!=null)opened=descent.ceiling;
+  else if(!owns&&!departing)opened=0;
   if(owns&&!flight&&opened<1&&allowed){
    const {yaw,pitch}=hooks.camera();
    flight={start:hall.arthur.model.left.getWorldPosition(V()),age:0,yaw,pitch,cancel:false};
@@ -445,6 +458,8 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
  }
  function tick(t,dt,allowed,p){
   release=max(0,release-dt);
+  // Les cinq portes ordinaires fonctionnent aussi avant le rituel des trophées.
+  if(mode==='descent'&&descent.tick(dt,cut)){cancelReturn();cut=false;age=0}
   if(!quest.unlocked){world.visible=false;seal.visible=true;return}
   if(!mode&&!saved&&allowed&&!failed){hall.refresh();prepare();lastTop=0}
   world.visible=saved||mode==='align';if(!world.visible)return;
@@ -483,9 +498,12 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
    hooks.travel(true,'duel')
   }
  }
- function key(code){if(age>.38&&['Space','Enter'].includes(code))cut=true}
+ function key(code){
+  if((mode==='descent'?descent.canSkip:age>.38)&&['Space','Enter'].includes(code))cut=true
+ }
  const savedCam=V(),savedQ=new T.Quaternion(),homeQ=new T.Quaternion(),defaultLook=new T.Matrix4();
  function view(p,dt){
+  if(mode==='descent')return descent.view();
   const u=age;
   if(glance>0&&flight&&!mode&&!climb){
    const t=flight.age,pull=smooth(t/1.741),k=E(t,.69,1.121);
@@ -555,5 +573,175 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
   if(quest.data.wins[5]&&hypot(p.x-cup.plinth.x,p.z-cup.plinth.z)<1.351)return cup.plinth
  }
  return {get watching(){return glance>0},get busy(){return !!mode},get climbing(){return !!climb||release>0},
-  tick,key,view,near,control,enter,cup,reset,hands}
+  tick,key,view,near,control,enter,cup,reset,hands,cancelReturn}
+}
+
+// Mise en scène uniquement. Le résultat du combat est déjà enregistré par
+// l'aventure. Ni la lecture, ni le passage de la scène ne modifient les clés.
+function AmberRetourCle(T,B,hall,quest,camera,audio,hooks){
+ const {doors,sparks}=hall,{cos,sin,PI,min,max}=Math;
+ const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)};
+ const V=()=>new T.Vector3(),eye=V(),focus=V(),tmp=V(),path=V();
+ const root=B.group(hall.root),carrier=B.group(root),models=[];
+ const plate=document.getElementById('keyFlight'),caption=plate.querySelector('div');
+ const origin=document.getElementById('keyOrigin'),arrival=document.getElementById('keyArrival');
+ const arrow=document.getElementById('keyArrow');
+ const gold=0xffc561,white=0xfff3be,rng=B.rng(7461);
+ const shine=B.pool(carrier,0,0,-.18,2,2,white,.43,true,true);
+ const flare=B.group(carrier,0,0,.26);
+ B.star(flare,0,0,0,1.04,0xfffdcc);
+ B.star(flare,0,0,.051,.73,0xffffff);
+ const halo=B.ring(carrier,B.mat(white,false),0,0,-.07,1,.021);
+ halo.material=halo.material.clone();
+ halo.material.transparent=true;halo.material.depthWrite=false;
+ const chips=Array.from({length:13},(_,j)=>{
+  const o=B.facet(root,B.mat(j%3?gold:AmberGardiens[0].color,false),0,0,0,.135,.275,.101,'gem');
+  const a=j*2.4,v=1.61+rng()*2.2;
+  return {o,vx:cos(a)*v,vz:sin(a)*v,vy:.82+rng()*2.53,spin:3+rng()*11}
+ });
+ let id,from,to,before,after,clock,tail,closeAt,ceiling,sky,spare,opened,quiet;
+ const radial=(out,a,r,y)=>out.set(sin(a)*r,y,-cos(a)*r);
+ const model=j=>models[j]??=B.keyModel(carrier,j);
+ const css=c=>'#'+c.toString(16).padStart(6,'0');
+ function start(j){
+  id=j;sky=id===5;from=doors[id];to=doors[id-1];
+  spare=quest.data.keys[id]>0;opened=!!to&&quest.data.keys[id-1]>1;
+  clock=tail=0;closeAt=to?4.94:spare?3.62:3.16;
+  quiet=!hooks.camera().effects||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.visible=true;
+  before=model(id);after=to&&model(id-1);
+  for(const key of models)if(key)key.visible=false;
+  for(const {o} of chips)o.visible=false;
+  ceiling=sky?1:null;
+  if(from){from.preview=true;from.open=1}
+  if(to){to.preview=opened;to.open=+opened}
+  plate.hidden=false;caption.hidden=true;plate.style.setProperty('--cover',0);
+  plate.style.setProperty('--old',css(AmberGardiens[id].color));
+  plate.style.setProperty('--new',to?css(to.color):'#ffd5be');
+  origin.textContent='Clé '+AmberGardiens[id].gem;
+  arrow.hidden=!to;arrival.textContent=to?'Clé '+AmberGardiens[id-1].gem:'brisée'
+ }
+ function settle(){
+  // Restaurer les herses sous les volets, y compris si on passe en plein vol.
+  for(const d of [from,to])if(d){d.preview=null;d.open=+!!quest.data.keys[d.j]}
+  if(sky)ceiling=+!!quest.data.keys[5];
+  root.visible=false;caption.hidden=true
+ }
+ function finish(){
+  if(root.visible)settle();
+  plate.hidden=true
+ }
+ function shatter(u){
+  for(const {o,vx,vy,vz,spin} of chips){
+   o.visible=u>=0&&u<.91;
+   if(!o.visible)continue;
+   o.position.set(path.x+vx*u,path.y+vy*u-7.3*u*u,path.z+vz*u);
+   o.rotation.set(u*spin,spin*.87,u*spin*.61);
+   const s=1-ease((u-.35)/.56);o.scale.set(.135*s,.275*s,.101*s)
+  }
+ }
+ function tick(dt,skip){
+  const prev=clock;
+  if(skip&&clock<closeAt)closeAt=clock;
+  clock+=dt;
+  const u=min(clock,closeAt),cross=n=>prev<n&&u>=n;
+  const t=(at,d)=>ease((u-at)/d);
+  const wipe=clock-closeAt;
+  if(wipe>=0){
+   plate.style.setProperty('--cover',String(ease(wipe/.233)*(1-ease((wipe-.36)/.3))));
+   if(wipe>=.233&&root.visible)settle();
+   return wipe>=.66
+  }
+  const pull=t(.38,.806),close=t(1.195,.81),reopen=spare?t(2.48,.81):0;
+  if(from)from.preview=u<1.195||spare&&u>=2.48;
+  else{
+   ceiling=1-close+reopen;
+   if(cross(1.195)||spare&&cross(2.48))audio.fx('gate',id)
+  }
+  if(to)to.preview=opened||u>=3.744;
+  const glide=to?t(1.96,1.64):0,bow=sin(PI*glide),turn=to?t(2.57,.412):0;
+  const dock=to?t(3.43,.414):0,breakAt=1.995;
+  const a=sky?to.a:from.a+(to?to.a-from.a:0)*glide;
+  const breath=.069*sin(4.6*u)*pull*(1-dock);
+  // Sortir du sceau avant la fermeture. Le trajet longe le côté intérieur
+  // des arches pour éviter les piliers et les trophées.
+  const radius=11.15-2.37*pull-1.42*bow+1.453*dock;
+  const h=1.94+.23*pull+breath+1.33*bow-.512*dock;
+  if(sky)radial(path,a,(.82*pull)*(1-glide)+(8.78+1.453*dock)*glide,
+   (12.74-2.51*pull)*(1-glide)+h*glide);
+  else radial(path,a,radius,h);
+  const {x,y,z}=path;
+  carrier.position.copy(path);
+  const burst=to?sin(PI*turn):sin(PI*t(breakAt-.128,.278));
+  const size=(.78+.086*sin(PI*pull)+.06*bow)*t(.371,.43)*(1-dock);
+  before.visible=size>0&&(to?turn<.5:u<breakAt);
+  if(after)after.visible=turn>=.5&&size>0;
+  const current=before.visible?before:after;
+  if(current){
+   current.scale.setScalar(size*(1-.76*burst**4));
+   current.rotation.set(.24*(1-pull)+1.23*dock,(pull-1)*PI*1.666+PI*2*turn,
+    -.344*pull+.085*sin(3.79*u)+.62*bow+.96*dock,'YXZ')
+  }
+  const visible=before.visible||after?.visible;
+  shine.visible=!!visible;
+  shine.scale.setScalar(3.07*size*(1+.162*sin(u*6)));
+  flare.visible=burst>.004;flare.scale.setScalar(.954*burst);flare.rotation.z=turn*PI+u*.653;
+  const wave=t(to?2.74:breakAt,.43);
+  halo.visible=wave>0&&wave<1;halo.scale.setScalar(.26+.995*wave);
+  halo.material.opacity=1-wave*wave;
+  if(!to)shatter(u-breakAt);
+  if(cross(.422)){
+   audio.fx('sparkLock');
+   sparks.burst(x,y,z,AmberGardiens[id].color,22,2.1)
+  }
+  if(cross(.943))audio.fx('keyFall',id);
+  if(cross(1.988)){
+   audio.fx('gardenLatch');
+   if(from)sparks.burst(from.x,.21,from.z,from.color,21,2.756);
+   else sparks.burst(0,12.035,0,0xaefbff,20,2.5);
+   if(!to){audio.fx('shatter');sparks.burst(x,y,z,0x66edaa,43,3.54);caption.hidden=false}
+   else audio.fx('counterWind')
+  }
+  if(to&&cross(2.776)){
+   sparks.burst(x,y,z,to.color,34,2.649);audio.fx('keyMade',to.j);caption.hidden=false
+  }
+  if(to&&cross(3.742)){
+   audio.fx('sparkLock');sparks.burst(x,y,z,to.color,35,3.193)
+  }
+  if(to&&cross(4.538))audio.fx('gardenLatch');
+  if(visible&&(tail-=dt)<=0){
+   const c=turn>=.5?to.color:AmberGardiens[id].color;
+   for(let j=0;j<3;j++){
+    const r=.156+.255*rng(),v=u*8.116+2.094*j;
+    sparks.bit(x+r*sin(v),y+r*cos(v),z+.113*sin(v+.6),j?c:white,rng()-.5,.37+rng()*.49,
+     rng()-.5,.038+.057*rng(),.357+.231*rng(),1.968,1.4)
+   }
+   tail=.024
+  }
+  return false
+ }
+ function view(){
+  const u=min(clock,closeAt);
+  if(clock-closeAt>=.285)return false;
+  const move=to?ease((u-1.903)/1.753):0,sweep=sin(PI*move),approach=ease((u-.07)/1.37),wide=max(0,1-camera.aspect);
+  const base=sky?to.a:from.a;
+  const a=base+(to&&!sky?(to.a-base)*move:0);
+  const k=quiet?0:1;
+  radial(eye,a+.086*k*cos(PI*move),4.082+.429*k*approach-.905*sweep-.921*wide,2.49+.79*sweep);
+  radial(focus,a,10.06-2.035*sweep,2.061+1.255*sweep);
+  if(sky){
+   // La sixième serrure se trouve dans le plafond, en avant de l'échelle.
+   eye.lerp(tmp.set(-.98+1.18*approach,5.168-.287*approach,-2.602-3.056*sweep),1-move);
+   focus.lerp(tmp.set(.484*approach,12.03-.867*approach,0),1-move);
+   eye.z-=2.34*sweep
+  }
+  camera.position.copy(eye);
+  if(k&&u>=2&&u<=2.31)camera.position.y+=.051*sin(75*u)*Math.exp(-14*(u-2));
+  camera.lookAt(focus);
+  camera.fov=52.8+wide*25+3.4*sweep+3.2*(1-approach);
+  camera.updateProjectionMatrix();
+  carrier.quaternion.copy(camera.quaternion);
+  return true
+ }
+ return {start,tick,view,finish,get canSkip(){return clock>.49},get ceiling(){return ceiling}}
 }

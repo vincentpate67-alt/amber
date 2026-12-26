@@ -47,10 +47,19 @@ body.photographie :is(header,#handset,#touchUI) *{pointer-events:none!important}
 #epreuve canvas{display:block;width:100%;margin-bottom:5px;max-height:32dvh;object-fit:contain}
 #epreuve.short canvas{display:none}
 @keyframes epreuve{0%{transform:translateY(60%) rotate(-7deg);opacity:0}100%{transform:rotate(4deg);opacity:1}}
-#photoLarge{background:#170f26df;z-index:94;cursor:zoom-out;display:grid;place-items:center}
-#photoLarge img{max-width:94vw;max-height:88dvh;box-shadow:0 12px 48px #0e0b26;image-rendering:pixelated}
-#photoLarge span{position:absolute;bottom:1.3dvh;text-align:center;font:clamp(16px,2.4vmin,22px) var(--ui);padding:3px 14px;
- color:#fff5d5;background:#252340;box-shadow:0 3px #162035,inset 0 2px #726288;border-radius:5px}
+#photoLarge{--rail:clamp(54px,9dvh,75px);max-width:100%;max-height:100%;background:#170f26ed;z-index:94;overflow:hidden}
+#photoLarge::backdrop{background:none}
+#photoLarge .photoRetour{width:100%;height:100%;padding:8px 8px var(--rail);cursor:zoom-out;touch-action:none}
+#photoLarge .photoRetour:is(:hover,:active){transform:none;filter:none}
+#photoLarge .photoRetour:focus-visible{outline:none}
+#photoLarge img{max-width:100%;max-height:100%;box-shadow:0 10px 40px #0e0b26;image-rendering:pixelated}
+.photoRail{position:absolute;bottom:0;inset-inline:0;margin:auto;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);
+ height:var(--rail);font:clamp(19px,2.7vmin,26px)/1 var(--ui);color:#fff3d4;text-align:center;pointer-events:none}
+.photoRail strong,.photoRail small{display:block;font-weight:400}
+.photoRail small{font-size:.77em;color:#d5c6e7;margin-top:3px}
+.photoRail button{pointer-events:auto;font:18px/1 sans-serif;min-width:42px;height:36px;border-radius:7px;
+ background:#58dbc4;color:#292241;box-shadow:inset 0 3px #abffe4,0 4px #23746f,0 6px #140b23}
+.photoRail button:is(:hover,:focus-visible){background:#ffd45e;box-shadow:inset 0 3px #fff3ae,0 4px #cc7344}
 @media (max-width:655px){#viseur .guidePhoto{max-width:min(94vw,360px)}#viseur .guidePhoto b{display:none}#viseur .coinsCadre{inset:26% 16%}}
 @media (prefers-reduced-motion:reduce){#obturateur.expose,#epreuve{animation:none}}
 @media(max-aspect-ratio:3/2){

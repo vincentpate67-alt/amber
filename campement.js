@@ -1,7 +1,7 @@
 'use strict';
 // L'abri occupe la trouée au sud de la place. Tous les objets de la clairière
 // utilisent le même plan de sol et la même grille de collision que le village.
-function AmberCampement(T,scene,world,audio,fx,benches,daily){
+function AmberCampement(T,scene,world,audio,fx,benches,daily,newRadio){
  const art=AntoineArt(T),{g,b,dot,gem,mesh,cyl,line,arc,glow,bake,shadow}=art;
  const {PI,sin,cos,min,max,hypot}=Math,H=.34,tx=2.06,tz=32.51,front=30.64;
  const root=g(scene,0,H),fixed=g(root),tent=g(fixed,tx,0,tz);
@@ -234,9 +234,112 @@ function AmberCampement(T,scene,world,audio,fx,benches,daily){
  b(layers[6],wood,tx,3.57,tz,4.97,.242,4.53);b(layers[6],snow,tx,3.766,tz,5.15,.202,4.72);
  for(let k=-2;k<=2;k++)dot(layers[6],lit,tx+k,3.504,front-.53,.073);
  bake(fixed);layers.forEach(bake);
+ // Trois médaillons réutilisables. Le dessin ne change que lorsque le lot
+ // ou le statut d'une quête change, y compris au retour d'un intérieur.
+ const notice=g(root,-4.88,0,30.655,PI+.235);
+ const frame=g(notice);
+ wall(-4.88,30.655,1.08,.069,2.52,'wood',.235);
+ for(const side of [-1,1]){
+   b(frame,bark,side*1.034,1.21,0,.108,2.4,.108);
+   b(frame,grain,side*1.034,2.284,.034,.14,.08,.14);
+   b(frame,snow,side*1.034,2.528,0,.239,.132,.231)
+ }
+ b(frame,wood,0,2.35,0,2.43,.178,.156);
+ b(frame,snow,0,2.465,0,2.49,.119,.206);
+ for(let k=0;k<8;k++)dot(frame,snow,-1.118+k*.317,2.49,-.007,.176,.059+.014*cos(k),.111);
+ const seals=[];
+ for(let i=0;i<3;i++){
+   const x=(i-1)*.656,pendant=g(notice,x,2.285,.123);
+   arc(frame,rope,x,2.275,.114,.065,.016);
+   const medal=g(pendant,0,-.389,.003);
+   b(medal,bark,0,0,0,.592,.584,.082);b(medal,grain,0,0,.043,.562,.554,.044);
+   b(medal,snow,0,.273,.017,.594,.066,.136);
+   bake(medal);
+   const tag=document.createElement('canvas');tag.width=tag.height=20;
+   const texture=new T.CanvasTexture(tag);
+   texture.colorSpace=T.SRGBColorSpace;texture.magFilter=T.NearestFilter;texture.minFilter=T.NearestFilter;texture.generateMipmaps=false;
+   const mt=new T.MeshBasicMaterial({map:texture});
+   mesh(pendant,new T.PlaneGeometry(.486,.486),mt,0,-.392,.075);
+   const bead=gem(pendant,glow(0xffcf54),0,-.733,.023,.059,.091,.044);
+   seals.push({tag,texture,pendant,bead,previous:'',swing:0})
+ }
+ bake(frame);
+ const dialLight=dot(root,lit,-5.012,1.115,30.082,.041);
+ let version=-1;
+ function tokens(t,dt){
+   const dirty=version!==daily.serial;version=daily.serial;
+   for(let i=0;i<3;i++){
+     const badge=seals[i];
+     if(dirty){
+       const row=daily.data.rows[i],q=row&&CarnetCesar.byCode.get(row.code);
+       const done=q&&row.n>=q.goal,value=done?'check':q?.zone||'carnet',id=value+'_'+q?.code;
+       if(id!==badge.previous){
+         badge.swing=badge.previous?1:0;badge.previous=id;badge.bead.visible=!!done;
+         CesarPixels.canvas(badge.tag,value);
+         const ctx=badge.tag.getContext('2d');
+         ctx.globalCompositeOperation='destination-over';
+         ctx.fillStyle=done?'#aaf191':q?CesarPixels.pale[q.tier]:'#f9dfa6';ctx.fillRect(0,0,20,20);
+         badge.texture.needsUpdate=true
+       }
+     }
+     badge.swing=max(0,badge.swing-1.25*dt);
+     badge.pendant.rotation.z=.049*sin(t*2.7+.66*i)+.23*badge.swing*sin(badge.swing*PI*3);
+     badge.pendant.rotation.x=.066*sin(t*2+.63*i)+.21*badge.swing
+   }
+ }
+ // Parcourir les emplacements du tableau, même si une quête se
+ // termine entre deux écoutes. Un nouveau lot repart à gauche.
+ const receiver=new T.Vector3(-4.74,H+1.96,30.2);
+ const waves=g(root,-4.74,1.311,30.2,PI+.37);
+ const pulses=[0,1,2].map(j=>arc(waves,lit,0,0,0,.21,.019,PI*.55));
+ const radioSlot={garden:true,kind:'radio',x:-4.74,z:30.2,lift:H+2.335};
+ let voice=null,lastTune=-100,nextQuest=0,lot=-1;
+ function announcement(){
+   const rows=daily.data.rows;
+   if(!rows.length)return 'Demande tes trois quêtes à César, près de la tente !';
+   if(lot!==daily.batch){lot=daily.batch;nextQuest=0}
+   for(let j=0;j<rows.length;j++){
+     const row=rows[nextQuest];
+     nextQuest=(nextQuest+1)%rows.length;
+     const goal=CarnetCesar.byCode.get(row.code);
+     if(row.n>=goal.goal)continue;
+     const progress=goal.goal>1?' · '+Math.floor(row.n)+'/'+goal.goal:'';
+     return goal.label+progress+' · +'+goal.pay+' pièces'
+   }
+   return 'Trois quêtes terminées ! Bravo, Amber !'
+ }
+ function radioNear(p){
+   if(!p.grounded||p.smash||p.chair||Math.abs(p.y-H)>1.21)return false;
+   const d=hypot(p.x+4.74,p.z-30.2);
+   return d<2.07&&(!chairNear(p)||d+.03<hypot(p.x-chairX,p.z-chairZ))
+ }
+ function listen(){
+   if(lastTime-lastTune<.53)return true;
+   voice??=newRadio();
+   voice.say(announcement());
+   lastTune=lastTime;audio.fx('dial');
+   return true
+ }
+ let lastTime=0;
+ function broadcast(p,t,dt,quiet){
+   lastTime=t;
+   if(quiet||hypot(p.x+4.74,p.z-30.2)>5.7)hush();
+   if(voice?.active)voice.tick(dt,receiver);
+   const age=t-lastTune;
+   const live=!!voice?.active;
+   dialLight.visible=live&&sin(t*16)>-.41;
+   waves.visible=live;
+   if(live)for(const [k,pulse] of pulses.entries()){
+     const u=(age*1.013+k/3)%1;
+     pulse.rotation.z=.22*PI;
+     pulse.scale.setScalar((.092+.37*u)*Math.sqrt(sin(PI*u)))
+   }
+ }
+ function hush(){voice?.clear();waves.visible=dialLight.visible=false}
  const table=wall(-3.85,32.45,.594,.584,.04);
  let previous=-1,raised=0,lastOpen=-1;
- function tick(p,t,dt,open,title){
+ function tick(p,t,dt,open,title,quiet){
+   broadcast(p,t,dt,title||quiet);
    const level=daily.level();
    if(previous!==level){
     for(let j=0;j<layers.length;j++)layers[j].visible=j<level;
@@ -248,6 +351,7 @@ function AmberCampement(T,scene,world,audio,fx,benches,daily){
    const d=hypot(p.x,p.z-31);
    root.visible=d<43&&!title;
    if(!root.visible)return;
+   tokens(t,dt);
    if(lastOpen!==open){lastOpen=open;setOpen(open)}
    if(raised>0&&level){
     raised=max(0,raised-dt*1.8);
@@ -274,5 +378,5 @@ function AmberCampement(T,scene,world,audio,fx,benches,daily){
    if(d<9.5&&t>crackle){crackle=t+.46+Math.random()*1.34;audio.fx('tison',1-d/10)}
  }
  function chairNear(p){return p.grounded&&hypot(p.x-chairX,p.z-chairZ)<1.76&&p.y<1.37}
- return {art,tx,front,H,root,seat,tick,chairNear,sit:p=>benches.use(p,seat)}
+ return {art,tx,front,H,root,seat,tick,get listening(){return !!voice?.active},radioSlot,radioNear,listen,hush,chairNear,sit:p=>benches.use(p,seat)}
 }

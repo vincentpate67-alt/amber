@@ -93,7 +93,7 @@ function SnowSounds(config){
  let ac,main,fx,amb,air,snow,cloth,airFilter,noise,grain,tickAt=0,nextGust=0,nextBranch=0,nextCabin=0;
  let nextOwl=0,lastFoot=0,lastUi=0,oldLow=false,oldIdle=0,oldCD=0,oldSlide=false,oldWall=false;
  let awake=false,lastView=false,fullCharge=false,lastBabble=-5,woundUp=false;
- let baby,chimes,spindle,purr;
+ let baby,chimes,spindle,purr,score;
  const pick=(a,b)=>a+(b-a)*random(),lim=(v,a,b)=>max(a,min(v,b));
  const bus=(output,vol=1)=>{const a=ac.createGain();a.gain.value=vol;a.connect(output);return a};
  function volume(){
@@ -103,7 +103,7 @@ function SnowSounds(config){
    fx.gain.setTargetAtTime(config.foley/100,now,.024);
    baby.gain.setTargetAtTime((config.voice??46)/100,now,.024);
    amb.gain.setTargetAtTime(config.ambience/100,now,.04);
-   chimes.gain.setTargetAtTime(inTitle?(config.music??60)*.01:0,now,.04);
+   chimes.gain.setTargetAtTime(inTitle?(config.score??55)*.01:0,now,.04);
    if(config.mute){tension(0);wheelMotion(0)}
  }
  function loop(frequency,type,src){
@@ -118,6 +118,7 @@ function SnowSounds(config){
      ac=new (window.AudioContext||window.webkitAudioContext)();
      const limit=ac.createDynamicsCompressor();limit.threshold.value=-11;limit.ratio.value=5;limit.attack.value=.004;limit.release.value=.15;limit.connect(ac.destination);
      main=bus(limit,0);fx=bus(main);amb=bus(main);baby=bus(main);chimes=bus(main,0);
+     score=AmberPartition(ac,main,config);
      function table(sampleRate){
        const a=ac.createBuffer(1,sampleRate*4,sampleRate),d=a.getChannelData(0);
        for(let j=0;j<d.length;j++)d[j]=Math.round((random()*2-1)*62)/62;
@@ -216,7 +217,7 @@ function SnowSounds(config){
  function musicBox(t,visible){
    if(inTitle!==visible){
      inTitle=visible;bellIndex=0;bellAt=t+.06;
-     chimes.gain.setTargetAtTime(visible?(config.music??60)*.01:0,t,visible?.09:.036);
+     chimes.gain.setTargetAtTime(visible?(config.score??55)*.01:0,t,visible?.09:.036);
    }
    if(!visible||t<bellAt)return;
    const [time,freq,pan]=bells[bellIndex],a=pick(.036,.054);
@@ -599,6 +600,12 @@ function SnowSounds(config){
     case 'poolStroke':
       rush(.247,.043,2050,781,.013,.21*v,fx,.06,'bandpass');
       tone(257*r,486*r,.094,.021,'sine',.065,.22*v);tone(494*r,736*r,.056,.014,'sine',.136,-.17*v);break;
+    case 'dial':
+      rush(.022,.102,2084,491);
+      tone(352*r,185,.052,.045,'triangle',0);
+      rush(.184,.046,1289,3189,.012,0,fx,.033,'bandpass');
+      tone(1204*r,777,.093,.017,'sine',.045);
+      rush(.021,.071,2640,998,.161);break;
     case 'wallBell':
       rush(.049,.123,3150,1406);for(let i=0;i<3;i++)crystal([698,1046,1396][i],.091-i*.018,.19*i-.17,i*.038);break;
     case 'pcBoot':
@@ -632,6 +639,89 @@ function SnowSounds(config){
       crystal(1318,.026,-.23,.42);crystal(987,.041,.092,.73);break;
     case 'starMeet':
       rush(.14,.059,4250,1290);crystal(988,.059,-.17);crystal(1319,.041,0,.089);break;
+    case 'lacPlume':
+      for(let i=0;i<2;i++){
+       const f=(i?303:374)*r,a=i?.246:0,b=(i?.044:.059)*v;
+       tone(f,f*.66,.142,b,'triangle',a,p,amb,.034);
+       tone(f*2.03,f*1.324,.099,b*.54,'triangle',a+.009,p,amb,.024);
+       rush(.132,b*.673,1716,602,a+.017,p,amb,.021,'bandpass')
+      }
+      break;
+    case 'lacRatelle':
+      rush(.169,.071,v?1766:661,v?701:2246,0,p,fx,.044,'bandpass');
+      tone(v?211:168,v?95:121,.084,.093,'triangle',v?.131:0,p);
+      tone(1433*r,1077,.139,.028,'sine',v?.162:.041,p);break;
+    case 'lacBulle':
+      for(let i=0;i<3;i++){
+       const f=(369+118*i)*r;
+       tone(f,f*1.87,.065,.044*v,'sine',i*.123,p,fx,.008)
+      }break;
+    case 'lacChoix':
+      // Un cran du sélecteur, suivi d’une bulle qui monte avec la gamme.
+      rush(.041,.045,3560,1220,0,p,fx,.002,'bandpass');
+      tone(320+v*63,514+v*87,.073,.052,'sine',.018,p);break;
+    case 'lacEquipe':
+      tone(180*r,115,.108,.073,'triangle',0,-.07);
+      for(let j=0;j<3;j++)rush(.036,.054,5380,1520,.046+j*.043,.15,fx,.003,'bandpass');
+      break;
+    case 'lacAchat':
+      tone(154,309,.208,.078,'sine',0);
+      rush(.277,.093,870,4900,.02,0,fx,.068);
+      for(let j=0;j<5;j++){
+       tone(320+107*j,649+j*146,.076,.056,'triangle',.079+j*.048,(j-2)*.24);
+       rush(.041,.056,4858,2154,.068+j*.049,.08,fx,.003,'bandpass')
+      }
+      crystal(1170+v*80,.08,.2,.39);break;
+    case 'lacCourant':
+      rush(1.97,.085*v,1514*r,723,0,p,amb,.622);
+      rush(1.54,.064*v,4410,1614,.178,p,amb,.487,'bandpass');break;
+    case 'lacChat':
+      tone(459*r,677,.157,.058,'triangle',0,p,amb,.036);
+      tone(661*r,368,.446,.057,'triangle',.11,p,amb,.042);
+      rush(.255,.041,1566,325,.173,p,amb,.041,'bandpass');break;
+    case 'lacBois':
+      rush(.341,.034,818*r,312,.017,p,amb,.039);
+      tone(147*r,85,.33,.041,'triangle',.053,p,amb,.074);
+      rush(.215,.028,3042,686,.33,p,amb,.064,'bandpass');break;
+    case 'lacBravo':
+      rush(.116,.134*v,2295*r,724,0,p,fx,.004);
+      rush(.097,.114*v,2617,4673,.011,p,fx,.002,'bandpass');
+      tone(287*r,131,.076,.067*v,'triangle',.003,p);break;
+    case 'reelWind':
+      for(let i=0;i<5;i++)rush(.053,.047,3600,1370,.044*i,.06,fx,.004,'bandpass');break;
+    case 'reelOut':
+      rush(.263,.074,3670,492,.021,.12);tone(529,137,.174,.061,'triangle');
+      for(let i=0;i<8;i++)rush(.026,.036,6077,2931,.056+i*.033,.057,fx,.003,'bandpass');
+      break;
+    case 'reelIn':
+      for(let i=0;i<11;i++)tone(453+i*59,222+i*35,.039,.037,'triangle',i*.018,0);
+      rush(.191,.054,620,3687);break;
+    case 'reelSplash':
+      rush(.258,.097,5500,347);tone(179,298,.138,.087,'sine',.02);
+      tone(568,831,.083,.061,'sine',.086);rush(.167,.041,1031,2788,.119,.16);break;
+    case 'reelTick':
+      tone(711,886,.083,.054,'sine');tone(496,666,.095,.044,'sine',.204);break;
+    case 'reelBite':
+      rush(.213,.14,5202,383);tone(212,473,.143,.189,'sine');
+      tone(921,1521,.131,.126,'triangle',.079);tone(1389,1812,.084,.093,'sine',.185);break;
+    case 'fishPrize':{
+      rush(.283,.091,438,3928,0,0,fx,.147);
+      tone(248,510,.182,.098,'triangle',.077);
+      crystal(741+v*87,.073,-.16,.205);
+      if(v>=2){tone(1537,1501,.418,.061,'sine',.312,.18);rush(.371,.047,2317,6175,.173,.1)}
+      if(v===4){crystal(2199,.054,.21,.458);tone(545,1944,.401,.038,'sine',.291)}
+      break
+    }
+    case 'achievement':{
+      // Déclic du fermoir, puis tintement de la médaille sur le canal des bruitages.
+      const rare=v>=4;
+      rush(.07,.058,2430,788,0,.24);
+      tone(187,79,.128,.145,'triangle',0,.19);
+      tone(561,1095,.083,.061,'sine',.032,.22);
+      crystal(1173,.091,.25,.076);tone(1759,1748,.35,.052,'sine',.12,.32);
+      if(rare){rush(.29,.051,920,5864,.033,.08,fx,.17);crystal(2346,.037,.39,.189)}
+      break
+    }
     case 'starCheck':{
       const f=[660,784,880,988,1175][v];
       tone(275,192,.074,.042,'triangle');crystal(f,.048,-.07);crystal(f*1.49,.035,.086,.084);break
@@ -961,7 +1051,7 @@ function SnowSounds(config){
    oldIdle=p.idle;oldCD=p.dashCD;
  }
  function clampNear(x){return lim(x,.12,.95)}
- return {start,volume,letter,wheelMotion,fx:event,tick:update,suspend:()=>{if(ac){tension(0);wheelMotion(0);ac.suspend().catch(()=>{})}}};
+ return {start,volume,letter,wheelMotion,fx:event,tick:update,get score(){return score},suspend:()=>{if(ac){tension(0);wheelMotion(0);ac.suspend().catch(()=>{})}}};
 }
 function SnowFX(T,scene,camera){
  const {sin,cos,random,PI,max,min,abs}=Math, {ground}=SnowMotion;

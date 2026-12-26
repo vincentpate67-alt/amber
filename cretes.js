@@ -32,8 +32,8 @@ function AmberCretes(T,scene,kit){
    }
    const x=side*span,h=height(x);
    // Gares en bois en bout de ligne et piste qui descend sous les sapins.
-   far.add(cone(8,.33),x,(h-5.3)*.5-1,z,12,h-3.3,12,0x89768f);
-   far.add(cone(8,.42),x,h-7.3,z,7.9,4.7,7.4,snow);
+   far.add(cone(8,.33),x,(h-5.3)*.5-1,z,12,h-3.3,side>0?6.26:12,0x89768f);
+   far.add(cone(8,.42),x,h-7.3,z,7.9,4.7,side>0?5.76:7.4,snow);
    box(x,h-2.55,z,6.6,4.9,7.9,wood);box(x,h+.22,z,7.34,.51,8.94,ink);
    box(x,h+.55,z,7.61,.39,9.12,snow);
    for(let k=-2;k<=2;k++)unlit.add(cube,x+k*1.084,h-1.42,z+3.99,.688,1.3,.15,light);

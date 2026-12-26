@@ -212,7 +212,7 @@ function AmberAgences(T,B,K,scene,room,accounts,screens,toys,stock){
   spot('sit','S’asseoir',x-seat.s*.43,z,1.951,2.273,{seat});
   patina(hall,x,.016,z,3.217,5.433,dark,.74)
  }
- let bell=null,swim=null;
+ let bell=null,clapper=null,shower=null,swim=null;
  if(stock){
   sofa(-1,4.783);sofa(1,4.783);
   AmberParquet(T,B,K,scene,hall,accounts,screens,collision,effects,spot);
@@ -259,8 +259,31 @@ function AmberAgences(T,B,K,scene,room,accounts,screens,toys,stock){
   cyl(bell,brass,0,-.158,0,.105,.267,.591,8);
   cyl(bell,gold,0,-.496,0,.393,.608,.592,12);
   cyl(bell,brass,0,-.767,0,.456,.136,.894,12);
-  ball(bell,gold,0,-.376,0,.311,.28,.308);ball(bell,brass,0,-.829,0,.101);
-  bake(bell);spot('bell','Sonner',0,1.691,2.794,1.961);
+  ball(bell,gold,0,-.376,0,.311,.28,.308);bake(bell);
+  clapper=group(bell,0,-.433,0);
+  cyl(clapper,brass,0,-.193,0,.036,.386,1,7);
+  ball(clapper,gold,0,-.433,0,.097);bake(clapper);
+  // Les petits tickets de la corbeille ont les couleurs du parquet.
+  // Une seule géométrie à l'écran, même si on sonne plusieurs fois.
+  const ticket=new T.BoxGeometry(.111,.057,.009);
+  shower=new T.InstancedMesh(ticket,new T.MeshBasicMaterial(),26);
+  shower.frustumCulled=false;shower.visible=false;scene.add(shower);
+  const piece=new T.Object3D();
+  for(let i=0;i<shower.count;i++)shower.setColorAt(i,new T.Color([0xffc246,0xfffcdd,0x68ffd1,0xff8a91][i%4]));
+  shower.wave=age=>{
+   shower.visible=age>=0&&age<1.46;
+   if(!shower.visible)return;
+   for(let j=0;j<shower.count;j++){
+    const a=2.4*j,u=max(0,min(1,(age-(j%4)*.044)/(1.11+.17*cos(j*1.35))));
+    const r=.38+u*(1.13+.39*sin(13.71*j));
+    piece.position.set(r*cos(a),1.96+(3.87+1.15*sin(a*7))*u-(4.55+1.15*sin(a*7))*u*u,1.268+.85*r*sin(a));
+    piece.rotation.set(u*(8+j%9),a+u*5,u*4.18+a);
+    piece.scale.setScalar(min(1,u*19,(1-u)*5));piece.updateMatrix();
+    shower.setMatrixAt(j,piece.matrix)
+   }
+   shower.instanceMatrix.needsUpdate=true
+  };
+  spot('bell','Sonner',0,1.691,2.794,1.961);
   K.bull(desk,.156,1.242,-.589,.649);
   for(const s of [-1,1]){
    const h=group(hall,s*7.001,0,-2.682);
@@ -351,7 +374,12 @@ function AmberAgences(T,B,K,scene,room,accounts,screens,toys,stock){
  let stamp=-1,ding=-4,liveQuote=-1;
  function update(t,p){
   for(const {pad,seat} of pads)pad.position.y=.781-(p.chair===seat?.054*p.rest:0);
-  if(bell)bell.rotation.z=.615*sin((t-ding)*15)*Math.exp(-2.39*(t-ding));
+  if(bell){
+   const age=t-ding;
+   bell.rotation.z=.556*sin(age*15)*Math.exp(-2.39*age);
+   clapper.rotation.z=-.893*sin(age*16.5)*Math.exp(-2.51*age);
+   shower.wave(age)
+  }
   if(floor(t*12)===stamp)return;
   stamp=floor(t*12);
   for(const f of effects)f(t);
@@ -368,7 +396,7 @@ function AmberAgences(T,B,K,scene,room,accounts,screens,toys,stock){
     base.clear();post.last=pc.item;
     if(base.visible){
      if(!models.has(pc.item)){
-      const toy=toys.model(AmberJeux.items[pc.item]);toy.scale.setScalar(.534);
+      const toy=toys.model(AmberJeux.item(pc.item));toy.scale.setScalar(.534);
       toy.position.y=-new T.Box3().setFromObject(toy).min.y;models.set(pc.item,toy)
      }
      base.add(models.get(pc.item))
@@ -377,13 +405,32 @@ function AmberAgences(T,B,K,scene,room,accounts,screens,toys,stock){
    base.rotation.y=.973*t;base.position.y=1.437+.054*sin(t*2.7+i);
    const q=accounts.reserve(i);
    for(const a of rotors)a.rotation.z=t*(pc.item===null?1.87:6.14);
-   if(pc.owned&&pc.item!==null){
+   // Les postes inactifs n'ont besoin d'un nouvel envoi de texture
+   // qu'après une transaction ou au changement d'état de la réserve.
+   const still=!pc.owned?'locked':q.full?'full'+q.amount:pc.item===null?'empty'+q.amount:'';
+   if(still&&post.still===still)continue;
+   post.still=still;
+   if(pc.owned&&q.full){
+    c.fillStyle='#231638';c.fillRect(0,0,256,140);
+    for(let k=0;k<12;k++){
+     const x=17+(k*41)%220,y=9+(k*19)%45;
+     c.fillStyle=k%2?'#875984':'#dd8648';c.fillRect(x-3,y,8,2);c.fillRect(x,y-3,2,8)
+    }
+    for(let s=-1;s<=1;s++)for(let j=0;j<[3,5,2][s+1];j++){
+     const x=128+s*35,y=55-j*9;
+     c.fillStyle='#9f3c34';c.fillRect(x-14,y-4,28,8);
+     c.fillStyle='#ffae35';c.fillRect(x-14,y-5,28,6);
+     c.fillStyle='#ffef94';c.fillRect(x-11,y-6,22,3);c.fillRect(x-9,y-4,4,5)
+    }
+    screens.text(c,'Réserve pleine',128,82,32,'#ffec91','center');
+    screens.text(c,'À encaisser',128,104,19,'#fff3db','center')
+   }else if(pc.owned&&pc.item!==null){
     // Laisser le bas de l'écran à la réserve sans masquer la piste ni la bille.
     if(pc.program<2){
      c.fillStyle=pc.program?'#0e1030':'#2a1b40';c.fillRect(0,0,256,140);
      c.save();c.translate(25,0);c.scale(.804,.804)
     }
-    screens.run(c,pc.program,t,AmberJeux.items[pc.item].color);
+    screens.run(c,pc.program,t,AmberJeux.item(pc.item).color);
     if(pc.program<2)c.restore();
    }else{
     c.fillStyle=pc.owned?'#13428c':'#111d36';c.fillRect(0,0,256,140);
@@ -391,7 +438,7 @@ function AmberAgences(T,B,K,scene,room,accounts,screens,toys,stock){
     screens.text(c,pc.owned?'Déposer un objet':accounts.prices[i]+' pièces',128,79,22,'#bbd4ff','center')
    }
    c.fillStyle='#0a1634dc';c.fillRect(0,113,256,27);
-   screens.text(c,pc.owned?(q.full?'Réserve pleine':q.amount+' pièces'):'Chez Alexandre',128,128,22,'#ffec92','center');screen.map.needsUpdate=true
+   screens.text(c,pc.owned?(q.amount+' pièces'):'Chez Alexandre',128,128,22,'#ffec92','center');screen.map.needsUpdate=true
   }
   liveQuote=quote
  }
@@ -527,7 +574,12 @@ function AmberBassin(T,B,hall,scene,room,collision,K,effects){
   const look=dist<2.1&&inside?Math.atan2(-u,-v):-1.6+.619*sin(.87*t);
   duck.rotation.y+=SnowMotion.angle(look-duck.rotation.y)*(1-Math.exp(-4.3*dt));
   duck.rotation.x=.114*sin(t*3)+.22*sin(29*(t-lastQuack))*max(0,1-(t-lastQuack)*2);
-  duck.rotation.z=.128*sin(3.43*t)
+  const dx=pos.x-dropX,dz=pos.z-dropZ,distWave=hypot(dx,dz);
+  const wake=(t-splash-distWave*.16)*7;
+  const bob=wake>0&&wake<PI*2?sin(wake)*(1-wake/(2*PI))*impact/(1+distWave*.3):0;
+  pos.y+=.36*bob;
+  duck.rotation.z=.128*sin(3.43*t)+.47*bob;
+  duck.rotation.x-=.35*bob
  }
  effects.push(t=>{
   steam.forEach((v,i)=>{
@@ -541,13 +593,19 @@ function AmberBassin(T,B,hall,scene,room,collision,K,effects){
  splashes.forEach(v=>v.visible=false);
  const inPool=p=>ledge(p.x,p.z)<-.213&&p.y<.509;
  let swim=0,wet=false,at=-10,originX=0,originZ=0;
+ let splash=-10,impact=0,fallSpeed=0,dropX=0,dropZ=0;
  const vec=new T.Vector3();
  function before(p,input){
   if(inPool(p)){input.slow=true;input.low=input.dash=input.down=false;p.idle=0}
  }
  function pose(p,t,dt,avatar,audio,fp,hands,stat){
   const inside=inPool(p);
-  if(inside&&!wet){stat.count('swims');audio.fx('gardenWater')}
+  if(inside&&!wet){
+   stat.count('swims');audio.fx('gardenWater');
+   impact=min(1,max(.16,fallSpeed/13));
+   splash=t;dropX=p.x;dropZ=p.z
+  }
+  if(!inside)fallSpeed=max(0,-p.vy||0);
   if(inside!==wet||inside&&p.speed>1&&t-at>.577){
    if(wet)audio.fx('poolStroke',inside?Math.sin(4.52*t):0);
    at=t;originX=p.x;originZ=p.z;
@@ -557,8 +615,12 @@ function AmberBassin(T,B,hall,scene,room,collision,K,effects){
   for(let i=0;i<splashes.length;i++){
    const s=splashes[i];s.visible=a<1;
    if(s.visible){
-    const l=.283+.399*a;s.position.set(originX+l*sin(37*i),y+.433*(1+.37*cos(i))*sin(a*PI),originZ+l*cos(37*i));
-    s.scale.setScalar(.064*(1-a));
+    const splashScale=at===splash?1+impact:1;
+    const l=.283+.399*a*splashScale;
+    const px=originX+l*sin(37*i),pz=originZ+l*cos(37*i);
+    s.position.set(px,y+.433*splashScale*(1+.37*cos(i))*sin(a*PI),pz);
+    s.visible=ledge(px,pz)<.136;
+    s.scale.setScalar(.064*(1-a)*Math.sqrt(splashScale));
    }
   }
   waddle(p,t,dt,inside,audio);
@@ -580,5 +642,5 @@ function AmberBassin(T,B,hall,scene,room,collision,K,effects){
   const limit=-Math.asin(min(.999,max(0,(h-y-.241)/r)));
   return a+weight*max(0,limit-a)
  }
- return {pose,before,inPool,angle,reset(){water.reset();wet=false;swim=0;at=-10}};
+ return {pose,before,inPool,angle,reset(){water.reset();wet=false;swim=0;at=splash=-10;fallSpeed=impact=0}};
 }

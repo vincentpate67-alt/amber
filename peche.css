@@ -1,0 +1,139 @@
+/* Lac de Fabien · couleurs de laiton, émaux bleus et papier crème. */
+#fishing,#rodShop{font:normal 22px/1 Jersey,sans-serif;letter-spacing:.015em;text-shadow:none;color:#27324c;--frame:#272640;--sea:#23608c;--gold:#ffdf75}
+#fishing [hidden],#fishing[hidden],#rodShop[hidden]{display:none!important}
+#fishing{position:fixed;inset:0;pointer-events:none;z-index:23}
+#fishing kbd{font:inherit;background:#fff9de;color:#282b47;display:inline-block;padding:1px 5px 3px;border:2px solid #25203b;box-shadow:inset 0 -3px #ccc3b2;border-radius:6px;min-width:24px;text-shadow:none}
+#lakeCoach,#lakeCast,#lakePrize,#lakeBite,#lakeGone{position:absolute;left:50%;translate:-50% 0;animation:lakePop .291s cubic-bezier(.15,.83,.31,1.26);text-align:center}
+@keyframes lakePop{0%{transform:translateY(53px) scale(.66)}100%{transform:translateY(0) scale(1)}}
+#lakeCoach{top:7%;display:flex;align-items:center;text-align:left;background:#fff6d8;border:3px solid #292742;border-radius:12px;padding:7px 17px 9px 7px;box-shadow:inset 0 -4px #dcb590,0 5px #31273f99;max-width:96vw;width:max-content;gap:12px}
+#lakeCoach strong{font:normal clamp(21px,3.8vh,29px)/.93 Jersey;color:#174878;display:block}
+#lakeCoach span{font-size:clamp(16px,2.77vh,21px)}
+#lakeCoach .finStep{width:39px;height:39px;min-width:39px;text-align:center;border-radius:9px;background:#3575a7;box-shadow:inset 0 -4px #225680,inset 0 3px #68b7dc;border:2px solid #292742;color:white;line-height:34px;font-size:31px}
+#lakeCast{bottom:13%;font-size:22px;min-width:178px;padding:6px 12px 9px;border-radius:10px;background:#282c49;color:#fff4ca;border:3px solid #fff2cc;box-shadow:0 3px #201933;--ink:#69ebe0}
+#lakeCast[data-mode=fail]{--ink:#ff735d}
+#lakeCast[data-mode=hot]{--ink:#ffe17a}
+#lakeCast i{display:block;height:8px;margin-top:3px;background:#13172d;border-radius:4px;overflow:hidden}
+#lakeCast b{display:block;height:100%;background:var(--ink);box-shadow:inset 0 2px #ffffff66}
+#lakeBite{bottom:10%;width:min(644px,89vw);pointer-events:auto;cursor:pointer;padding:9px 15px 11px;background:repeating-linear-gradient(123deg,#264675 0 9px,#23406d 9px 17px);box-shadow:0 0 0 4px #24253f,0 8px #25203ba8,inset 0 -5px #1c3159;border:3px solid #fff3cc;border-radius:14px}
+#lakeBite.scored{pointer-events:none;animation:fishPin .26s ease-out both}
+@keyframes fishPin{35%{transform:scale(1.055)}to{transform:scale(.94)}}
+#reelTrack{position:relative;background:repeating-linear-gradient(135deg,#362437 0 7px,#4c3047 7px 13px);border:3px solid #191a31;outline:2px solid #a3d8e9;box-shadow:0 5px #161938;height:clamp(22px,5vh,38px);border-radius:7px;margin:6px 2px 11px}
+#shoal{position:absolute;inset:0;overflow:hidden}
+#shoal i,.rodZones b{position:absolute;translate:-50% 0;left:50%;height:100%;top:0;box-shadow:inset 0 4px #ffffff61,inset 0 -5px #21204440,inset 1px 0 #2625429e}
+#shoal i:last-child{box-shadow:0 0 8px 1px #ffdb61,inset 0 5px #fff2a1,inset 0 -4px #e69b18}
+#needle{position:absolute;top:-6px;bottom:-6px;width:3px;translate:-50% 0;background:white;box-shadow:0 0 0 2px #1a1b37}
+#needle:before,#needle:after{content:'';position:absolute;left:50%;top:-6px;transform:translateX(-50%);border-top:10px solid white;border-left:7px solid transparent;border-right:7px solid transparent;filter:drop-shadow(0 2px 0 #242542)}
+#needle:after{bottom:-6px;top:auto;transform:translateX(-50%) rotate(180deg)}
+.reelTitle{font-size:clamp(22px,4.2vh,33px);margin:-28px auto 13px;width:max-content;background:var(--gold);border:3px solid #21203a;padding:3px 20px 5px;box-shadow:inset 0 -4px #e69e47;border-radius:10px;transform:rotate(-2deg)}
+.reelHint{color:#fffde8;font-size:clamp(16px,3vh,22px)}
+#lakeGone{bottom:37%;background:#342c47;color:#ffe8b5;padding:6px 18px;font-size:28px;border-radius:10px}
+#lakePrize{bottom:5%;color:white;text-shadow:0 3px #202039;min-width:min(366px,94vw);padding:12px 24px 10px;background:repeating-linear-gradient(124deg,#1d304f 0 11px,#21375a 11px 22px);border-radius:12px;box-shadow:0 0 0 4px var(--frame),0 8px #2219399e,inset 0 -5px #111934;border:3px solid var(--catchColor)}
+#lakePrize .rank{background:var(--catchColor);transform:rotate(-2deg);width:max-content;margin:-29px auto 6px;padding:4px 16px;font-size:clamp(18px,3vh,25px);color:var(--frame);text-shadow:none;border:3px solid var(--frame);border-radius:8px;box-shadow:inset 0 -3px #20152a35}
+.specimen{font-size:clamp(26px,5.3vh,44px);line-height:.98}
+.measure{font-size:clamp(19px,3.38vh,27px);color:var(--gold);margin-top:4px}
+.fishActions{display:flex;justify-content:center;gap:14px;animation:fishButtons .26s .67s backwards}
+@keyframes fishButtons{from{transform:scale(0)}to{transform:scale(1)}}
+#lakePrize button{font:inherit;font-size:clamp(18px,3vh,21px);text-shadow:0 2px #1a1733;color:white;cursor:pointer;pointer-events:auto;background:none;border:0;padding:5px}
+/* Comptoir de Fabien. Mêmes dimensions, papier crème et boutons que la graineterie. */
+#rodShop{position:fixed;inset:0;display:grid;place-items:center;z-index:140;background:#17213969;pointer-events:auto;cursor:auto;touch-action:manipulation}
+#rodShop article{font:400 min(3.92dvh,3.04vw,34px)/1 var(--ui);color:#3d293c;position:relative;width:30.6em;padding:.57em .65em .674em;border:.15em solid #34283f;border-radius:1.04em;
+ background:repeating-linear-gradient(45deg,#217fa1 0 .47em,#20799e .47em .948em);
+ box-shadow:inset 0 .14em #79dbdb,inset 0 -.19em #125980,0 .145em #2e2847,0 .42em #23193359,0 1.04em 1.5em #22162533;
+ animation:tackleOpen .32s cubic-bezier(.15,.83,.31,1.19);isolation:isolate}
+#rodShop.leaving article{animation:tackleClose .19s ease-in both;pointer-events:none}
+@keyframes tackleOpen{from{transform:translateY(25%) scale(.78) rotate(-1.6deg)}}
+@keyframes tackleClose{to{transform:translateY(113vh) scale(.8) rotate(2deg)}}
+#rodShop button{font:inherit;pointer-events:auto;gap:.22em;padding:0;outline-offset:2px;cursor:pointer}
+#rodShop button:disabled{cursor:default;filter:none;transform:none}
+#rodShop button:hover:not(:disabled){filter:brightness(1.05)}
+#rodShop canvas{position:static;inset:auto;display:block;image-rendering:pixelated;pointer-events:none}
+#rodShop .rodTop,#rodShop .rodFoot,#rodShop .rodCash,#rodShop .rodPage,#rodShop .rodSheet,#rodShop .rodData,#rodShop nav b{display:flex;align-items:center}
+#rodShop .rodTop{position:static;color:#fffadd;gap:.33em;margin:0 .2em .46em;text-shadow:0 .105em #174560}
+#rodShop .rodFish{width:1.7em;height:1.5em;filter:drop-shadow(0 2px #194646)}
+#rodShop .rodTop h2{margin:0;font:400 1.48em/1 var(--ui)}
+#rodShop .rodCash{gap:.175em;font-size:1.108em;margin-left:auto;border-radius:1em;padding:.11em .566em .163em .4em;background:#164965;color:#ffe8a6;box-shadow:inset 0 2px #193740,0 2px #4fc4df}
+#rodShop .rodBack{font-size:1.27em;align-self:stretch;width:1.19em;background:#fff2c8;color:#8c3835;border-radius:50%;box-shadow:inset 0 -3px #efa374,0 .087em #125371}
+#rodShop .rodPage{overflow:hidden;position:relative;align-items:stretch;gap:.41em;padding:.8em .46em .51em;border-radius:.47em;background:#fff6d8;box-shadow:inset 0 -4px #dfb785,0 .12em #165976}
+#rodShop .rodPage:before{content:"";position:absolute;inset:0 0 auto;height:.53em;background:repeating-linear-gradient(90deg,#ff775c 0 1.09em,#fff4c9 1.09em 2.18em);box-shadow:inset 0 -3px #97365538,0 2px #dca67044}
+#rodShop nav{position:static;display:grid;grid-template-rows:repeat(5,2.846em);gap:.19em;width:14.42em;height:auto}
+#rodShop nav button{position:relative;display:grid;grid-template-columns:2.41em 1fr auto;min-width:0;gap:.07em;padding:0 .34em 0 .11em;border:2px solid #deb98d;border-radius:.435em;background:#fffcf0;box-shadow:inset 0 -3px #f4ddb0;text-align:left;color:#503145}
+#rodShop nav canvas{width:2.34em;height:2.34em;filter:drop-shadow(0 1px #88584252);transition:transform .19s}
+#rodShop nav span{font-size:1.023em}
+#rodShop nav b{font-weight:400;color:#763d31;gap:.09em}
+#rodShop nav em{font-size:.77em;font-style:normal;color:#176456}
+#rodShop nav .picked{background:#ffdf72;box-shadow:inset 0 3px #fff4aa,inset 0 -4px #ffae3c,0 2px #dc764a;border-color:#a94636;color:#4b2632}
+#rodShop nav .picked canvas{transform:scale(1.1) rotate(-6deg)}
+#rodShop nav .unavailable{background:#e2e0d9;color:#746977;box-shadow:inset 0 3px #f5f2e9,inset 0 -4px #c5bdb8;border-color:#b3aaa4}
+#rodShop nav .unavailable canvas{filter:grayscale(88%) opacity(.72)}
+#rodShop nav .unavailable b{color:#655768}
+#rodShop nav .unavailable svg{filter:grayscale(.82)}
+#rodShop nav .unavailable.picked{background:#e4e6ed;border-color:#4b6884;box-shadow:inset 0 0 0 .077em #ffffff,inset 0 -5px #a5b1c7;color:#423a50}
+#rodShop .rodSheet{flex:1;min-width:0;flex-direction:column;justify-content:space-between;border-radius:.45em;overflow:hidden;background:#ffefd0;border:2px solid #ecbb87;text-align:center;padding-bottom:.279em}
+#rodShop .rodSky:active{cursor:grabbing}
+#rodShop .rodSky{touch-action:none;cursor:grab;user-select:none;position:relative;width:100%;height:6.62em;flex-shrink:0;overflow:hidden;background:linear-gradient(#70cddf,#afedea 59%,#37a2c6);isolation:isolate}
+#rodShop .rodView,#rodShop .rodArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rodShop .lakeTwinkle{animation:quayGlint 3.8s steps(6,end) infinite alternate}
+@keyframes quayGlint{to{transform:translateX(-4px)}}
+#rodShop .rodArt canvas{width:100%;height:100%;transform:scaleY(-1);filter:drop-shadow(0 -.093em #39305499) drop-shadow(0 0 .125em #ffffef) drop-shadow(0 0 .202em var(--glint))}
+#rodShop .rodSky .rodHalo{position:absolute;left:var(--reelX,32%);top:var(--reelY,64%);width:5.25em;height:4.7em;translate:-50% -50%;background:radial-gradient(closest-side,#fffbd4 0%,var(--glint) 34%,transparent 100%);opacity:.74;animation:rodLight 2s infinite alternate}
+@keyframes rodLight{to{opacity:.49;scale:.76}}
+#rodShop .rodSky i,#rodShop .rodSky u{position:absolute;top:24%;left:33%;height:.42em;width:.42em;z-index:2;background:#fffed0;
+ clip-path:polygon(40% 0,60% 0,60% 34%,100% 34%,100% 63%,65% 63%,65% 100%,37% 100%,37% 63%,0 63%,0 35%,40% 35%);animation:seedGlitter 1.65s infinite}
+#rodShop .rodSky i:nth-of-type(2){left:63%;top:12%;animation-delay:-.43s}
+#rodShop .rodSky i:nth-of-type(3){left:71%;top:61%;animation-delay:-1s}
+#rodShop .rodSky i:nth-of-type(4){left:21%;top:49%;animation-delay:-1.35s}
+#rodShop .rodSky u{animation:none;top:48%;left:48%;background:#fff49c}
+#rodShop h3{margin:0;font:400 1.235em/1.02 var(--ui);color:#185577}
+#rodShop .rodData{width:94%;background:#fffcf0;border-radius:.33em;padding:.169em 0 .147em;box-shadow:0 2px #e6bf89}
+#rodShop .rodData>span{flex:1;font-size:.865em;color:#875153}
+#rodShop .rodData>span+span{border-left:2px dashed #e2bf8c}
+#rodShop .rodData b{font-size:1.29em;font-weight:400;color:#412641;display:block}
+#rodShop .rodZones{position:relative;height:.68em;width:91%;border-radius:.2em;border:.078em solid #463048;background:repeating-linear-gradient(-45deg,#4d3e56 0 .25em,#51405d .25em .5em);overflow:hidden}
+#rodShop .rodZones b{display:block;min-width:1px;box-shadow:inset 0 .105em #ffffff55,inset 0 -.121em #21204440}
+#rodShop .rodSheet p{font:400 .93em/1 var(--ui);min-height:1.994em;display:grid;place-items:center;color:#774552;text-wrap:balance;margin:0 .28em}
+#rodShop .rodFoot{gap:.466em;color:#fff4d5;padding:.52em .178em 0;text-shadow:0 2px #164761}
+#rodShop .rodSteps{display:flex;align-items:end;gap:.083em;padding:.157em;background:#144766;border-radius:.27em;box-shadow:0 2px #44a9c5}
+#rodShop .rodSteps i{height:.52em;width:.247em;background:#54869b;box-shadow:inset 0 -2px #2f6582;border-radius:2px}
+#rodShop .rodSteps i:nth-child(2){height:.72em}
+#rodShop .rodSteps i:nth-child(3){height:.92em}
+#rodShop .rodSteps i:nth-child(4){height:1.12em}
+#rodShop .rodSteps i:nth-child(5){height:1.32em}
+#rodShop .rodSteps .full{background:#ffdc63;box-shadow:inset 0 2px #fff7b4,inset 0 -2px #ef893c}
+#rodShop .rodStatus{font-size:1.05em}
+#rodShop .rodStatus small,#rodShop .rodStatus span{display:block}
+#rodShop .rodStatus small{font-size:.79em;color:#b9f4f4}
+#rodShop .rodBuy{margin-left:auto;padding:0 .54em .103em;min-width:10.73em;height:1.901em;font-size:1.2em;line-height:1;color:#542239;background:linear-gradient(#ffed84 0 47%,#ffd256 47%);border:.098em solid #563341;border-radius:.615em;
+ box-shadow:inset 0 3px #fff9be,inset 0 -4px #ed8c32,0 .094em #144363}
+#rodShop .rodBuy:disabled{background:linear-gradient(#eee8da 0 47%,#ddd5cb 47%);color:#766577;box-shadow:inset 0 3px #fff9ee,inset 0 -4px #aea3a0,0 .094em #144363}
+@media(max-aspect-ratio:1/1){
+ #rodShop article{font-size:min(4.716vw,3.26dvh);width:20.33em}
+ #rodShop .rodTop h2{font-size:1.12em}
+ #rodShop .rodCash{font-size:.9em}
+ #rodShop .rodPage{flex-direction:column}
+ #rodShop nav{width:auto;grid-template-columns:repeat(5,1fr);grid-template-rows:3.64em;gap:.13em}
+ #rodShop nav button{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0;gap:0}
+ #rodShop nav button span{display:none}
+ #rodShop nav b{font-size:.85em}
+ #rodShop nav canvas{height:2.27em;width:2.27em}
+ #rodShop .rodSky{height:8.64em}
+ #rodShop .rodSheet{gap:.255em}
+ #rodShop .rodStatus{font-size:.94em}
+ #rodShop .rodSteps{display:none}
+ #rodShop .rodBuy{font-size:1em;min-width:8.1em}
+}
+@media(prefers-reduced-motion:reduce){
+ #rodShop article,#rodShop .rodSky *,#rodShop.leaving article{animation:none!important}
+}
+
+@media(max-width:590px){
+ #lakeCoach{top:12%}
+ #lakePrize{min-width:80vw}
+}
+@media(max-height:460px){
+ #lakeCoach{left:10px;top:10px;translate:0 0;max-width:45vw}
+ #lakePrize{bottom:4%;padding:5px 6px}
+ .measure,.specimen{display:inline;margin:0 6px;font-size:21px}
+ #lakePrize .rank{margin-top:-17px;font-size:15px}
+ #lakeBite{bottom:4%}
+}
+

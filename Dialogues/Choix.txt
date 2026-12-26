@@ -199,3 +199,21 @@ Plus tard
 
 [Installer Quêtes]
 Installer · 50
+
+[Cannes de Fabien]
+Voir les cannes
+
+[Aquapedia]
+Aquapedia
+
+[Conseils du lac]
+Un conseil ?
+
+[Qui est Fabien]
+Tu es qui ?
+
+[Installer Aquapedia]
+Installer · 50 pièces
+
+[Retour à Fabien]
+Retour

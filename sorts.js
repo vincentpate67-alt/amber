@@ -128,7 +128,10 @@ function AmberServiceHUD(T,sim,camera,audio){
   stamp=name;cover.hidden=!name;cover.dataset.scene=name;
   if(!name)return;
   let [top,main,line]=titles[name];
-  if(name==='win')line+='  •  '+AmberTempsDuel(Math.round(f.time*10));
+  if(name==='win'&&f.time>0){
+   const chrono=AmberTempsDuel(Math.max(1,Math.round(f.time*10)));
+   line=(f.record?'Record personnel':line)+'  •  '+chrono
+  }
   txt(cover.children[0],main);txt(cover.children[1],['lift','ring','join'].includes(name)?top+'  •  '+line:line);
   cover.style.setProperty('--enamel',name==='lose'?'#ff8b93':AmberSorts[['lift','ring','join'].indexOf(m)]?.css||'#ffd386');
   animate(cover,[{transform:'translate(-50%,140%) scale(.71)'},{transform:'translate(-50%,-6%) scale(1.04)'},{transform:'translate(-50%,0)'}],533)

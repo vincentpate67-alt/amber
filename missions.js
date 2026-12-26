@@ -30,6 +30,18 @@ const CarnetCesar=(()=>{
   ['deux','Un tir à 2 points',1,10],['six','Marquer 6 points',6,15,'point'],
   ['loinPan','3 points sans visée',1,40]
  ]);
+ family('peche',[
+  ['poisson','Pêcher 2 poissons',2,5],
+  ['remous','Pêcher dans un remous',1,10],
+  ['pecheDeux','Pêcher dans 2 zones',2,10,'secteurLac','distinct'],
+  ['bellePrise','2 prises rares ou mieux',2,15],
+  ['grosPoisson','Sortir un gros poisson',1,15],
+  ['ventePoisson','Vendre pour 20 pièces',20,15],
+  ['tourLac','Pêcher dans les 3 zones',3,20,'secteurLac','distinct'],
+  ['remousTrois','3 prises dans les remous',3,25,'remous'],
+  ['bourriche','Pêcher 10 poissons',10,35,'poisson'],
+  ['grandLarge','5 prises rares ou mieux',5,35,'bellePrise']
+ ]);
  family('jardin',[
   ['ortie','Planter 3 orties',3,5,'ortie','sum',30],['eau','Arroser 5 fois',5,5],
   ['cueillette','Récolter 3 plantes',3,10,'fruit'],['semer','Semer 7 graines',7,15,'semis','sum',70],
@@ -101,8 +113,9 @@ const CarnetCesar=(()=>{
  ]);
  const byCode=new Map(list.map(q=>[q.code,q]));
  const lvls=[5,10,20,30,50,75,100],names=['Couverture','Guirlande','Table de chevet','Fauteuil','Toile doublée','Auvent','Refuge en bois'];
- const bonus=streak=>15+({3:20,5:35,7:75,14:150,30:300}[streak]||0);
- return {list,byCode,lvls,names,bonus}
+ const primes={3:20,5:35,7:75,14:150,30:300},milestones=Object.keys(primes).map(Number);
+ const bonus=streak=>15+(primes[streak]||0);
+ return {list,byCode,lvls,names,bonus,milestones}
 })();
 
 function AmberMissions({balance,commit,eligible,notify,now=Date.now,rand=Math.random}){
@@ -262,7 +275,7 @@ function AmberBalade(T,camera,village,daily,send){
  function reset(){walk=turn=listenTime=0;track=-1;stamp=''}
  function current(){
   const s=daily.data;
-  if(stamp!==daily.batch){walk=turn=listenTime=0;stamp=daily.batch}
+  if(stamp!==daily.batch){walk=turn=listenTime=0;track=-1;stamp=daily.batch}
   return s.rows.length>0
  }
  function step(p,x,z,d){
@@ -280,8 +293,10 @@ function AmberBalade(T,camera,village,daily,send){
   if(track!==music.index){track=music.index;listenTime=0}
   if(listenTime<3&&(listenTime+=dt)>=3)send('titre',track)
  }
- function snapshot(p,people,world){
-  if(!current())return;
+ // Même cadrage pour le retardateur et les quêtes. On ne compte
+ // les sujets qu'à la prise de vue, jamais pendant le compte à rebours.
+ function snapshot(p,people,world,posing=false){
+  // Les portraits servent aussi aux succès hors des missions de César.
   camera.updateMatrixWorld();
   function visible(x,y,z,tree=false){
    point.set(x,y,z);v.copy(point).project(camera);
@@ -292,12 +307,19 @@ function AmberBalade(T,camera,village,daily,send){
    return world.cameraDistance(eye.x,eye.y,eye.z,point.x,point.y,point.z,d)>=d-(tree?6.6:.85)
   }
   const tree=!p.indoor&&(visible(0,7,0,true)||visible(0,12,0,true));
-  if(tree)send('sapinPhoto');
+  if(!posing&&tree)send('sapinPhoto');
   const cat=village.cat.root;
-  if(!p.indoor&&cat.visible&&visible(cat.position.x,cat.position.y+.49,cat.position.z))send('chat');
+  if(!p.indoor&&cat.visible&&visible(cat.position.x,cat.position.y+.49,cat.position.z)){
+    if(!posing)send('chat');
+    else if(Math.hypot(cat.position.x-p.x,cat.position.z-p.z)<8.6)village.cat.portrait()
+  }
   for(const npc of people){
     const n=npc.n;
-    if(npc.hidden||!visible(n.x,n.y+1.84-.68*n.sitting,n.z))continue;
+    if(npc.hidden||!visible(n.x,n.y+1.84-.68*(n.sitting||0),n.z))continue;
+    if(posing){
+      if(npc.distance(p)<7.5)npc.greet?.();
+      continue;
+    }
     const name=npc.name||(npc.seller?'Jacobin':'Porto');
     send('portrait',name);if(name==='Porto'&&tree)send('noel')
   }

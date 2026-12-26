@@ -74,6 +74,12 @@ function AmberBiscotte(T,scene,world,kit){
  const camp={x:-2.25,z:30.17};
  const crossings=[home,{x:-1.6,z:24.77},{x:-1.26,z:14.17},{x:-2.2,z:18.92},{x:-6.55,z:13.03},{x:-4.6,z:19.2}];
  let x=home.x,z=home.z,facing=.53,speed=0,phase=0,step=0,side=1,clock=0,nap=0;
+ let poseUntil=-1;
+ function portrait(){
+   if(chase||clock-lastJump<.86)return;
+   poseUntil=clock+1.29;
+   restUntil=max(restUntil,poseUntil+.62)
+ }
  let chase=null,route=[],stretch=0,restUntil=0,helloAt=-12,lastJump=-10,alert=0,roamAfter=12;
  const dist=(x,z,q)=>hypot(q.x-x,q.z-z);
  function pass(ax,az,to){
@@ -101,10 +107,10 @@ function AmberBiscotte(T,scene,world,kit){
   if(!road)return;
   // Conserver un chemin de retour, même après deux lancers successifs.
   if(!pass(home.x,home.z,to)&&!crossings.some(q=>pass(home.x,home.z,q)&&pass(q.x,q.z,to)))return;
-  chase=to;route=road;alert=.27;restUntil=t+5;roamAfter=t+17
+  poseUntil=-1;chase=to;route=road;alert=.27;restUntil=t+5;roamAfter=t+17
  }
  function reset(){
-  x=home.x;z=home.z;facing=.53;route=[];chase=null;
+  x=home.x;z=home.z;facing=.53;route=[];chase=null;poseUntil=-1;
   heart.visible=waiting=stepped=false;greeting=pawLift=0;lastPat=-20;
   speed=step=alert=nap=stretch=0;lastJump=helloAt=-14;roamAfter=clock+8
  }
@@ -133,12 +139,14 @@ function AmberBiscotte(T,scene,world,kit){
    }
   }
   alert=max(0,alert-dt);
-  const target=route[0];
+  const posing=t<poseUntil&&away<9;
+  const target=posing?null:route[0];
   let aim=facing;
-  if(target)aim=atan2(target.x-x,target.z-z);
+  if(posing)aim=atan2(camera.position.x-x,camera.position.z-z);
+  else if(target)aim=atan2(target.x-x,target.z-z);
   else if(near&&away>.7)aim=atan2(p.x-x,p.z-z);
   else if(!near)aim=.53+.34*sin(t*.372);
-  facing+=angle(aim-facing)*(1-exp(-(target?11:3.26)*dt));
+  facing+=angle(aim-facing)*(1-exp(-(posing?7:target?11:3.26)*dt));
   const closing=target&&dist(x,z,target),ready=target&&!alert&&abs(angle(aim-facing))<.79;
   const stride=chase?4.7:away<1.6?2.55:1.55;
   speed=damp(speed,ready?min(stride,.64+closing*4):0,13,dt);
@@ -188,8 +196,8 @@ function AmberBiscotte(T,scene,world,kit){
    lastPat=t;waiting=true;restUntil=max(restUntil,t+2.42);
    audio.fx('purr',1/(1+away*.14),pan)
   }
-  const elapsed=t-lastPat;
-  pawLift=damp(pawLift,elapsed<1.38&&!route.length&&near?1:0,10,dt);
+  const elapsed=posing?t-(poseUntil-1.29):t-lastPat;
+  pawLift=damp(pawLift,posing||elapsed<1.38&&!route.length&&near?1:0,10,dt);
   const u=(elapsed-.21)/1.46;
   heart.visible=u>0&&u<1&&away>.79;
   if(heart.visible){
@@ -200,7 +208,7 @@ function AmberBiscotte(T,scene,world,kit){
   const sit=1-moving;
   const bounce=chase&&target===chase&&closing<1.29&&!alert?.259*sin(PI*clamp((1.29-closing+move)/1.07,0,1)):0;
   const dig=age<.85?sin(PI*age/.85):0;
-  nap=damp(nap,!near&&!route.length&&t>restUntil&&sin(t*.337)<.21?1:0,4.22,dt);
+  nap=damp(nap,!posing&&!near&&!route.length&&t>restUntil&&sin(t*.337)<.21?1:0,4.22,dt);
   stretch=damp(stretch,near&&t-helloAt<1.16?1:0,6,dt);
   const floor=ground(x,z);
   root.position.set(x,floor+bounce,z);root.rotation.y=facing;
@@ -208,7 +216,8 @@ function AmberBiscotte(T,scene,world,kit){
   body.position.set(0,.347+lift-.061*sit-.079*nap,0);
   body.rotation.x=-.306*sit+.12*nap+.246*dig;
   head.position.set(0,.295+.037*sit-.072*nap,.243);
-  head.rotation.set(.287*sit-(near?.174:0)+.138*sin(t*2.35)*dig+.273*nap-.186*stretch,
+  const tilt=posing?clamp(atan2(camera.position.y-floor-.74,max(.25,dist(x,z,camera.position))),-.3,.64):near?.174:0;
+  head.rotation.set(.287*sit-tilt+.138*sin(t*2.35)*dig+.273*nap-.186*stretch,
     clamp(look,-.742,.742)+sin(t*1.35)*.119*sit,.061*cos(t*1.28)+.195*stretch-.246*pawLift,'YXZ');
   gaze.scale.y=max(.093,1-nap-.927*pawLift-clamp((sin(t*1.732)-.979)*104,0,1));
   for(let i=0;i<2;i++){
@@ -234,5 +243,5 @@ function AmberBiscotte(T,scene,world,kit){
   tail.instanceMatrix.needsUpdate=true;
   shade.position.set(0,.012,0);shade.scale.set(.276,.009,.43-bounce*.49)
  }
- return {tick,snow,reset,root}
+ return {tick,snow,reset,root,portrait}
 }

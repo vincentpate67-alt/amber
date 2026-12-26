@@ -232,8 +232,8 @@ function AmberLueur(T,world,camera){
  return {begin,pose,shine,spray,clear,sky,enterSky,dust}
 }
 
-// Les balises ne vivent que dans cette page. L'occlusion et le brouillard sont
-// ceux du décor. Seule une interaction réussie retire une balise.
+// Avant le retour de la fée, seuls les deux terrains sont balisés.
+// Conserver les interactions, y compris celles réalisées sans repère.
 function AmberBalises(T,world,camera,spots,lights){
  const art=document.createElement('canvas');art.width=art.height=32;
  const ctx=art.getContext('2d');
@@ -250,21 +250,27 @@ function AmberBalises(T,world,camera,spots,lights){
  ctx.fillStyle='#ffffb5';ctx.fillRect(13,5,2,7);ctx.fillRect(15,4,3,2);ctx.fillRect(14,23,3,2);
  ctx.fillRect(23,5,5,1);ctx.fillRect(25,3,1,5);
  const map=new T.CanvasTexture(art);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter;map.minFilter=T.LinearFilter;
- const group=new T.Group(),right=new T.Vector3();world.add(group);group.visible=false;
+ const group=new T.Group(),right=new T.Vector3(),above=new T.Vector3();world.add(group);group.visible=false;
  const mat=new T.SpriteMaterial({map,transparent:true,alphaTest:.29,depthWrite:false});
  const marks=spots.map((s,i)=>{
   const sprite=new T.Sprite(mat.clone());sprite.name='Découverte · '+s.label;
+  if(s.sport){sprite.material.fog=false;sprite.renderOrder=8}
   group.add(sprite);return {s,sprite,i,gone:false,age:0}
  });
  let elapsed=0,live=false;
- function reset(on){
+ function reset(on,visited,earning=false){
   live=on;elapsed=0;group.visible=false;
-  for(const a of marks){a.gone=false;a.age=0;a.sprite.visible=false}
+  let order=0;
+  for(const a of marks){
+   a.gone=false;a.age=0;a.sprite.visible=false;
+   a.enabled=on&&!visited(a.s.id)&&(!earning||a.s.sport);
+   if(a.enabled)a.i=order++;
+  }
  }
  function discover(id){
   if(!live)return;
   const a=marks.find(m=>m.s.id===id);
-  if(!a||a.gone)return;
+  if(!a?.enabled||a.gone)return;
   a.gone=true;
   if(group.visible&&a.sprite.visible)lights.spray(a.sprite.position,9,.083,.82);
   else{a.age=.28;a.sprite.visible=false}
@@ -281,7 +287,7 @@ function AmberBalises(T,world,camera,spots,lights){
   right.set(1,0,0).applyQuaternion(camera.quaternion);
   let left=0;
   for(const a of marks){
-   if(a.gone&&a.age>=.28)continue;
+   if(!a.enabled||a.gone&&a.age>=.28)continue;
    left++;
    const {s,sprite,i}=a;
    const {x,z}=s.at;
@@ -290,9 +296,31 @@ function AmberBalises(T,world,camera,spots,lights){
    const far=s.far||42;
    sprite.visible=d<far&&u>0&&a.age<.28;
    if(!sprite.visible)continue;
-   const h=s.npc?(s.at.y||0)+s.lift:s.lift;
+   const h=s.lift+(s.npc?s.at.y||0:0)+.106*Math.sin(3*t+i*1.7)+a.age*1.18;
    const push=s.porch?1-s.porch/Math.hypot(x,z):1;
-   sprite.position.set(x*push,h+.106*Math.sin(3*t+i*1.7)+a.age*1.18,z*push);
+   sprite.position.set(x*push,h,z*push);
+   if(s.sport){
+    // Depuis la place, pointer le terrain puis descendre sur le ballon.
+    const u=Math.min(1,Math.max(0,(d-12)/32)),k=u*u*(3-2*u);
+    sprite.position.set(x+(s.sport.x-x)*k,h+Math.min(11.9,Math.max(0,d-16)*.172),z+(s.sport.z-z)*k);
+    sprite.material.depthTest=d<20;
+    if(d<11){
+     // Raisonner en pixels pour laisser la place au bouton E, dont la
+     // taille est fixe même si le joueur zoome ou passe en vue subjective.
+     s.sport.project(above,p,t);
+     if(above.z< -1||above.z>1){sprite.visible=false;continue}
+     const rise=Math.min(1,(11-d)/6),near=Math.min(1,Math.max(0,(3.4-d)/1.5));
+     const w=rise*rise*(3-2*rise),space=near*near*(3-2*near);
+     const px=Math.min(62,Math.max(34,innerHeight*.076));
+     const offset=px*.55+4+space*44+Math.sin(3*t+i*1.7)*3;
+     above.y=Math.min(1-(px+10)/innerHeight,above.y+2*offset/innerHeight);
+     above.unproject(camera);
+     sprite.position.lerp(above,w);
+     const depth=-above.applyMatrix4(camera.matrixWorldInverse).z;
+     a.closeSize=2*depth*px/(innerHeight*camera.projectionMatrix.elements[5]);
+     a.blend=w
+    }else a.blend=0
+   }
    const length=sprite.position.distanceTo(camera.position);
    // Laisser la place à la touche E sans effacer le repère. Le décalage
    // suit la droite de la caméra, y compris si on arrive de biais.
@@ -304,7 +332,8 @@ function AmberBalises(T,world,camera,spots,lights){
    const grow=Math.min(1,u/.38);
    const scale=(1-(1-grow)**3+.18*Math.sin(grow*Math.PI))*
     Math.min(1,(far-d)*.37)*Math.min(1,1.42-a.age*5.1);
-   sprite.scale.setScalar(Math.min(3.07,Math.max(.92,length*.082))*scale);
+   const size=Math.min(s.sport?5.36:3.07,Math.max(.92,length*.082));
+   sprite.scale.setScalar((a.blend?size+(a.closeSize-size)*a.blend:size)*scale);
    sprite.material.rotation=.042*Math.sin(2.8*t+3*i)
   }
   if(!left)reset(false)

@@ -2,21 +2,131 @@
 // Cette décision précède stat.init(), qui sauvegarde déjà des compteurs à zéro
 // sur le menu titre. Ouvrir les réglages ne doit pas consommer la première visite.
 function AmberAccueil(){
- const key='amber-village-initiation';
- let pending=true;
- function mark(value){
-  pending=value;
-  try{localStorage.setItem(key,value?'à faire':'vu')}catch{}
+ const key='amber-village-initiation',visited=new Set(),shots=new Set();
+ let step='à faire',legacy=false;
+ function save(){
+  try{localStorage.setItem(key,JSON.stringify({step,visited:[...visited],shots:[...shots]}))}catch{}
  }
+ function mark(value){step=value;save()}
  try{
   const saved=localStorage.getItem(key);
-  if(saved===null)mark(!localStorage.getItem('amber-village-stat')&&!localStorage.getItem('amber-village-boutique'));
-  else pending=saved==='à faire'
+  if(saved===null){
+   legacy=!!(localStorage.getItem('amber-village-stat')||localStorage.getItem('amber-village-boutique'));
+   mark(legacy?'vu':'à faire')
+  }else if(saved==='vu'||saved==='à faire'){step=saved;legacy=true}
+  else{
+   const state=JSON.parse(saved);
+   step=['à faire','pièces','vu'].includes(state?.step)?state.step:'vu';
+   if(Array.isArray(state?.shots))for(const id of ['foot','basket','peche'])if(state.shots.includes(id))shots.add(id);
+   if(Array.isArray(state?.visited))for(const id of state.visited)if(typeof id==='string')visited.add(id)
+  }
  }catch{}
- return {get pending(){return pending},arm:()=>mark(true),seen:()=>mark(false)}
+ return {get pending(){return step!=='vu'},get collecting(){return step==='pièces'},
+  arm(){shots.clear();visited.clear();mark('à faire')},collect:()=>mark('pièces'),seen:()=>mark('vu'),
+  // Les anciennes versions ne notaient pas les entrées. N'inférer que les
+  // lieux dont une activité a réellement laissé une trace dans la partie.
+  restore({stat,shop,daily,plantation,cash,quest,accounts}){
+   if(!legacy)return;
+   legacy=false;
+   const played=(...keys)=>keys.some(k=>stat.value(k)>0);
+   if(shop.owned.size>3||played('V','P','C'))visited.add('boutique');
+   if(plantation.data.installed||plantation.data.beds.some(Boolean)||played('sown','harvests','waterings'))visited.add('jardin');
+   if(cash.data.lake.total||cash.data.lake.rod||cash.data.lake.app)visited.add('peche');
+   if(cash.data.installed||played('roulette','blackjack','slots','boxes'))visited.add('casino');
+   if(quest.data.fight||quest.data.keys.some(Boolean)||played('keyCost','lootCoins'))visited.add('camp');
+   if(accounts.data.bourse||played('bells','trades'))visited.add('bourse');
+   if(accounts.data.bureau||accounts.data.pcs.some(pc=>pc.item!=null)||played('stations','software','swims','passive'))visited.add('villa');
+   if(daily.data.installed||daily.data.accepted)visited.add('cesar');
+   for(const game of ['foot','basket'])if(played(game+'Tries',game+'Wins'))visited.add(game);
+   save()
+  },
+  trained:id=>shots.has(id),
+  train(id){if(!shots.has(id)){shots.add(id);save()}},
+  replaySports(){if(shots.size){shots.clear();save()}},
+  visited:id=>visited.has(id),
+  visit(id){if(!visited.has(id)){visited.add(id);save()}}
+ }
+}
+
+// Fiche non bloquante. Les étapes suivent l’état du ballon, y compris si
+// Amber le reprend, s’en éloigne, ou interrompt une charge avec le téléphone.
+function AmberPremierTir(firstVisit,audio,touch){
+ const $=id=>document.getElementById(id);
+ const card=$('fieldCoach'),order=card.querySelector('.star-order'),keys=$('coachKey');
+ const beads=[...$('coachBeads').children],bar=$('coachProgress');
+ const notes={
+  wait:['Attends le gardien','Tab','Aboubakar rejoint sa cage.'],
+  drop:['Pose le ballon','Tab','Place-toi face au but étoilé.'],
+  near:['Rejoins le ballon','','Reste tout près pour pouvoir tirer.'],
+  take:['Reprends le ballon','E','Approche-toi pour le récupérer.'],
+  foot:['Vise le but','Clic droit','Maintiens pour voir la trajectoire.'],
+  basket:['Vise le panier','Clic droit','Maintiens pour voir la trajectoire.'],
+  hold:['Charge ton tir','Clic gauche','Maintiens, puis relâche pour tirer.'],
+  release:['Relâche pour tirer','Clic gauche','Plus tu charges, plus tu tires fort.'],
+  sent:['Tir envoyé !','✓','À toi de jouer !']
+ };
+ let last='',field='',linger=0,previous=-1,wasTouch=false;
+ function hide(){
+  if(!last)return;
+  card.hidden=true;last=field='';previous=-1;linger=0
+ }
+ function show(id,step,i,power=0){
+  const mobile=touch(),n=id==='foot'?3:2;
+  if(field!==id||last!==step||mobile!==wasTouch){
+   const same=field===id;
+   if(!same){
+    $('coachTitle').textContent=(n===3?'Football':'Basket')+' · Premier tir';
+    $('coachIcon').setAttribute('href',n===3?'#iconFoot':'#iconBasket');
+    card.dataset.sport=field=id
+   }
+   let [goal,key,hint]=notes[step];
+   if(mobile){
+    if(key==='Tab')key='Poser';
+    if(key==='Clic droit'){key='Coup';hint='Glisse pour viser, puis maintiens Coup.'}
+    if(key==='Clic gauche')key='Coup'
+   }
+   if(!mobile&&key.startsWith('Clic'))card.dataset.click=key==='Clic droit'?'right':'left';
+   else delete card.dataset.click;
+   keys.textContent=key;keys.parentElement.hidden=!key;
+   $('coachGoal').textContent=goal;$('coachHint').textContent=hint;
+   card.dataset.step=step;card.hidden=false;
+   for(const [j,bead] of beads.entries()){
+    bead.hidden=j>=n;bead.classList.toggle('on',j===i);bead.classList.toggle('lit',j<i)
+   }
+   if(same&&(i!==previous||last==='wait')&&step!=='sent'){
+    order.classList.remove('next');void order.offsetWidth;order.classList.add('next');
+    if(i>previous||last==='wait')audio.fx('starCheck',i)
+   }
+   last=step;wasTouch=mobile;previous=i
+  }else if(step!=='release')return;
+  bar.style.transform='scaleX('+Math.min(1,(i+power)/n)+')'
+ }
+ function shot(id){
+  if(firstVisit.trained(id))return;
+  firstVisit.train(id);
+  if(field!==id)return;
+  show(id,'sent',id==='foot'?3:2);linger=.77;audio.fx('starCheck',3)
+ }
+ function update(sports,p,dt,enabled){
+  if(!enabled||!sports.active){hide();return}
+  const s=sports.state,id=s.f.id;
+  if(linger>0&&field===id){linger-=dt;if(linger<=0)hide();return}
+  if(firstVisit.trained(id)){hide();return}
+  if(s.state!=='held'&&s.state!=='loose'){hide();return}
+  if(!s.B&&s.state==='held'){show(id,s.ready?'drop':'wait',0);return}
+  if(!sports.playable(p)){
+   if(!p.grounded&&!s.B&&field===id)return;
+   show(id,s.B?'take':'near',s.B?0:1);return
+  }
+  if(p.sportPower>0)show(id,'release',s.B?1:2,p.sportPower);
+  else if(s.aimed)show(id,'hold',s.B?1:2);
+  else show(id,id,s.B?0:1)
+ }
+ return {update,shot,hide}
 }
 
 function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
+ const coach=AmberPremierTir(firstVisit,audio,hooks.touch);
  const {sin,cos,min,max,PI,hypot}=Math,V=T.Vector3;
  const {clamp}=SnowMotion;
  const $=id=>document.getElementById(id);
@@ -43,7 +153,22 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
  const completed=new Set(),walkTarget=2.86;
  const canMove=()=>stage==='practice';
  const canPhone=()=>canMove()&&current===4&&!success;
- const cinematic=()=>stage==='arrival'||stage==='welcome'||stage==='ascent';
+ const cinematic=()=>['arrival','welcome','return','reunion','tour','goodbye','ascent'].includes(stage);
+ const shutter=$('winterCut'),sign=$('winterStop');
+ const threshold=25;
+ let waiting=false,returning=false,over=0,stops=[],stop=-1,cut=-1,changed=false;
+ // Le centre du porche vient du modèle de la maison. Les réglages de
+ // chaque plan sont la distance, le décalage, la hauteur et le point visé.
+ const places=[
+  ['boutique','Boutique de Jacobin','tourShop',11.7,2.4,5.25,2.05],
+  ['jardin','Jardin d’Antoine','tourGarden',12.1,-2.31,5.59,2],
+  ['bourse','Bourse de Dorothée','tourMarket',13.5,2.3,6.37,2.98],
+  ['casino','Casino de Charles','tourCasino',13.3,-1.87,5.31,2.43],
+  ['villa','Villa d’Alexandre','tourVilla',12.3,2.42,5.61,2.15],
+  ['camp','Grotte d’Arthur','tourCave',10.7,-1.12,4.52,1.81],
+  ['cesar','Camp de César','tourTent',9.3,1.7,3.8,1.09]
+ ];
+ const remaining=()=>places.filter(([id])=>!firstVisit.visited(id));
  function to(phase){
   stage=phase;age=0;
   ui.dataset.phase=stage;
@@ -51,16 +176,17 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
   document.body.classList.toggle('star-keys',phase==='practice');
   document.body.classList.toggle('star-call',phase==='guide'||phase==='practice'&&current===4);
   card.hidden=phase!=='practice';
-  bubble.hidden=phase!=='welcome'&&phase!=='signs'
+  bubble.hidden=!['welcome','signs','reunion','tour','goodbye'].includes(phase);
+  sign.hidden=phase!=='tour'
  }
- function say(key){
+ function say(key,reply='Continuer'){
   const variants=AmberDialogues.Esprit[key];
   words=variants[Math.floor(Math.random()*variants.length)].replace('{action}',hooks.touch()?'touche le bouton E':'appuie sur E');
   // Réserver la place des lettres à venir pour éviter que la bulle et la
   // consigne se déplacent lors du passage à la ligne.
   spoken=next=0;prose.textContent='';tail.textContent=words;
   bubble.setAttribute('aria-label','Esprit de Noël. '+words);
-  $('spiritReply').textContent=key==='greeting'?'Continuer':'Dire au revoir';
+  $('spiritReply').textContent=reply;
   bubble.classList.remove('said');
   $('spiritAnswer').textContent=hooks.touch()?'Toucher':key==='greeting'?'Espace':'E'
  }
@@ -70,7 +196,7 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
   while(next<=0&&spoken<words.length){
    const ch=words[spoken++];
    if(/[a-zÀ-ÿ]/i.test(ch)&&spoken%2)audio.letter(ch,true,spoken,'lueur');
-   next+=/[.!?…]/.test(ch)?.132:/[,]/.test(ch)?.08:.033
+   next+=/[.!?…]/.test(ch)?.132:/[,]/.test(ch)?.08:stage==='tour'?.021:.033
   }
   prose.textContent=words.slice(0,spoken);tail.textContent=words.slice(spoken);
   if(spoken===words.length)bubble.classList.add('said')
@@ -93,29 +219,96 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
   document.body.classList.toggle('star-call',current===4);
   delay=0
  }
- function finish(skipped){
-  if(!stage)return;
-  pressing=charged=false;held=0;
-  if(skipped){
-   spirit.clear();banners.reset(false);session=guide=false
-  }
+ function leaveScene(){
+  pressing=charged=false;held=0;cut=-1;shutter.hidden=true;
   to('');ui.hidden=true;
   document.body.classList.remove('star-walk');
   hooks.finish()
  }
+ function finish(skipped){
+  if(!stage)return;
+  if(skipped)spirit.clear();
+  firstVisit.seen();
+  session=guide=returning;
+  waiting=returning=false;
+  banners.reset(session,firstVisit.visited);
+  leaveScene()
+ }
  function reset(){
-  if(stage)finish(true);
-  session=guide=false;
+  coach.hide();
+  if(stage)leaveScene();
+  session=guide=returning=waiting=false;over=0;stop=cut=-1;stops=[];
   spirit?.clear();banners?.reset(false)
+ }
+ function collect(){
+  firstVisit.collect();
+  session=guide=waiting=true;over=0;
+  banners.reset(true,firstVisit.visited,true)
+ }
+ function checkBalance(p,dt){
+  if(!waiting||p.coins<threshold){over=0;return}
+  // Laisser les pièces atterrir et attendre une interruption naturelle.
+  // Une dépense avant le retour annule le décompte, même en intérieur.
+  over+=dt;
+  if(over<1.85||!hooks.ready())return;
+  beginTour()
+ }
+ function beginTour(alreadyHere=false){
+  coach.hide();
+  waiting=false;returning=true;blessed=false;
+  stops=remaining();stop=-1;
+  quiet=!config.effects||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  hooks.clear();banners.reset(false);
+  ui.hidden=false;ui.style.setProperty('--hold','0');
+  document.body.classList.add('star-walk');
+  if(alreadyHere){introduceTour('ready');return}
+  to('return');
+  spirit.clear();spirit.begin(camera.position);
+  audio.fx('starWing')
+ }
+ function introduceTour(line){
+  homeFov=camera.fov;to('reunion');
+  say(stops.length?line:'familiar',stops.length?'Voir les lieux':'Continuer');
+  spirit.spray(place,18,.06,.47);audio.fx('starMeet')
+ }
+ function changeShot(){
+  if(cut>=0)return;
+  if(quiet){nextShot();return}
+  cut=0;changed=false;shutter.hidden=false;
+  shutter.style.transform='translate3d(-105%,0,0) skewX(-12deg)';
+  audio.fx('starWing')
+ }
+ function nextShot(){
+  spirit.clear();spirit.begin(camera.position);
+  stop++;
+  if(stop>=stops.length){
+   camera.fov=homeFov;camera.updateProjectionMatrix();
+   to('goodbye');say('farewell','Dire au revoir');return
+  }
+  to('tour');
+  const [,name,phrase]=stops[stop];
+  $('winterStopName').textContent=name;
+  $('winterStopIndex').textContent=(stop+1)+' / '+stops.length;
+  say(phrase,stop+1===stops.length?'Retour à Amber':'Lieu suivant')
+ }
+ function slide(dt){
+  cut+=dt;
+  // La caméra change de quartier uniquement sous le volet opaque.
+  if(!changed&&cut>=.26){cut=.26;changed=true;nextShot()}
+  const x=changed?ease(cut,.26,.56):ease(cut,0,.26)-1;
+  shutter.style.transform='translate3d('+(105*x)+'%,0,0) skewX(-12deg)';
+  if(cut>=.56){cut=-1;shutter.hidden=true}
  }
  function start(force,p){
   if(!force&&!firstVisit.pending)return;
-  firstVisit.seen();reset();
+  if(force)firstVisit.replaySports();
+  reset();
   if(!spirit){
    spirit=AmberLueur(T,world,camera);
    banners=AmberBalises(T,world,camera,spots,spirit);
   }
   quiet=!config.effects||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!force&&firstVisit.collecting){collect();return}
   homeRotation.copy(camera.quaternion);base.copy(camera.position);homeFov=camera.fov;
   const x=p.x,y=p.y,z=p.z;
   const at=(a,b,c)=>new V(x+a,y+b,z+c);
@@ -136,7 +329,7 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
   audio.fx('starRise')
  }
  function advance(){
-  if(bubble.hidden)return;
+  if(bubble.hidden||cut>=0)return;
   if(spoken<words.length){
    spoken=words.length;prose.textContent=words;tail.textContent='';bubble.classList.add('said');return
   }
@@ -144,6 +337,10 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
   if(stage==='welcome'){
    to('practice');flight=0;prompt()
   }else if(stage==='signs'){
+   from.copy(place);to('depart');audio.fx('starWing');firstVisit.collect()
+  }else if(stage==='reunion'||stage==='tour'){
+   changeShot()
+  }else if(stage==='goodbye'){
    from.copy(place);framePos.copy(camera.position);savedRotation.copy(camera.quaternion);
    to('ascent');audio.fx('starLaunch')
   }
@@ -182,7 +379,9 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
  }
  function close(){
   if(stage!=='guide')return;
-  hooks.clear();to('signs');say('farewell');banners.reset(true);audio.fx('starSigns')
+  if(hooks.balance()>=threshold){beginTour(true);return}
+  hooks.clear();to('signs');say('promise','À tout à l’heure !');
+  banners.reset(true,firstVisit.visited,true);audio.fx('starSigns')
  }
  function tick(dt){
   if(!stage)return;
@@ -192,10 +391,19 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
    ui.style.setProperty('--hold',String(held/.74));
    if(held>=.74){finish(true);return}
   }
+  if(cut>=0){slide(dt);return}
+  if(stage==='depart'){
+   if(age>1.29){spirit.clear();collect();leaveScene()}
+   return
+  }
+  if(stage==='return'){
+   if(age>=1.43)introduceTour('returned');
+   return
+  }
   if(stage==='arrival'){
    if(!charged&&age>=1.47){audio.fx('starWing');charged=true}
    if(age>=5.96){to('welcome');say('greeting');audio.fx('starMeet');spirit.spray(place,18,.092,.84)}
-  }else if(stage==='welcome'||stage==='signs'&&age>.19)read(dt);
+  }else if(!bubble.hidden&&(stage!=='signs'||age>.19))read(dt);
   else if(stage==='practice'){
    flight+=dt;
    if(touch!==hooks.touch())prompt();
@@ -283,7 +491,8 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
   }
   if(age<1.74){
    const shrink=quiet?ease(age,1.2,1.74):0;
-   spirit.pose(place,t,dt,(1-shrink)*(1+.07*wind),-.27*wind,ease(age,.64,.96),.67*wind+shrink*.29);
+   const size=clamp(Math.tan(homeFov*PI/360)*.653,.25,.83);
+   spirit.pose(place,t,dt,(size+(1-size)*v)*(1-shrink)*(1+.07*wind),-.27*wind,ease(age,.64,.96),.67*wind+shrink*.29);
   }else{
    const near=quiet?visit:null;
    if(!blessed){blessed=true;spirit.enterSky(end,near);audio.fx('starWish')}
@@ -291,11 +500,51 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
   }
   p.hi=age<1.42?age:0
  }
+ // Un plan par lieu. Les mouvements restent dans l'allée, côté place.
+ function buildingShot(){
+  const [id,,,distance,pan,height,lookAt]=stops[stop];
+  const {x,z}=spots.find(s=>s.id===id).at;
+  const r=hypot(x,z),dx=x/r,dz=z/r;
+  const motion=quiet?0:ease(age,0,4.82)-.5;
+  const extra=clamp(1.19-camera.aspect,0,.79);
+  const approach=distance+extra*3.1-motion*.9,side=pan+motion*1.52;
+  target.set(x-dx*approach+dz*side,height+.87*extra-motion*.53,z-dz*approach-dx*side);
+  aim.set(x+dx*1.4,lookAt-extra*.59,z+dz*1.4);
+  if(id==='cesar'){target.x=-.83+motion*.8;aim.x=-.44}
+  view(target,aim,53+extra*28)
+ }
+ // À son retour la fée vient se poser dans le champ de la caméra en cours,
+ // y compris à la première personne, sans changer l'orientation d'Amber.
+ function nearShot(t,dt){
+  if(stage==='tour')buildingShot();
+  const flying=stage==='return',u=flying?ease(age,0,1.43):1;
+  const h=Math.tan(camera.fov*PI/360),a=min(camera.aspect,1.36);
+  const w=flying&&!quiet?1-u:0;
+  const x=stage==='tour'?-.68*a:-.34*a;
+  const y=stage==='tour'?.29:.21;
+  const depth=1.86;
+  place.set((x+.93*w-.28*sin(PI*w)+.035*cos(2.61*t))*h*depth,
+    (y+.96*w*w+.044*sin(t*3.81))*h*depth,-depth).applyQuaternion(camera.quaternion).add(camera.position);
+  const size=h*depth*(stage==='tour'?.186:.351)*min(1,camera.aspect*1.47);
+  spirit.pose(place,t,dt,size*ease(u,0,.69)*(1+.12*sin(PI*u)),.12*sin(t*2.7)+w*.464,
+   w,.29*sin(PI*u),stage==='reunion'&&age<.52)
+ }
+ function flyOff(t,dt){
+  const u=ease(age,.04,1.21),swoop=quiet?0:sin(u*PI);
+  const h=Math.tan(camera.fov*PI/360);
+  target.set(.28*h,-.46*h,-2.14).applyQuaternion(camera.quaternion).add(camera.position);
+  place.lerpVectors(from,target,u);
+  place.y+=swoop*.64;
+  const size=clamp(from.distanceTo(camera.position)*.23,.54,1)*.85;
+  spirit.pose(place,t,dt,size*(1-ease(u,.21,.97)),swoop*.54,swoop,.23*sin(PI*u))
+ }
  function frame(p,t,dt,yaw){
   if(!stage)return;
   p.idle=min(p.idle,3.3);
   if(stage==='arrival'||stage==='welcome'){greetingShot(p,t,dt);return}
+  if(stage==='depart'){flyOff(t,dt);return}
   if(stage==='ascent'){farewell(p,t,dt,yaw);return}
+  if(returning){nearShot(t,dt);return}
   const join=ease(flight,0,.944);
   if(join<1){
    watch.set(p.x-.49,p.y+1.516,p.z+.05);
@@ -330,12 +579,23 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
  function outside(p,t,dt,enabled){
   if(!session)return;
   if(!stage)spirit.sky(t,dt);
-  banners.tick(p,t,dt,enabled&&(stage==='signs'||!stage))
+  banners.tick(p,t,dt,enabled&&(stage==='signs'||stage==='depart'||!stage))
  }
  return {start,tick,frame,look,reset,event,input,advance,release,moved,open,close,outside,
   setLandmarks(items){spots=items},
-  discover(id){if(session&&!stage)banners.discover(id)},
-  earned(){if(!stage)guide=false},
+  discover(id){
+   if(stage||firstVisit.visited(id))return;
+   firstVisit.visit(id);if(session)banners.discover(id)
+  },
+  practice(sports,p,dt,enabled){if(session&&!stage)coach.update(sports,p,dt,enabled)},
+  shot(id){if(session&&!stage)coach.shot(id)},
+  learning:id=>session&&!stage&&!firstVisit.trained(id),
+  checkBalance,remaining,threshold,
+  visited:firstVisit.visited,
+  get waiting(){return waiting},
+  get away(){return stage==='tour'},
+  get stop(){return stage==='tour'?stops[stop][0]:''},
+  get touring(){return session&&!waiting&&!stage},
   get active(){return !!stage},get phase(){return stage},get moving(){return canMove()},
-  get canPhone(){return canPhone()},get guide(){return guide}}
+  get canPhone(){return canPhone()},get guide(){return guide&&(waiting||!!stage||remaining().length>0)}}
 }

@@ -339,7 +339,7 @@ function mountains(){
   let N=n?31:24;
   for(let j=0;j<N;j++){
    const a=(j+rand()*.45)*TAU/N,dist=n?range(60,79):range(88,110),h=n?range(9,22):range(16,39),
-     x=sin(a)*dist,z=cos(a)*dist-(cos(a)<-.40?51:0),r=range(11,26),rot=rand()*6.28;
+     x0=sin(a)*dist,z=cos(a)*dist-(cos(a)<-.40?51:0),x=x0>24&&z< -15&&z> -97?Math.max(x0,98):x0,r=range(11,26),rot=rand()*6.28;
    const shade=pick([0x575485,0x685883,0x635687,0x514985]);
    far.add(cone(6),x,(h-8)*.5,z,r,h+8,r*.92,shade,rot);
    far.add(cone(6),x,h-(h+8)*.246,z,r*.511,(h+8)*.5,r*.472,0xf4ddf4,rot);
@@ -348,7 +348,7 @@ function mountains(){
  for(let j=0;j<152;j++){
    let a=rand()*TAU,d=range(45,61);
    const x=sin(a)*d,z=cos(a)*d;
-    fir(x,z< -32&&abs(x)<45?z-45:z,range(5,13),range(.5,4),false,1);
+    fir(x>27&&z< -25&&z> -46&&abs(x)>=45?85:x,z< -32&&abs(x)<45?z-45:z,range(5,13),range(.5,4),false,1);
  }
  for(let j=0;j<92;j++){
    const a=j*TAU/92,d=range(38,42),x=sin(a)*d,z=cos(a)*d,y=ground(x,z);
@@ -358,7 +358,10 @@ function mountains(){
     }
     fir(x,z,range(5,12),y-.64,true);
    const s=range(2,5);
-   rocks(x*1.085,z*1.085,s,y+.18);
+   // À l'est, le versant longe désormais l'arrière de la cabane.
+   // Le rocher et son volume de collision doivent rester sur le même talus.
+   const back=x>13&&z< -26;
+   rocks(x*1.085,back?Math.max(-33.34,z*1.085+2.75):z*1.085,s,y+.18,back);
    if(j%2===0){
      const bank=z>34&&abs(x)<8?max(z*.91,38.82):z*.91;
      solid.add(round,x*.91,y-.6,bank,range(2.4,4.4),range(1,2.15),range(2.4,4.4),snow,a);
@@ -466,9 +469,11 @@ for(let j=0;j<houses.length;j++){
    shack(a,32.4,9.42,6.2,4.35,0x89a66b,0x1d6659);
  }else shack(a,r,range(6.5,8.35),range(5,6.15),range(3.43,4.24),pick([0xb86b55,0xad5951,0xd48a57,0x886086,0x58889a]),pick([0xb53554,0x285473,0x673860]));
  let b=j===4?2.82:j===5?3.575:j===6?4.212:a+.218,x=sin(b)*30,z=cos(b)*30;
+ // Dégager l'axe de caméra entre l'allée, la radio et les insignes.
+ if(j===9){x=-8.21;z=30.83}
  fir(x,z,range(6.4,9.3),ground(x,z)-.15,true);
  x=sin(b+.092)*28;z=cos(b+.092)*28;
- if(j===9)x=-6.93;
+ if(j===9){x=-8.79;z=28.21}
  fir(x,z,range(3.55,5.41),ground(x,z)-.1,true);
  const lampAngle=a-(j===7?.244:j===6?.268:j===2?.198:j===1||j===8?.189:.095);
  lamp(sin(lampAngle)*26.55,cos(lampAngle)*26.55,a);
@@ -606,6 +611,7 @@ for(let j=0;j<160;j++){
 }
 const cretes=AmberCretes(T,scene,{batch,far,cube,ball,line,cone,matte,lampMat,snow,wood,red,amber,unlit,round});
 AmberCourts(T,scene,physics,{batch,box,cone,solid,bulbs,unlit,line,round,cube,ball,circleGeo,matte,lamp,glow,fir,rocks,snow,wood,red,amber});
+const lac=AmberRive(T,scene,physics,{batch,box,cone,solid,bulbs,unlit,line,round,cube,ball,circleGeo,matte,lamp,glow,fir,rocks,snow,wood,red,amber,far});
 far.finish(matte,false,false);
 solid.finish(matte);
 unlit.finish(lampMat,false,false);
@@ -745,5 +751,5 @@ function tick(t,camera,p,quality,audio){
  }
 }
 const perches=hats.map((hat,i)=>[hat,seats[[5,4,2,1][i]]]);
-return {tick,cat,snowmen,starMesh,halos,ambient,sun,parcels,perches,cretes};
+return {tick,lac,cat,snowmen,starMesh,halos,ambient,sun,parcels,perches,cretes};
 };

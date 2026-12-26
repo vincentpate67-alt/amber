@@ -25,19 +25,19 @@ function AmberCourts(T,scene,physics,kit){
  coat.add(cube,0,-.55,-80,184,1,88,snowbank);
  for(let i=0;i<35;i++){
    const x=i*3.1-52;
-   const setback=abs(x)<6?6.87:abs(abs(x)-19)<10?4.6:0;
+   const setback=x>30?6:abs(x)<6?6.87:abs(abs(x)-19)<10?4.6:0;
    fir(x,-79-rand()*5-setback,5+rand()*7,-.58);
    fir(x+2,-88,7+rand()*9,-.72,false,1);
    rocks(x,-79-setback,1.3+rand()*3.4,-.14);
  }
  for(let s of [-1,1]){
    for(let i=0;i<16;i++){
-     const x=s*(40+rand()*2),Z=-45-i*2.08;
+     const x=s*((s>0?86:40)+rand()*2),Z=-45-i*2.08;
      fir(x,Z,4+rand()*6,-.6);
      if(i%2===0)rocks(x-s,Z,1.9,-.15);
    }
    for(let i=0;i<8;i++){
-     const X=s*(6.9+i*3.65),Z=-37.9-i*1.07;
+     const X=s*(6.9+i*3.65),Z=-37.9-i*1.07+(s>0&&i>=4?11:0);
      fir(X,Z,5+rand()*4,ground(X,Z)-.27,true);
      rocks(X,Z-1.6,1+rand(),ground(X,Z-1.6)-.4,true);
    }
@@ -59,7 +59,7 @@ function AmberCourts(T,scene,physics,kit){
  }
  // Overlapping banks close the horizon even from the top of a jump at the rails.
  // The back rows share the distant forest batch without additional shadow casters.
- for(const side of [-1,1]){
+ for(const side of [-1]){
    for(let j=0;j<15;j++){
      const Z=-36-j*3.86-rand(),rise=2.3+rand()*2.2;
      coat.add(round,side*(46+rand()*2),-.68,Z,7.8,rise,5.6,0xc0c9ee,side*.13);
@@ -253,7 +253,8 @@ function AmberCourts(T,scene,physics,kit){
      }
    }
    fence(x-16.9,z-12.47,x+16.9,z-12.47,12);
-   fence(x+(B?18:-18),z-12.47,x+(B?18:-18),z+11.7,8);
+   if(B)fence(x+16.9,z-2.85,x+16.9,z+2.85,3);
+   else fence(x-18,z-12.47,x-18,z+11.7,8);
    // Rest bench, a two-tone duffel bag and a water bottle.
    const {x:bx,z:bz}=AmberPark.bench(field);
    for(let s of [-1,1]){

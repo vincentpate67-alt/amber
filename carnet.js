@@ -6,6 +6,7 @@ const CesarPixels=(()=>{
  const pale=['#effac7','#d6efff','#f4e3ff','#fff1b0'];
  const palette={w:'#fff8e4',b:ink,h:'#754039',s:'#f8ab75',f:'#ffcd8e',r:'#f05660',y:'#ffca41',g:'#379c55',l:'#a8ed60',a:'#58ace7',t:'#f68231',v:'#9266c6'};
  const art={
+  peche:['......bb.....','.....byyb....','....byybbb...','bb.bbaaaaabb.','babbawaaaawab','baaaawaaaabwb','baaaaawaaaaab','babbwwwwwwwb.','bb..bbbbbbb..','......btb....','..a...bb...a.','.aa..aa..aaa.','...aaa.aaa...'],
   cesar:['......bbbbbbb......','....bbhhhhhbhbb....','...bhhhbhhbbhhhb...','..bhhbbbhhbssbhhb..','..bhhbbbhbssffbhb..','.bhhbbshbsffffbhhb.','.bhhbsffbffffffbhb.','.bhhbffbbbfbbbfbbh.','.bhhbsfffffffffbhb.','bhbbbsfwwfffwwfbbhb','bhhbbsswbfffwbfbbhb','bbhhbsfffffffffbhbb','.bhhbssfsssfffsbhb.','.bhhhbsfffbbffbhhb.','bhhbhhbssfffbbbhbhb','bhbbbhhbbssbbhhbbhb','bbbhhbbbybbybbhhbbb','.bbbyybbbbbbbyybbb.','..bbfffbwwwbfffbb..','..bfwffbwwwbffwfb..','...bbbb.....bbbb...'],
   carnet:['...b.b.b.b...','.bbbbbbbbbbb.','.bywywywywyb.','.bwwwwwwwwwb.','.bwbwbbbbwwb.','.bwwwwwwwgbb.','.bwbwbbbgblb.','.bwwwwwgblgb.','.bwwgwbglgbb.','.bwbglglgbbb.','.byyblggbyyb.','.bhhhbbbhhhb.','..bbbbbbbbb..'],
   feu:['......r....','.....rt....','....rytr...','...rtyyr...','.r.rtyytr..','.rrtywytrr.','rrtywwwytr.','rtywwwwytrr','.rtywwyytr.','..rttyytr..','...rrrrr...'],
@@ -39,9 +40,9 @@ function AmberCarnet({ctx,tile,rect,text,pixel,glyph,button,sfx,daily}){
  const {ink,paper,gold,navy,colors,pale,draw,art,palette}=CesarPixels;
  const symbol=(name,x,y,s=2)=>draw(pixel,name,x,y,s);
  const portrait=(x,y,s)=>pixel(art.cesar,x,y,s,palette);
- let selected=0,confirm=null,error='',start=0,stamp=-1;
- function reset(){selected=0;confirm=null;error='';start=performance.now();stamp=daily.batch}
- function back(){if(!confirm)return false;confirm=null;error='';return true}
+ let selected=0,confirm=null,section='',error='',start=0,stamp=-1;
+ function reset(){selected=0;confirm=null;section='';error='';start=performance.now();stamp=daily.batch}
+ function back(){if(section){section='';error='';return true}if(!confirm)return false;confirm=null;error='';return true}
  function push(x,y,w,h,caption,fn,price,plain=false){
   const hot=button(x,y,w,h,fn),top=y-(hot?3:0);
   tile(x,top,w,h,ink,8);tile(x+3,top+3,w-6,h-6,plain?'#433857':'#be6133',6);
@@ -68,8 +69,108 @@ function AmberCarnet({ctx,tile,rect,text,pixel,glyph,button,sfx,daily}){
   reserve:'Chez Alexandre, encaisse tes réserves',
   trio:'Cumule les bonus du même tir',survie:'Bats un gardien avec un seul cœur',
   debout:'Bats un gardien sans charge au sol',depot:'Sur un PC chez Alexandre',
+  poisson:'Prends une canne au tonneau avec E',remous:'Vise les cercles blancs sur le lac',pecheDeux:'Pontons, roseaux ou cascade',tourLac:'Pontons, roseaux et cascade',
+  bellePrise:'Vise le bleu ou le centre de la jauge',grosPoisson:'Les gros aiment les remous',ventePoisson:'Appuie sur E après une prise',
+  remousTrois:'Vise les cercles sur le lac',bourriche:'Tous les poissons comptent',grandLarge:'Vise le bleu ou mieux',
   chocolat:'Installe-toi sur une chaise ou un banc',activites:'Essaie le foot, le jardin et le basket'
  };
+ // Les tampons décrivent une série de journées, jamais le nombre de lots.
+ const places={peche:'Lac de Fabien',foot:'Terrain d’Aboubakar',basket:'Terrain de Kevin',bourse:'Bourse de Dorothée',
+  villa:'Villa d’Alexandre',jardin:'Jardin d’Antoine',grotte:'Grotte d’Arthur',casino:'Casino de Charles',
+  boutique:'Boutique de Jacobin',place:'Place de l’Étoile',balade:'Dans le village'};
+ const where={
+  peche:'Derrière le terrain de basket.',foot:'Derrière le sapin, à gauche.',basket:'Derrière le sapin, à droite.',
+  bourse:'En arrivant, sur ta droite.',villa:'En arrivant, sur ta gauche.',
+  jardin:'À droite du grand sapin.',grotte:'Entre les deux terrains.',
+  casino:'Entre la boutique et le foot.',boutique:'À gauche du grand sapin.',
+  place:'Au centre du village.',balade:'Explore à ton rythme.'
+ };
+ const hints={
+  actions:'Achète sur deux PC différents.',vente:'Revends plus que ta mise.',
+  ventes:'Surveille le gain net à la vente.',hausse:'Choisis « Il va monter ».',baisse:'Choisis « Il va baisser ».',
+  plusValue:'Seuls les gains encaissés comptent.',marge:'Revends avec au moins 10 % de gain.',
+  bain:'Saute dans le bassin de la villa.',revenu:'Poste de travail → Tout encaisser.',
+  depot:'Garde un objet coté plus de 100 p.',reserve:'Tu peux cumuler plusieurs retraits.',
+  musique:'Écoute chaque titre pendant 3 s.',chocolat:'Assieds-toi et vide ta tasse.',
+  voisins:'Parle aux habitants avec E.',rencontres:'Pense aux gens dans les maisons.',
+  naturel:'Un as et un 10 ou une figure.',tables:'Essaie aussi le PC des caisses.',
+  noir:'Mise sur la case « Noir ».',rouge:'Mise sur la case « Rouge ».',
+  impair:'Mise sur « Impair » à la roulette.',paire:'Mise sur « Pair » à la roulette.',
+  net:'Les pertes comptent aussi.',chat:'Biscotte se promène sur la place.',
+  trois:'Tire depuis l’extérieur de l’arc.',tireur:'Tire derrière la ligne des 3 points.',
+  dunks:'Saute près du cercle avec la balle.',dunk:'Saute près du cercle avec la balle.',
+  lucarne:'Vise un coin en haut du but.',loin:'Tire depuis la cage opposée.',
+  duo:'Bats deux boss différents.',melange:'Cueille trois variétés distinctes.',
+  varier:'Plante trois graines différentes.',trioEau:'Change de carré à chaque arrosage.',
+  sec:'Laisse pousser sans arroser.',gagnerTemps:'Vise les plants encore en pousse.',
+  photos:'Prends trois habitants en photo.',bancs:'Assieds-toi avec E.',tetes:'Saute sur la tête des habitants.'
+ };
+ function stampBook(t,move){
+  const d=daily.data,today=d.last===d.day,level=daily.level(),day=d.streak;
+  const next=CarnetCesar.lvls[level],previous=CarnetCesar.lvls[level-1]||0;
+  const dayGoal=CarnetCesar.milestones.find(n=>n>day);
+  tile(9,88,302,423,'#a96249',9);tile(9,83,302,422,paper,9);
+  portrait(20,83+Math.round(2*Math.sin(t*.003)),3);
+  text('Camp de César',187,111,28,ink,'center',201);
+  text('Rang '+level+' / '+CarnetCesar.lvls.length,187,138,21,'#93462d','center');
+  tile(22,166,276,98,'#efd5ad',7);tile(24,166,272,94,'#ffe9b6',6);
+  text(next?'Prochain ajout':'Campement complet',37,185,19,'#9b5039');
+  text(CarnetCesar.names[level]||'Refuge en bois',37,208,23,ink,'left',166);
+  text(next?d.total+' / '+next:d.total+' quêtes',283,208,20,ink,'right',77);
+  tile(37,226,246,16,ink,4);rect(40,229,240,10,'#c7a687');
+  const w=Math.round(240*(next?(d.total-previous)/(next-previous):1));
+  if(w>0){rect(40,229,w,10,'#41895f');rect(40,229,w,4,'#90dc75')}
+  symbol('feu',41,285,2);
+  text(day+' jour'+(day===1?'':'s')+' de suite',60,285,23,ink);
+  text('Record  '+d.best,286,285,19,'#8b4a3e','right',91);
+  const base=Math.floor(Math.max(0,day-1)/7)*7;
+  for(let k=0;k<7;k++){
+    const x=27+k*39,n=base+k+1,done=n<=day,bonus=CarnetCesar.bonus(n)>15;
+    tile(x,306,33,45,done?'#356956':'#bb977d');
+    tile(x+2,307,29,39,done?'#97e0a1':bonus?'#ffd36a':'#edd5af');
+    text(n,x+17,319,19,ink,'center',28);
+    if(done)symbol('check',x+16,336,1);
+    else if(bonus)symbol('coin',x+16,336,1);
+    else rect(x+12,335,9,3,'#b5866c')
+  }
+  text(today?'Prime du jour reçue':'Termine les 3 quêtes du jour',160,377,21,today?'#25684d':ink,'center');
+  text(dayGoal?'Jour '+dayGoal+'   ·   prime de '+CarnetCesar.bonus(dayGoal)+' pièces':'Tous les paliers atteints !',160,406,22,'#974135','center',260);
+  push(29,438,262,52,'Retour aux quêtes',()=>{back();move(0)})
+ }
+ function objective(move){
+  const r=daily.data.rows[selected],q=CarnetCesar.byCode.get(r.code),done=r.n>=q.goal;
+  tile(10,94,300,419,'#a96249',9);tile(10,89,300,418,paper,9);
+  tile(25,106,270,71,pale[q.tier],8);
+  symbol(q.zone,58,140,4);
+  text(places[q.zone],96,127,23,ink,'left',183);
+  text(where[q.zone],96,151,18,'#654358','left',190);
+  text(q.label,160,209,26,ink,'center',265);
+  tile(38,233,244,19,ink);rect(41,236,238,13,'#c9b89d');
+  const u=Math.round(Math.max(0,r.n)/q.goal*238);
+  if(u>0){rect(41,236,u,13,done?'#8fda60':colors[q.tier]);rect(41,236,u,4,'#ffffff8c')}
+  text(Math.floor(r.n)+' / '+q.goal,41,273,21,ink);
+  text((done?'Reçu  +':'Gain  +')+q.pay+' p.',281,273,21,'#805329','right',122);
+  for(let j=0;j<20;j++)rect(31+j*13,295,7,2,'#d7ad91');
+  const names={
+    secteurLac:['Pontons','Roseaux','Cascade'],source:{peche:'Pêche',villa:'Villa',casino:'Casino',foot:'Foot',basket:'Basket',bourse:'Bourse',jardin:'Jardin',grotte:'Grotte'},
+    table:{roulette:'Roulette',blackjack:'Blackjack',slots:'Machine',boxes:'Caisses'},
+    societe:['Jardin','Casino','Basket','Foot'],vaincu:['Super Idol','Tahmed','Hamta','Victor','Allard','Alain']
+  };
+  const labels=r.seen.map(a=>names[q.event]?.[a]||
+    (['salut','portrait','rebond','neigePNJ'].includes(q.event)&&typeof a==='string'?a:'')||
+    (['cueilli','espece'].includes(q.event)?Herbier.byId[a]?.name:'')).filter(Boolean);
+  const tip=hints[q.code]||tips[q.code]||(q.rule==='run'?'Une erreur remet la série à zéro.':
+    q.rule==='distinct'?'Chaque élément compte une fois.':done?'Ça, c’est fait !':'À terminer avant minuit.');
+  text('Le conseil de César',160,320,22,'#995036','center');
+  text(tip,160,345,20,ink,'center',265);
+  if(labels.length){
+   text('Déjà validé',160,376,18,'#25684d','center');
+   const mid=labels.length>3?Math.ceil(labels.length/2):labels.length;
+   text(labels.slice(0,mid).join(' · '),160,397,19,navy,'center',264);
+   if(mid<labels.length)text(labels.slice(mid).join(' · '),160,416,19,navy,'center',264)
+  }else text(done?'Quête terminée !':q.rule==='run'?'À réussir à la suite':'Récompense automatique',160,394,21,'#25684d','center',263);
+  push(28,440,264,52,'Retour aux quêtes',()=>{back();move(selected)})
+ }
  function drawApp(t,move){
   daily.update();
   if(daily.batch!==stamp){reset();move(0)}
@@ -78,7 +179,8 @@ function AmberCarnet({ctx,tile,rect,text,pixel,glyph,button,sfx,daily}){
   rect(0,33,320,495,navy);
   glyph('back',20,57,3,gold);symbol('carnet',54,57);
   text('Quêtes',76,57,29,paper);
-  symbol('feu',218,56,2);text(day+' jour'+(day===1?'':'s'),303,57,22,gold,'right',70);
+  if(section==='camp'){stampBook(t,move);return}
+  if(section==='goal'){objective(move);return}
   tile(12,104,300,413,'#a56547',12);tile(10,98,300,413,'#f1bc86',10);
   tile(10,96,300,410,paper,10);
   for(let i=0;i<9;i++){
@@ -114,7 +216,11 @@ function AmberCarnet({ctx,tile,rect,text,pixel,glyph,button,sfx,daily}){
    rows.forEach((r,i)=>{
     const q=CarnetCesar.byCode.get(r.code),done=r.n>=q.goal,sel=i===selected&&!done;
     const y=158+83*i+Math.round((1-at)**2*(18+i*19));
-    const hot=button(28,y,273,78,()=>{if(!done){selected=i;error='';move(i)}});
+    const hot=button(28,y,273,78,()=>{
+      error='';
+      if(done||selected===i){selected=i;section='goal';move(0)}
+      else{selected=i;move(i)}
+    });
     const edge=done?'#5c9258':colors[q.tier],x=sel?26:29;
     tile(x,y,299-x,77,sel?ink:hot?'#c98651':edge,9);
     tile(x+3,y+3,293-x,70,done?'#e1f4d0':pale[q.tier],7);
@@ -129,7 +235,16 @@ function AmberCarnet({ctx,tile,rect,text,pixel,glyph,button,sfx,daily}){
    });
    const r=rows[selected];
    text(all?'Tes pièces ont été versées.':data.round===1?'Prime des trois quêtes   +'+prime:'Lot bonus',163,420,21,ink,'center',252);
-   push(34,443,258,51,all?'Nouveau lot':'Changer',()=>choose(all?{}:{index:selected,code:r.code}),all?10:5)
+   if(!all)push(31,443,105,51,'Détails',()=>{section='goal';move(0)},0,true);
+   push(all?34:140,443,all?258:154,51,all?'Nouveau lot':'Changer',()=>choose(all?{}:{index:selected,code:r.code}),all?10:5)
+  }
+  if(!confirm){
+    const focus=button(153,35,162,43,()=>{section='camp';move(0);sfx('carnet')});
+    tile(158,39,151,35,focus?gold:'#544569',6);
+    symbol('feu',176,56,2);
+    text(day+' j',207,57,21,focus?navy:gold,'center',36);
+    rect(229,45,2,23,focus?'#9b5142':'#796a86');
+    text('Camp ›',268,57,22,focus?navy:paper,'center',64)
   }
   const tip=rows.length&&!all&&!confirm&&tips[rows[selected].code];
   text(error||tip||'Renouvellement à minuit',160,518,19,error?'#ffaca5':paper,'center',300)

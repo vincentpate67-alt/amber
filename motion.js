@@ -5,7 +5,7 @@ const {sin,cos,hypot,abs,min,max,sqrt,atan2,PI,exp}=Math, clamp=(x,a,b)=>max(a,m
   angle=(x)=>atan2(sin(x),cos(x)), damp=(a,b,k,dt)=>b+(a-b)*exp(-k*dt);
 const radius=.335, extent=37.6;
 function ground(x,z){
-  if(z<=-45)return 0;
+  if(z<=-45||x>=23&&z<=-36)return 0;
   const r=hypot(x,z), f=clamp((r-7)/12,0,1), outer=clamp((r-24)/11,0,1);
   const mound=(a,b,w,h)=>h*max(0,1-((x-a)**2+(z-b)**2)/(w*w))**2;
   const h=.34*max(0,1-r*r/79)**2+f*(.24*sin(x*.21)*sin(z*.19)+.13*sin(x*.17+z*.13))
@@ -32,6 +32,7 @@ function ground(x,z){
 }
 function inPark(x,z){
   if(x*x+z*z<=extent*extent)return true;
+  if(x>22&&z<-36&&AmberRivage.area(x,z))return AmberRivage.walkable(x,z);
   if(z> -30||z< -75.4)return false;
   return abs(x)<=min(38.1,5.6+max(0,-z-37)*2.65);
 }
@@ -119,7 +120,7 @@ function world(indoor=false,ceiling=6.04){
  function floor(x,z,headroom=1e5,r=.23){
    let h=indoor?0:ground(x,z),obj=null;
    for(const o of near(x,z)){
-     if((o.rod?o.bottom:o.top)>headroom||o.top+o.roof<h)continue;
+     if(o.kind==='cascade'||(o.rod?o.bottom:o.top)>headroom||o.top+o.roof<h)continue;
      const m=intersect(o,x,z,r);
      if(m&&m.top<=headroom&&m.top>h){h=m.top;obj=o}
    }
@@ -290,7 +291,7 @@ function tick(p,i,w,dt,emit){
    x+=m.nx*m.depth;z+=m.nz*m.depth;
    const vn=min(0,p.vx*m.nx+p.vz*m.nz);
    p.vx-=m.nx*vn;p.vz-=m.nz*vn;
-   if(o.top-y>.54&&o.kind!=='post'&&!p.smash){
+   if(o.top-y>.54&&o.kind!=='post'&&o.kind!=='cascade'&&!p.smash){
      p.wallNX=m.nx;p.wallNZ=m.nz;p.wall=.125;
      against=ix*m.nx+iz*m.nz<-.05;
    }

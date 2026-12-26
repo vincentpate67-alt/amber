@@ -89,17 +89,51 @@ function AmberAlbum(){
    a.href=url;a.download='Amber-'+new Date(entry.id).toISOString().slice(0,19).replace(/:/g,'-')+'.png';a.click();
    setTimeout(()=>URL.revokeObjectURL(url),12000);
  }
+ const caption=large.querySelector('strong'),nav=large.querySelectorAll('[data-dir]');
+ const close=large.querySelector('.photoRetour'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let current=null,onTurn=null,drag=null;
  function hide(){
-   if(detail){URL.revokeObjectURL(detail);detail=null}
-   image.removeAttribute('src');large.hidden=true;
+   if(!detail)return;
+   URL.revokeObjectURL(detail);
+   detail=current=drag=onTurn=null;
+   image.removeAttribute('src');
+   large.close();large.hidden=true;
  }
- function view(entry){
-   hide();detail=URL.createObjectURL(entry.blob);
-   image.src=detail;image.alt='Amber · '+entry.place;large.hidden=false;
+ function view(entry,browse,dir=0){
+   if(!entry)return;
+   if(detail)URL.revokeObjectURL(detail);
+   current=entry;onTurn=browse;detail=URL.createObjectURL(entry.blob);
+   image.alt='Amber · '+entry.place;
+   image.onload=()=>{
+     if(!detail||reduced.matches)return;
+     image.getAnimations().forEach(a=>a.cancel());
+     image.animate([{transform:'translateX('+dir*42+'px) scale(.93)'},{transform:'none'}],
+       {duration:207,easing:'cubic-bezier(.18,.79,.25,1)'});
+   };
+   image.src=detail;
+   caption.textContent=(photos.indexOf(entry)+1)+' / '+photos.length+'   ·   '+entry.place;
+   nav.forEach(b=>b.hidden=photos.length<2);
+   if(!large.open){large.hidden=false;large.showModal()}
  }
- large.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hide()});
- large.addEventListener('click',hide);
- return {photos,add,save,choose,view,hide,erase,max,get large(){return !!detail},
+ function turn(dir){
+   if(!current||photos.length<2)return;
+   const next=photos[(photos.indexOf(current)+photos.length+dir)%photos.length];
+   onTurn?.(dir);view(next,onTurn,dir);
+ }
+ nav.forEach(b=>b.addEventListener('click',()=>turn(Number(b.dataset.dir))));
+ large.addEventListener('cancel',e=>{e.preventDefault();hide()});
+ close.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button)return;
+   drag={x:e.clientX,y:e.clientY};close.setPointerCapture(e.pointerId);
+ });
+ close.addEventListener('pointercancel',()=>{drag=null});
+ close.addEventListener('click',e=>{
+   const dx=drag?e.clientX-drag.x:0,dy=drag?e.clientY-drag.y:0;
+   drag=null;
+   if(e.detail&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))turn(dx<0?1:-1);
+   else hide();
+ });
+ return {photos,add,save,choose,view,turn,hide,erase,max,get large(){return !!detail},
    get loading(){return loading},get saving(){return saving},get problem(){return problem},get version(){return version},
    get cover(){return cover},get wall(){return photos.find(v=>v.id===cover)?.wall}};
 }
@@ -147,6 +181,42 @@ function AmberTirage(ctx,w,h,style,place,date){
      const px=side===1?W-7:7;
      for(let i=24;i<H-66;i+=23)rect(px-1.5,i,3,11,i%2?red:'#428483');
    }
+ }else if(style===3){
+   // Les branches et les lampes suivent les coins, même en mode portrait.
+   const pine='#143f47',leaf='#278465',light='#69be78',gold='#ffd164',red='#eb5154';
+   for(const side of [-1,1]){
+     ctx.save();ctx.translate(side===1?0:W,H);ctx.scale(side,1);
+     for(let i=0;i<18;i++){
+       const x=i*6,y=-9-Math.round(18*(1-i/18)**2);
+       rect(x,y,7,17,pine);rect(x,y-4,4,8,i%3?leaf:light);
+       if(i%4===0){rect(x+3,y-5,6,6,red);rect(x+4,y-5,2,2,ivory)}
+     }
+     for(const [x,h] of [[6,74],[37,47],[62,29]]){
+       rect(x+1,-h,5,h,pine);
+       for(let j=0;j<4;j++){
+         const w=4+j*4,v=-h+j*h/6;
+         rect(x+3-w,v,2*w,h/5,pine);rect(x+3-w,v,2*w,4,ivory);rect(x+3-w,v+4,w,3,leaf);
+       }
+     }
+     ctx.restore()
+   }
+   for(let i=0;i<W;i+=3){
+     const u=i/W,arc=Math.sin(u*Math.PI*4);
+     rect(i,4+19*arc*arc,4,3,pine)
+   }
+   const n=Math.max(16,Math.round(W/105)*4);
+   for(let i=0;i<n;i++){
+     const u=(i+.5)/n,x=Math.round(u*W),y=Math.round(4+19*Math.sin(u*Math.PI*4)**2);
+     const color=[gold,'#75eed7',red,ivory][i%4];
+     rect(x-2,y,4,6,pine);rect(x-5,y+5,10,9,ink);rect(x-3,y+14,6,2,ink);
+     rect(x-4,y+6,8,7,color);rect(x-2,y+13,4,2,color);rect(x-3,y+6,3,3,ivory);
+   }
+   for(const [dy,w] of [[-13,4],[-8,10],[-3,18],[2,10],[7,4]])rect(W/2-w/2,18+dy,w,5,gold);
+   rect(W/2-2,14,4,8,ivory);
+   const tw=Math.min(272,W-134);
+   rect((W-tw)/2-5,H-32,tw+10,29,ink);rect((W-tw)/2-3,H-30,tw+6,25,gold);
+   rect((W-tw)/2,H-28,tw,21,pine);
+   title(place,W/2,H-17,21,ivory,'center',tw-16);
  }else{
    const edge='#271c33',perforation='#dacfbe';
    for(const j of [0,1]){
@@ -161,7 +231,7 @@ function AmberTirage(ctx,w,h,style,place,date){
 }
 
 // Le carnet partage le canevas du téléphone, aussi bien dans la main que dans le HUD.
-function AmberCarnet({ctx,rect,tile,text,pixel,glyph,button,album,handlers}){
+function AmberGalerie({ctx,rect,tile,text,pixel,glyph,button,album,handlers}){
  const navy='#232441',cream='#fff7dd',mint='#55dec4',warm='#ffcf59',rose='#ff8b89',plum='#4e304a';
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const dateFormat=new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'});
@@ -249,7 +319,7 @@ function AmberCarnet({ctx,rect,tile,text,pixel,glyph,button,album,handlers}){
    const available=handlers.photoAvailable();
    if(!confirm)action(13,87,294,43,available?'Prendre une photo':'Rends le ballon pour cadrer','camera',mint,handlers.openLens,available);
    else text('Photo '+(index+1)+'   ·   '+entry.frame,160,110,23,plum,'center');
-   const selected=entry&&!confirm&&button(14,138,292,194,()=>album.view(entry),browse);
+   const selected=entry&&!confirm&&button(14,138,292,194,()=>album.view(entry,browse),browse);
    ctx.save();
    ctx.translate(Math.round(dir*36*(1-u)**3),-Math.round(4*Math.sin(u*Math.PI)));
    tile(14,144,292,192,'#b77f70',6);

@@ -748,7 +748,7 @@ function AmberCosmos(T,B,root,sim,sparks,M){
  let lastSky=0,drift=0;
  function sillage(t,course,m,u){
   const dt=min(.12,max(0,t-lastSky));lastSky=t;
-  const onset=course?1:m==='launch'?ease((u-2.31)/1.69):0;
+  const onset=course?1:m==='launch'?ease((u-sim.boarding-2.31)/1.69):0;
   gust.visible=onset>0;
   if(!gust.visible)return;
   const boost=m==='turbo'?ease((u-5.967)/1.83):f.ship.boost;

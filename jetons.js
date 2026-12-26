@@ -136,18 +136,21 @@ const AmberJeux=(()=>{
   while(g.turn<g.hands.length&&(g.hands[g.turn].stop||score(g.hands[g.turn].cards)>=21))g.turn++;
   if(g.turn>=g.hands.length)finish(g);
  }
- return {items,lots,draw,roll,wheel,red,bets,outside,total,payout,slots,symbols,factors,lines,rank,score,actions,advance,deal};
+ const item=id=>items[id]||AmberLac.item(id);
+ const owned=bag=>Object.keys(bag).filter(k=>bag[k]>0).map(k=>item(+k)).filter(Boolean);
+ return {items,item,owned,lots,draw,roll,wheel,red,bets,outside,total,payout,slots,symbols,factors,lines,rank,score,actions,advance,deal};
 })();
 
 function AmberCaisse(commit,balance){
  const J=AmberJeux,copy=x=>JSON.parse(JSON.stringify(x));
- const fresh=()=>({installed:false,inventory:{},featured:[],pending:null,recent:[],half:0,blackjack:null});
+ const fresh=()=>({installed:false,lake:AmberLac.fresh(),inventory:{},featured:[],pending:null,recent:[],half:0,blackjack:null});
  let data=fresh(),error='';
  function load(raw){
   data=fresh();
   if(!raw)return;
   data.installed=raw.installed===true;data.half=raw.half===.5?.5:0;
-  for(const {id} of J.items)if(Number.isSafeInteger(raw.inventory?.[id])&&raw.inventory[id]>0)data.inventory[id]=raw.inventory[id];
+  data.lake=AmberLac.read(raw.lake);
+  for(const {id} of J.owned(raw.inventory||{}))if(Number.isSafeInteger(raw.inventory?.[id])&&raw.inventory[id]>0)data.inventory[id]=raw.inventory[id];
   if(Array.isArray(raw.featured))data.featured=[...new Set(raw.featured.filter(id=>Number.isInteger(id)&&data.inventory[id]))].slice(0,4);
   if(data.installed&&J.items[raw.pending])data.pending=raw.pending;
   if(Array.isArray(raw.recent))data.recent=raw.recent.filter(n=>J.wheel.includes(n)).slice(0,12);
@@ -205,8 +208,10 @@ function AmberCaisse(commit,balance){
   },{box:true});
  }
  function sell(id){
-  if(!data.inventory[id]||!J.items[id])return false;
-  return pay(0,J.items[id].price,'sale',d=>{
+  if(!data.inventory[id]||!J.item(id))return false;
+  const it=J.item(id),fish=it.shape==='Poisson';
+  return pay(0,it.price,fish?'fish':'sale',d=>{
+   if(fish){d.lake.sold++;d.lake.earned+=it.price}
    if(--d.inventory[id]===0){
     delete d.inventory[id];d.featured=d.featured.filter(i=>i!==id)
    }
@@ -223,6 +228,23 @@ function AmberCaisse(commit,balance){
   });
  }
  const appPrice=50;
- return {get data(){return data},get error(){return error},load,black,roulette,slots,open,choose,sell,feature,appPrice,balance,
+ // Un seul enregistrement pour le portefeuille, la collection et la pêche.
+ function fishing(action,id,hot=false){
+  const lac=data.lake,rod=AmberLac.rods[id],fish=AmberLac.item(id);
+  const write=(cost,gain,apply)=>pay(cost,gain,'fish',d=>apply(d.lake,d.inventory));
+  if(action==='app')return !lac.app&&write(50,0,d=>{d.app=true});
+  if(action==='rod')return !!rod&&id<=lac.level+1&&write(id>lac.level?rod.price:0,0,d=>{
+   d.rod=id;d.level=Math.max(d.level,id)
+  });
+  if(action==='miss')return !lac.pending&&write(0,0,d=>{d.streak=d.series=0});
+  if(action==='catch')return !!fish&&!lac.pending&&write(0,0,d=>AmberLac.record(d,fish,hot));
+  if(!fish||id!==lac.pending)return false;
+  if(action==='keep'&&data.installed)return write(0,0,(d,bag)=>{
+   bag[id]=(bag[id]||0)+1;d.pending=null
+  });
+  if(action==='sell')return write(0,fish.price,d=>{d.sold++;d.earned+=fish.price;d.pending=null});
+  return false
+ }
+ return {fishing,get data(){return data},get error(){return error},load,black,roulette,slots,open,choose,sell,feature,appPrice,balance,
   install:()=>!data.installed&&pay(appPrice,0,'install',d=>{d.installed=true})};
 }

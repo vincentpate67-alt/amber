@@ -1,5 +1,5 @@
 'use strict';
-function AmberFieldHUD(chime,onGain){
+function AmberFieldHUD(chime){
  const el=id=>document.getElementById(id);
  const dash=el('dashbar'),bar=el('ready'),coins=el('coinHUD'),total=el('coinTotal'),bonus=el('coinGain');
  const format=new Intl.NumberFormat('fr-FR');
@@ -93,7 +93,6 @@ function AmberFieldHUD(chime,onGain){
    coins.classList.remove('collected');void coins.offsetWidth;coins.classList.add('collected');
  }
  function pickedUp(balance,amount){
-   if(amount>0)onGain?.();
    if(!owed&&!flights.length){
      shown=balance-amount;value(shown);sequence=untilNext=0;
    }

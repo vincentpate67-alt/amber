@@ -127,7 +127,9 @@ function AmberService(checkpoint,signal,random=Math.random){
  const saved=checkpoint.service;
  if(saved)Object.assign(f,saved);
  f.cds=[...(saved?.cds||[0,0,0])];f.tablets=[...(saved?.tablets||[90,90,90])];
- const movies={pipe:4.34,lift:15.237,ring:8.76,join:9.19,flee:5.753,launch:5.658,turbo:13.681,lose:4.061,win:5.126};
+ // Le temps de prise au rebord décale le moteur, le plateau et le travelling ensemble.
+ const boarding=1.104;
+ const movies={pipe:4.34,lift:15.237,ring:8.76,join:9.19,flee:5.753,launch:5.658+boarding,turbo:13.681,lose:4.061,win:5.126};
  // Repère partagé entre la caméra, le personnage et le fragment qui le porte.
  function ascent(u){
   const k=smooth((u-2.407)/2.535),j=smooth((u-7.856)/4.504);
@@ -150,11 +152,12 @@ function AmberService(checkpoint,signal,random=Math.random){
  function canBoard(p){
   return f.stage==='launch'&&!f.movie&&!f.returning&&len(p,dock)<3.632&&p.y>-.6&&p.y<3.12
  }
- function takeoff(u){
+ function takeoff(elapsed){
+  const u=max(0,elapsed-boarding);
   const pitch=smooth((u-2.735)/1.99),frame=smooth((u-3.432)/2.017);
   const a=max(0,u-2.07),lift=(dock.y+8.236*a*a)/(1+.312*a*a);
   const z=dock.z-10.392*max(0,u-2.753)**2;
-  return {pitch,frame,y:lift*(1-frame),z:z*(1-frame),floorY:-lift*frame,floorZ:-z*frame}
+  return {u,pitch,frame,y:lift*(1-frame),z:z*(1-frame),floorY:-lift*frame,floorZ:-z*frame}
  }
  // Même emprise pour l’île du chef, sa couronne de protection et son sol.
  const podium={round:true,kind:'podium',x:0,z:0,h:0,r:4.173};
@@ -1282,5 +1285,5 @@ function AmberService(checkpoint,signal,random=Math.random){
   f.u+=dt;
   if(f.u>=f.duration)endFilm(p)
  }
- return {f,b,room,terrain,podium,steps,dock,canBoard,takeoff,ascent,regroup,start,before,tick,advance,solarArc,skip,use,press,release,interrupt,event,target,floorY:(x,z)=>surface(x,z)?.h}
+ return {f,b,room,terrain,podium,steps,dock,canBoard,boarding,takeoff,ascent,regroup,start,before,tick,advance,solarArc,skip,use,press,release,interrupt,event,target,floorY:(x,z)=>surface(x,z)?.h}
 }

@@ -31,6 +31,7 @@ function AmberBreloques(T,renderer){
   [0x4b59ff,0xffea92,0x25246a]
  ];
  function model(item){
+  if(item.shape==='Poisson')return AmberLac.model(T,item.fish);
   if(item.shape==='Clef')return item.build();
   const g=new T.Group(),[base,light,dark]=variants[item.tier],black=0x251936,white=0xfff6df;
   const {tier,shape}=item;
@@ -184,7 +185,8 @@ function AmberBreloques(T,renderer){
  let scene,cam,target,pixels,live;
  const size=112;
  function picture(item,angle){
-  if(angle==null&&pics.has(item.id))return pics.get(item.id);
+  const keyID=item.shape==='Poisson'?'fish'+item.fish:item.id;
+  if(angle==null&&pics.has(keyID))return pics.get(keyID);
   if(!scene){
    scene=new T.Scene();cam=new T.OrthographicCamera(-1.22,1.22,1.22,-1.22,.1,10);
    cam.position.set(0,.84,4);cam.lookAt(0,0,0);
@@ -194,8 +196,8 @@ function AmberBreloques(T,renderer){
    pixels=new Uint8Array(size*size*4);
    live=document.createElement('canvas');live.width=live.height=size;
   }
-  if(!views.has(item.id))views.set(item.id,model(item));
-  const m=views.get(item.id);
+  if(!views.has(keyID))views.set(keyID,model(item));
+  const m=views.get(keyID);
   m.rotation.y=angle??-.392;m.rotation.z=-.131;scene.add(m);
   const old=renderer.getRenderTarget(),alpha=renderer.getClearAlpha(),col=renderer.getClearColor(new T.Color());
   try{
@@ -205,7 +207,7 @@ function AmberBreloques(T,renderer){
   const cv=angle==null?live.cloneNode():live,c=cv.getContext('2d'),img=c.createImageData(size,size);
   for(let i=0;i<size;i++)img.data.set(pixels.subarray(i*size*4,(i+1)*size*4),(size-1-i)*size*4);
   c.putImageData(img,0,0);
-  if(angle==null)pics.set(item.id,cv);
+  if(angle==null)pics.set(keyID,cv);
   return cv;
  }
  return {picture,model};
@@ -231,7 +233,7 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
  }
  const reset=()=>{confirm=false;message='';page=Math.floor(selected/6)};
  function draw(t,cursor,select){
-  const {inventory:all,featured}=cash.data,owned=J.items.filter(it=>all[it.id]);
+  const {inventory:all,featured}=cash.data,owned=J.owned(all);
   selected=Math.max(0,Math.min(selected,owned.length-1));
   page=Math.floor(selected/6);
   const pages=Math.ceil(owned.length/6),entries=owned.slice(page*6,page*6+6);
@@ -244,11 +246,11 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
   rect(0,33,320,48,navy);rect(0,33,320,41,berry);rect(0,71,320,4,'#653750');
   for(let x=2;x<320;x+=9)rect(x,68,5,2,'#e2935e');
   text('‹',18,52,43,cream);icon(66,56);text('Inventaire',97,53,28,cream);
-  tile(208,38,100,27,navy);text(owned.length+' / '+J.items.length,256,53,21,gold,'center');
+  tile(208,38,100,27,navy);text(owned.length+(owned.length>1?' objets':' objet'),256,53,21,gold,'center');
   if(!owned.length){
    tile(14,167,292,206,navy,8);tile(18,171,284,198,cream,6);
    icon(160,206);text('Ton sac est vide',160,252,31,navy,'center');
-   text('Casino ou coffre d’Arthur,',160,292,22,berry,'center');
+   text('Au lac, au casino ou chez Arthur,',160,292,22,berry,'center');
    text('choisis « Garder » pour',160,326,21,navy,'center');text('ranger un objet ici.',160,351,21,navy,'center');return;
   }
   const pick=i=>{confirm=false;message='';selected=i;page=Math.floor(i/6);select(i%6)};
@@ -274,7 +276,10 @@ function AmberCollection({ctx,tile,rect,text,button,pixel,cash,toys,sfx}){
   rect(27,219,101,4,'#291936');rect(38,216,79,3,item.color);
   ctx.drawImage(toys.picture(item,Math.sin(t*.002)*.68-.24),16,99,122,122);
   tile(145,99,154,25,navy,4);text(item.label.toUpperCase(),222,112,19,opal?aurora(161,110,120,0):item.color,'center',145);
-  text(item.name,222,144,26,navy,'center',155);
+  if(item.shape==='Poisson'){
+    text(item.species,222,139,22,navy,'center',153);
+    text(AmberLac.weight(item.grams),222,157,18,navy,'center',151)
+   }else text(item.name,222,144,26,navy,'center',155);
   text(item.price+' pièces   × '+all[item.id],222,174,21,berry,'center',152);
   // Les six poches restent alignées, même quand la dernière page est incomplète.
   for(let i=entries.length;i<6;i++){

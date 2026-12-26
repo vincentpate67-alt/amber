@@ -241,7 +241,10 @@ function AmberCesar(T,scene,world,audio,fx,camp,onCall){
  function marker(p,enabled,third){
   prompt=null;
   if(!enabled)return false;
-  if(phase==='inside'&&byDoor(p)){
+  if(camp.radioNear(p)){
+    if(camp.listening)return true;
+    camp.radioSlot.third=third;prompt={slot:camp.radioSlot,label:'Écouter',key:'cesar/radio'}
+  }else if(phase==='inside'&&byDoor(p)){
     slot.third=third;prompt={slot,label:'Appeler',key:'cesar/tente'}
   }else if(camp.chairNear(p)&&(!reachable(p)||distance(p)>1.92)){
     seatSlot.third=third;prompt={slot:seatSlot,label:'S’asseoir',key:'cesar/chaise'}
@@ -253,6 +256,7 @@ function AmberCesar(T,scene,world,audio,fx,camp,onCall){
   n.action=k;wait=d
  }
  function call(p){
+  if(camp.radioNear(p))return camp.listen();
   if(phase==='inside'&&byDoor(p)){
     timer=0;phase='opening';n.low=1;n.face=PI;n.x=tx;n.z=front+.704;
     quiet=0;prompt=null;audio.fx('toile',true);onCall?.();
@@ -355,7 +359,7 @@ function AmberCesar(T,scene,world,audio,fx,camp,onCall){
    n.pitch=damp(n.pitch,watch?.125:.025*cos(t),8,dt);
    if(n.guard>0)low=1
   }
-  camp.tick(p,t,dt,zip,title);
+  camp.tick(p,t,dt,zip,title,chat.active||dialog);
   if(!model.root.visible)return;
   n.shield=damp(n.shield,n.guard>0?1:0,12,dt);
   n.low=damp(n.low,low,13,dt);n.sitting=n.low;

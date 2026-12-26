@@ -3,7 +3,7 @@ function AmberClic(canvas,album,audio,hooks){
  const $=id=>document.getElementById(id);
  const box=$('viseur'),frame=$('tirage'),preview=frame.getContext('2d'),flash=$('obturateur');
  const print=$('epreuve'),thumb=print.querySelector('canvas'),message=print.querySelector('span');
- const names=['Libre','Carte postale','Pellicule'];
+ const names=['Libre','Carte postale','Pellicule','Veillée'];
  const {angle,clamp,damp}=SnowMotion;
  let active=false,style=1,timer=false,portrait=false,face=0,pending=false,sceneName='',delay=0,seconds=0;
  let zoom=1,usedPose=false;
@@ -12,11 +12,14 @@ function AmberClic(canvas,album,audio,hooks){
    if(p.greenhouse)return p.z< -5.2?'Jardin d’Antoine':'Chez Antoine';
    if(p.cavern==='camp')return 'Refuge d’Arthur';
    if(p.club)return 'Chez Charles';
+   if(hooks.office()==='villa')return hooks.pool(p)?'Piscine d’Alexandre':'Villa d’Alexandre';
+   if(hooks.office()==='bourse')return 'Bourse de Dorothée';
    if(p.indoor)return 'Chez Jacobin';
    if(p.z< -65.83&&Math.abs(p.x)<4.384)return 'Les cinq passages';
    if(p.z<-48)return p.x<-3?'Pelouse du village':p.x>3?'Terrain de basket':'Les deux terrains';
    if(p.z<-32)return 'Chemin des sports';
    if(p.chair)return 'Pause chocolat';
+   if(p.z>24&&Math.abs(p.x)<8)return 'Camp de César';
    if(p.x<-20&&Math.abs(p.z)<12)return 'Les vitrines';
    if(Math.hypot(p.x,p.z)<10)return 'Au pied du sapin';
    return 'Place de l’Étoile';
@@ -93,8 +96,10 @@ function AmberClic(canvas,album,audio,hooks){
    face=damp(face,portrait&&!p.chair&&p.grounded&&p.speed<.5?1:0,13,dt);
    if(delay>0){
      delay=Math.max(0,delay-dt);
-     if(!usedPose&&portrait&&delay<.72&&p.grounded&&!hooks.first()){
-       usedPose=true;hooks.wave();
+     if(!usedPose&&delay<.8){
+       usedPose=true;
+       if(portrait&&p.grounded&&!hooks.first())hooks.wave();
+       hooks.snapshot(true);
      }
      const n=Math.ceil(delay);
      if(n!==seconds){

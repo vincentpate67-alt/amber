@@ -10,7 +10,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
  const el=root.querySelector('.pcGlass'),note=root.querySelector('.pcNote');
  const $=q=>el.querySelector(q),all=q=>[...el.querySelectorAll(q)];
  const items=AmberJeux.items,pc=()=>A.data.pcs[index],stock=()=>A.market.stocks[index],balance=()=>cash.balance();
- const fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2}),delta=n=>(n>0?'+':'')+fmt(n),speed=n=>fmt(n)+' / h';
+ const fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2}),delta=n=>Math.abs(n)<.005?'0':(n>0?'+':'')+fmt(n),speed=n=>fmt(n)+' / h';
  const val=x=>x>0?'plus':x<0?'minus':'';
  const btn=(cmd,caption,cls='',disabled=false,title='')=>'<button type="button" class="'+cls+'" data-cmd="'+cmd+'"'+(disabled?' disabled':'')+(title?' title="'+title+'"':'')+'>'+caption+'</button>';
  const coins=(n,unit='')=>'<span class="pcCoin"><i></i>'+fmt(n)+unit+'</span>';
@@ -18,7 +18,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
  const time=(ms,sec=false)=>{const s=Math.ceil(ms/1000);return floor(s/3600)+' h '+String(floor(s/60)%60).padStart(2,'0')+(sec?' min '+String(s%60).padStart(2,'0')+' s':' min')};
  let index=0,market=false,page='',program=0,deskPage=0,hover=-1,side=1,span=1,candle=false,line=0,subpage=0;
  let age=0,from=0,confirm=null,activeTray='',lastPage='',lastTick=0,lastSync=null,clock=-1,drag=null,offset=null;
- let animation=0,scale=1,closing=false;
+ let animation=0,scale=1,closing=false,moving=-1;
  const set=(selector,s)=>{const e=$(selector);if(e&&e.textContent!==String(s))e.textContent=s};
  const scaleUI=()=>{
   const tall=market&&innerWidth<innerHeight*.94;
@@ -47,7 +47,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
   for(const canvas of all('[data-icon]'))illustrate(canvas);
   if(!market){
    wallpaper($('.pcWall'));
-   for(const node of all('[data-object]'))node.getContext('2d').drawImage(toys.picture(items[+node.dataset.object]),0,0,node.width,node.height);
+   for(const node of all('[data-object]'))node.getContext('2d').drawImage(toys.picture(AmberJeux.item(+node.dataset.object)),0,0,node.width,node.height);
    if($('.pcWindow')&&offset){
     const win=$('.pcWindow');
     win.style.left=min(offset.x,928-win.offsetWidth)+'px';win.style.top=min(offset.y,542-win.offsetHeight)+'px'
@@ -58,7 +58,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
   if(entering)audio.fx('pcBoot')
  }
  function open(isMarket,i){
-  index=i;market=isMarket;drag=null;confirm=null;note.hidden=true;scaleUI();age=0;closing=false;
+  moving=-1;onlyOpen=false;index=i;market=isMarket;drag=null;confirm=null;note.hidden=true;scaleUI();age=0;closing=false;
   root.style.removeProperty('--offset');
   root.dataset.model=market?'marche':['tube','standard','prestige'][i];
   document.body.classList.add('at-terminal');root.className=market?'pcMarket':'pcXP';root.hidden=false;
@@ -91,6 +91,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
  function back(){
   if(confirm){dismiss($('.pcConfirm'),cancel);return}
   if(activeTray){activeTray='';refresh();return}
+  if(page==='collect'&&moving>=0){moving=-1;refresh();return}
   if(market)return tradeBack();
   if(!page||page==='lock'){close();return}
   audio.fx('back');
@@ -179,11 +180,11 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
    btn('mini','–','pcMini',false,'Réduire')+btn('back','×','pcCross',false,'Fermer')+'</div><div class="pcPaper">'+content+'</div></section>'
  }
  function printer(p){
-  const q=A.reserve(index),a=A.programs[program],v=items[p.item],active=p.program===program;
+  const q=A.reserve(index),a=A.programs[program],v=AmberJeux.item(p.item),active=p.program===program;
   const control=!p.apps[program]?btn('run','Acheter  '+coins(a.price),'main',cash.balance()<a.price):!active?btn('run','Activer','main'):btn('items',v?'Changer d’objet':'Déposer un objet','main');
   const obj=v?'<div class="pcObject" style="--rare:'+v.color+'"><canvas data-object="'+v.id+'" width="83" height="83"></canvas><div>'+v.name+'<small>'+v.label+' · '+v.price+' pièces</small><small>PC 0'+(index+1)+' · '+(cash.data.inventory[v.id]||0)+' en stock</small></div></div>':
     '<div class="pcObject">'+icon('post',56)+'<div>Aucun objet<small>'+(cash.data.installed?'Choisis un objet':'Inventaire requis')+'</small></div></div>';
-  const estimated=v?speed(A.rate(v.id,program)/200):'1 objet par poste';
+  const estimated=v?speed(active&&q.full?0:A.rate(v.id,program)/200):'1 objet par poste';
   const legend=active?(q.full?'Réserve pleine':v?'En cours':'En attente'):'Simulation';
   return sheet(a.name,program,'<div class="pcProgram"><div><div class="pcFilm" style="--rare:'+a.color+'"><canvas class="pcMovie" width="'+(program===2?384:640)+'" height="'+(program===2?210:348)+'"></canvas></div>'+
    '<div class="pcSpeed"><span id="pcState">'+legend+'</span><b>×'+fmt(a.x)+'</b><strong>'+estimated+'</strong></div>'+
@@ -194,7 +195,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
    '<small id="pcLeft"></small>'+btn('take','Encaisser','pcCollect',q.coins===0)+'</div></aside></div>','pcProgramWindow')
  }
  function itemsView(){
-  const available=items.filter(o=>cash.data.inventory[o.id]&&pc().item!==o.id).sort((a,b)=>b.price-a.price);
+  const available=AmberJeux.owned(cash.data.inventory).filter(o=>pc().item!==o.id).sort((a,b)=>b.price-a.price);
   let rows='';
   if(!cash.data.installed)rows='<div class="pcEmpty">'+icon('bin',58)+'<b>Inventaire requis</b><span>Va voir Charles au casino. Il installe l’application pour 50 pièces.</span></div>';
   else if(!available.length)rows='<div class="pcEmpty">'+icon('gold',62)+'<b>Aucun objet disponible</b><span>'+(A.data.pcs.some(v=>v.item!==null)?'Un exemplaire ne peut servir que sur un PC. Retire-le du poste où tu l’as déposé pour le déplacer.':'Garde un objet au casino ou dans la grotte d’Arthur pour le déposer ici.')+'</span></div>';
@@ -205,15 +206,49 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
    '<div class="pcLine"><span>Un exemplaire par PC, sans usure.</span><div>'+btn('prev','‹','',!deskPage)+' '+(deskPage+1)+' / '+max(1,Math.ceil(available.length/6))+' '+btn('next','›','',available.length<=(deskPage+1)*6)+'</div>'+btn('back','Retour','soft')+'</div>')
  }
  function reservations(){
-  let body='<div class="pcLine"><span>Réserves de la villa</span><em>Arrêt après 24 h de travail</em></div>';
+  const pcs=A.data.pcs;
+  const canMove=cash.data.installed&&pcs.filter(p=>p.owned).length>1;
+  let body='<div class="pcLine"><span>Réserves de la villa</span><em>'+
+    (moving>=0?'Depuis le PC 0'+(moving+1)+' · Choisis la destination':'Arrêt après 24 h de travail')+'</em></div>';
   let total=0;
-  A.data.pcs.forEach((v,i)=>{
-   const q=A.reserve(i),obj=items[v.item];total+=q.coins;
-   body+='<div class="pcRow">'+(obj?'<canvas width="76" height="76" data-object="'+obj.id+'"></canvas>':icon('post',56))+
-    '<div><strong>PC 0'+(i+1)+'  ·  '+A.models[i]+'</strong><small>'+(v.owned?obj?obj.name+' · '+A.programs[v.program].name:'Aucun objet':A.prices[i]+' pièces chez Alexandre')+'</small></div>'+
-    (v.owned?'<div><b>'+speed(q.speed)+'</b><small id="pcDuration'+i+'"></small></div><div id="pcHeld'+i+'">'+coins(q.amount)+'</div>':'<span>Verrouillé</span>')+'</div>'
+  pcs.forEach((v,i)=>{
+   const q=A.reserve(i),obj=AmberJeux.item(v.item);total+=q.coins;
+   const source=i===moving,dest=moving>=0&&!source;
+   const action=!canMove||!v.owned?'':source?btn('move:'+i,'Annuler','soft'):
+     dest?btn('send:'+i,obj?'Échanger':'Ici','main',!A.movePlan(moving,i)):obj?btn('move:'+i,'Déplacer','soft'):'';
+   body+='<div class="pcRow'+(source?' pcSource':'')+'">'+
+    (obj?'<canvas width="62" height="62" data-object="'+obj.id+'"></canvas>':icon('post',49))+
+    '<div><strong>PC 0'+(i+1)+'  ·  '+A.models[i]+'</strong><small>'+(v.owned?obj?obj.name:'Poste libre':A.prices[i]+' pièces chez Alexandre')+'</small>'+
+    (v.owned?'<small>'+A.programs[v.program].name+'</small>':'')+'</div>'+
+    (v.owned?'<div><b id="pcSpeed'+i+'">'+speed(q.full?0:q.speed)+'</b><small id="pcDuration'+i+'"></small>'+
+    '<div class="pcMeter"><i id="pcLoad'+i+'"></i></div></div><div id="pcHeld'+i+'">'+coins(q.amount)+'</div>':'<span>Verrouillé</span>')+
+    '<div>'+action+'</div></div>'
   });
-  return sheet('Poste de travail','post',body+'<div class="pcLine"><span>Solde  '+coins(balance())+'</span>'+btn('all','Tout encaisser  '+coins(total),'main',!total)+'</div>')
+  return sheet('Poste de travail','post',body+'<div class="pcLine">'+(moving>=0?
+   '<em>Seuls les objets changent de poste.</em>'+btn('back','Annuler la sélection','soft'):
+   '<span>Solde  '+coins(balance())+'</span>'+btn('all','Tout encaisser  '+coins(total),'main',!total))+'</div>')
+ }
+ function proposeTransfer(dest){
+   const src=moving,plan=A.movePlan(src,dest);
+   if(!plan){moving=-1;refresh();return}
+   const part=(i,id)=>'<span>PC 0'+(i+1)+'<b>'+AmberJeux.item(id).name+'</b></span>';
+   const two=plan.to!==null;
+   const card='<div class="pcTransfer">'+part(src,plan.from)+'<i>'+(two?'⇄':'→')+'</i>'+
+     (two?part(dest,plan.to):'<span>PC 0'+(dest+1)+'<b>Libre</b></span>')+'</div>';
+   const diff=plan.after-plan.before;
+   prompt(two?'Échanger les deux objets ?':'Déplacer cet objet ?',card+
+     '<div class="pcForecast">Production des deux PC<br>'+speed(plan.before)+' → <b>'+speed(plan.after)+'</b>'+
+     (diff?' <em class="'+(diff<0?'negative':'')+'">('+delta(diff)+')</em>':'')+'</div>'+
+     '<small>'+(plan.paused?'Réserve pleine. Encaisse pour relancer la production.':'Chaque PC conserve son logiciel et sa réserve.')+'</small>',
+     two?'Échanger':'Déplacer',()=>{
+       const ok=A.transfer(src,dest,plan);
+       moving=-1;refresh();
+       if(!ok)return fail();
+       const row=all('.pcRow')[dest];
+       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+         row?.animate?.([{transform:'translateX(-22px)'},{transform:'translateX(6px)',offset:.6},{transform:'none'}],{duration:309});
+       notice(two?'Objets échangés.':'Objet déplacé sur le PC 0'+(dest+1)+'.','pcDrive')
+     })
  }
  function desktop(){
   const p=pc(),programs=A.programs;
@@ -237,7 +272,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
    btn('current',icon(p.program,29)+'Programme actif')+btn('collect',icon('gold',29)+'Toutes les réserves')+btn('help',icon('post',29)+'Mode d’emploi')+
    btn('quit',icon('shut',29)+'Quitter le poste')+'</div>';
   const day='<div class="pcDate">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div>';
-  const current=items[p.item],q=A.reserve(index);
+  const current=AmberJeux.item(p.item),q=A.reserve(index);
   const status='<aside class="pcStatus"><div><strong>PC 0'+(index+1)+' · '+A.models[index]+'</strong>'+coins(balance())+'</div>'+
    '<small>'+(current?current.name:'Aucun objet déposé')+'</small>'+
    '<div>'+btn('current',icon(p.program,28)+programs[p.program].name)+
@@ -255,6 +290,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
   const q=A.reserve(index);
   if($('#pcLeft')){
    if($('#pcNext')){
+    set('.pcSpeed strong',pc().item===null?'1 objet par poste':speed(q.full?0:q.speed));
     set('#pcState',q.full?'Réserve pleine':pc().item===null?'En attente':'En cours');
     const sec=Math.ceil(q.next/1000);
     set('#pcNext',q.next?'Prochaine pièce dans '+floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s':q.full?'Encaisse pour reprendre.':'')
@@ -273,20 +309,24 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
     if(!p.owned)return;
     const held=$('#pcHeld'+i);
     if(held)held.innerHTML=coins(a.amount);
-    set('#pcDuration'+i,a.full?'Pleine':p.item===null?'En pause':time(a.remaining)+' restantes')
+    set('#pcSpeed'+i,speed(a.full?0:a.speed));
+    $('#pcLoad'+i).style.width=100*a.used/A.cap+'%';
+    set('#pcDuration'+i,a.full?'Pleine':p.item===null?'En pause':'Reste '+time(a.remaining))
    });
    const take=$('[data-cmd="all"]');
-   take.innerHTML='Tout encaisser  '+coins(n);take.disabled=n===0
+   if(take){take.innerHTML='Tout encaisser  '+coins(n);take.disabled=n===0}
   }
  }
  function paintProgram(){
   const canvas=$('.pcMovie');if(!canvas)return;
-  S.run(canvas.getContext('2d'),program,animation,items[pc().item]?.color,0,el);
+  S.run(canvas.getContext('2d'),program,animation,AmberJeux.item(pc().item)?.color,0,el);
  }
  function execute(cmd,value){
   activeTray='';
-  if(['app','current','items','collect','help','bin'].includes(cmd))lastPage='';
+  if(['app','current','items','collect','help','bin'].includes(cmd)){lastPage='';moving=-1}
   switch(cmd){
+   case 'move':moving=moving===value?-1:value;break;
+   case 'send':proposeTransfer(value);return;
    case 'own':{
     const price=A.prices[index];
     prompt('Acheter ce PC ?',A.models[index]+'  ·  '+coins(price)+'<br>Racing Squares est fourni.','Acheter',()=>{
@@ -297,12 +337,12 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
    case 'current':program=pc().program;page='app';offset=null;break;
    case 'items':deskPage=0;page='items';break;
    case 'item':{
-    const old=items[pc().item],item=items[value];
+    const old=AmberJeux.item(pc().item),item=AmberJeux.item(value);
     const deposit=()=>{
      if(!A.equip(index,value))return fail();
      page='app';program=pc().program;refresh();notice(item.name+' en place  ·  '+speed(A.reserve(index).speed),'gardenInstall')
     };
-    if(old)prompt('Changer d’objet ?',old.name+' retournera dans Inventaire.<br>'+item.name+' prendra sa place.','Échanger',deposit);
+    if(old)prompt('Changer d’objet ?',old.name+' retournera dans Inventaire.<br>'+item.name+' prendra sa place.<div class="pcForecast">'+(A.reserve(index).full?'Réserve pleine. Encaisse pour produire.':speed(A.reserve(index).speed)+' → <b>'+speed(A.rate(item.id,pc().program)/200)+'</b>')+'</div>','Échanger',deposit);
     else deposit();return
    }
    case 'unequip':
@@ -331,7 +371,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
   refresh()
  }
  const trend=s=>s>0?'Hausse':'Baisse';
- let clipping=null,sale=null,visibleSales=[];
+ let clipping=null,sale=null,visibleSales=[],onlyOpen=false;
  const count=n=>fmt(n)+(n===1?' pièce':' pièces');
  const selling=()=>page==='sell'||page==='part';
  const available=()=>selling()?A.current(line)?.amount||0:balance();
@@ -347,12 +387,17 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
    btn('more','+','',false,'Plus une pièce')+'</div><div class="mtPortions">'+[1,10,25,50,100].map(v=>btn('pct:'+v,v===1?'1 p.':v===100?'Tout':v+' %')).join('')+'</div>'
  }
  function listings(){
-  const mine=A.activity(index);
+  const history=A.activity(index),opened=history.filter(p=>!p.why);
+  if(!opened.length)onlyOpen=false;
+  const mine=onlyOpen?opened:history;
   if(!mine.length)return '<div class="mtEmpty">'+AmberPresse.icon('positions',72)+'<b>Aucune opération</b><span>Retrouve ici tes achats et tes ventes pour cette action.</span>'+btn('order','Placer des pièces','main')+'</div>';
   subpage=min(subpage,floor((mine.length-1)/3));
   const price=A.market.price(index,A.tick()),rows=mine.slice(subpage*3,subpage*3+3);
   visibleSales=rows.filter(p=>p.unread);
-  return '<div class="mtHeading">Achats / Ventes</div><small>Choisis une ligne pour voir le détail.</small><div class="mtRows">'+
+  const filter=opened.length&&opened.length<history.length;
+  const title=filter?'<div class="mtLine mtSwitch"><b>'+(onlyOpen?'En cours':'Achats / Ventes')+'</b>'+
+   btn('filter',onlyOpen?'Tout afficher':'En cours ('+opened.length+')','soft')+'</div>':'<div class="mtHeading">Achats / Ventes</div>';
+  return title+'<small>Choisis une ligne pour voir le détail.</small><div class="mtRows">'+
    rows.map(p=>{
     if(p.why){
      const n=p.pay-p.amount;
@@ -425,7 +470,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
  }
  function terminal(auto=false){
   if(selling()&&!A.current(line)){
-   page='positions';detail=false;draft='';
+   onlyOpen=false;subpage=0;page='positions';detail=false;draft='';
    notice('Ce placement a été vendu automatiquement.','trade')
   }
   const s=stock(),tab=selling()||sale?'positions':page==='amount'?'order':page;
@@ -516,7 +561,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
    }
    const result=sell?A.sell(line,amount):A.buy(index,side,amount);
    if(!result){fail();refresh();return}
-   page='positions';subpage=0;line=0;hover=-1;draft='';
+   onlyOpen=false;page='positions';subpage=0;line=0;hover=-1;draft='';
    refresh();notice(sell?'Vente effectuée · '+count(result[0].pay):count(amount)+' à la '+trend(side).toLowerCase(),'trade')
   })
  }
@@ -526,6 +571,8 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
   const backwards=cmd==='prev'||cmd==='returnNews'||rank[cmd]<from;
   root.style.setProperty('--offset',backwards?'-60px':'60px');
   hover=-1;
+  if(cmd==='filter'){onlyOpen=!onlyOpen;subpage=0;refresh();return}
+  if(cmd==='positions')onlyOpen=false;
   if(cmd==='receipt'){
    const item=lastSync.log[v];
    if(!item||item.i!==index)return;
@@ -589,7 +636,7 @@ function AmberTerminal(A,cash,toys,S,audio,leave){
    const m=$('.pcWindow');
    offset={x:min(928-m.offsetWidth,max(0,drag.a+round((e.clientX-drag.x)/scale))),y:min(542-m.offsetHeight,max(0,drag.b+round((e.clientY-drag.y)/scale)))};
    m.style.left=offset.x+'px';m.style.top=offset.y+'px'
-  }else if(market&&e.target.id==='mtGraph'){
+  }else if(market&&e.target.id==='mtGraph'&&!confirm){
    const b=e.target.getBoundingClientRect();hover=(e.clientX-b.left)/b.width;updatePrice()
   }else if(hover>=0){hover=-1;updatePrice()}
  });

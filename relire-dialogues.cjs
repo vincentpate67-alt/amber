@@ -3,7 +3,28 @@
 // Publish a single static data script only after checking every source file.
 const fs=require('node:fs'),path=require('node:path');
 const rubriques={
+ rodsF:"Cannes de Fabien",
+ appF:"Aquapedia",
+ whoF:"Qui est Fabien",
+ tipsF:"Conseils du lac",
+ buyF:"Installer Aquapedia",
+ ownedF:"Aquapedia installée",
+ shortF:"Aquapedia trop chère",
+ backF:"Retour à Fabien",
+ byeF:"Au revoir Fabien",
+ readyF:"Carnet du lac",
  greeting:"Première rencontre",
+ promise:"Objectif de la lueur",
+ returned:"Retour de la lueur",
+ ready:"Objectif déjà atteint",
+ familiar:"Village déjà exploré",
+ tourShop:"Visite de la boutique",
+ tourGarden:"Visite du jardin",
+ tourCasino:"Visite du casino",
+ tourMarket:"Visite de la Bourse",
+ tourVilla:"Visite de la villa",
+ tourCave:"Visite de la grotte",
+ tourTent:"Visite du campement",
  farewell:"Départ de l’esprit",
  whoC:"Qui est César",
  taleC:"Le campement",
@@ -121,7 +142,8 @@ const interfaceRoue={
 };
 const sport=['playSport','endSport','sportWho','rules','winnings'];
 const sources={
- "Esprit":["greeting","farewell"],
+ "Fabien":["hello","whoF","tipsF","rodsF","appF","ownedF","shortF","readyF","byeF"],
+ "Esprit":["greeting","promise","returned","ready","familiar","tourShop","tourGarden","tourCasino","tourMarket","tourVilla","tourCave","tourTent","farewell"],
  "César":["hello","whoC","taleC","jobC","appC","byeC","acceptC","installedC","ownedC","poorC","activeC","doneC","errorC"],
  "Alexandre":["pcWaiting","hello","officeWho","stations","inventory","pcRules","bureau","pcFull","pcOpen","officeCheck","officeReady","officeError","officeShort","officeBye"],
  "Dorothée":["hello","officeWho","markets","trading","headlines","dividends","stops","bourse","officeReady","officeCheck","officeError","officeShort","officeBye"],
@@ -133,9 +155,9 @@ const sources={
  "Aboubakar":["hello",...sport,"sportBye"],
  "Kevin Garnett":["hello",...sport,"sportBye"],
  "Jacobin": ["hello","coins","tryOn","buy","store","shopBye"],
- "Amber": ["whoC","taleC","jobC","appC","byeC","officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBye","pcRules","dividends","guardianLoot","guardian","origins","keyring","trial","guardianBye","rock","games","tables21","wheel","reels","box","clubApp","clubBye","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
+ "Amber": ["rodsF","appF","whoF","tipsF","byeF","whoC","taleC","jobC","appC","byeC","officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBye","pcRules","dividends","guardianLoot","guardian","origins","keyring","trial","guardianBye","rock","games","tables21","wheel","reels","box","clubApp","clubBye","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenWho","gardenHow","gardenWater","gardenBye"],...sport,"sportBye","coins","tryOn","buy","store","shopBye","who","gift","rude","sack","phone","joke","bye"],
  "Porto": ["hello","who","rude","sack","phone","joke","bye","names","single","multiple","winner","more","done"],
- "Choix": ["whoC","taleC","jobC","appC","acceptC","backC","installC","officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBack","officeInstall","pcTwo","pcThree","pcRules","tradingHelp","dividends","guardianLoot","guardian","origins","keyring","trial","rock","games","tables21","wheel","reels","box","clubApp","clubBuy","clubBack","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
+ "Choix": ["rodsF","appF","tipsF","whoF","buyF","backF","whoC","taleC","jobC","appC","acceptC","backC","installC","officeWho","stations","inventory","bureau","bourse","trading","markets","headlines","stops","officeBack","officeInstall","pcTwo","pcThree","pcRules","tradingHelp","dividends","guardianLoot","guardian","origins","keyring","trial","rock","games","tables21","wheel","reels","box","clubApp","clubBuy","clubBack","cocoa",...["seeds","lendCan","giveBack","gardenApp","gardenInfo","gardenWho","gardenHow","gardenWater","gardenBack","gardenInstall","gardenCancel"],...sport,"coins","tryOn","buy","store","who","gift","rude","sack","phone","joke","bye","again","quit"]
 };
 function lire(fichier){
  const file=path.join(__dirname,'Dialogues',fichier+'.txt');

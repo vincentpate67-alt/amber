@@ -200,3 +200,18 @@ Tu écris tout ça sur mon téléphone ?
 
 [Au revoir César]
 À plus, César !
+
+[Cannes de Fabien]
+Tu me montres tes cannes ?
+
+[Aquapedia]
+Je peux garder un souvenir de mes poissons ?
+
+[Qui est Fabien]
+Tu habites ici toute l’année ?
+
+[Conseils du lac]
+Dis, tu connais un secret du lac ?
+
+[Au revoir Fabien]
+À bientôt, Fabien !

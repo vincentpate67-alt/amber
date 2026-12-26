@@ -208,7 +208,7 @@ function AmberNeige(T,scene,world,camera,avatar,village,fx,audio,event=()=>{}){
  }
  const friend=spriteDeGivre(),target=new T.Vector3();
  function wake(p,t){
-   friend.timer=120;friend.velocity.set(0,0,0);
+   event('visiteur');friend.timer=120;friend.velocity.set(0,0,0);
    friend.base.position.set(p.x+.41,p.y+1.58,p.z);
    audio.fx('visitor');puff(p.x,p.y+1.71,p.z,32,1.18,0xffdb77);
    village.parcels.pulse.value=t;

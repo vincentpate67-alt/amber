@@ -1,5 +1,5 @@
 'use strict';
-function Aboubatify(config,notify){
+function Aboubatify(config,notify,onPlay=()=>{}){
  let media=new Audio(),loaded=null;
  let audioContext=null,meter=null,source=null,output=null,bins=null,activeStream=null;
  const local=window.location?.protocol==='file:',levels=new Float32Array(10);
@@ -123,7 +123,7 @@ function Aboubatify(config,notify){
    if(!library.length){choose();return}
    if(index<0){select(shuffle?Math.floor(Math.random()*library.length):0);return}
    const ticket=++serial,entry=library[index];
-   pending=true;revision++;
+   onPlay();pending=true;revision++;
    const launch=()=>{
      if(ticket!==serial)return;
      const r=media.play();if(r)r.catch(err=>{if(ticket===serial&&err.name!=='AbortError')report()});

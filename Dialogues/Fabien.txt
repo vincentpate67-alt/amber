@@ -1,0 +1,34 @@
+# Une variante par ligne. {reste} indique les pièces manquantes.
+[Accueil]
+Salut, Amber. Tu vois les petits cercles à la surface ? Il y a du monde au déjeuner.
+Bienvenue au lac ! Ici, la neige tombe si doucement que même les poissons lèvent la tête.
+Chut… Tu entends la cascade ? C’est mon réveil, tous les matins.
+
+[Qui est Fabien]
+Moi, c’est Fabien. Je connais chaque recoin de cette rive. Le chat, lui, connaît chaque poisson par son prénom.
+Je garde la cabane et je répare les cannes. J’aurais bien pris un assistant, mais il dort dans la barque.
+
+[Conseils du lac]
+Prends une canne au tonneau. Vise et lance dans les cercles blancs. Les gros mordent plus vite là-bas.
+Au milieu de la jauge, il y a un tout petit trait doré. Même ma canne en bambou peut y arriver.
+Essaie les roseaux au sud, puis la cascade en face. Tu y trouveras d’autres espèces, même à la même profondeur.
+Je garde le souvenir de tes trois plus belles prises dans mon aquarium. Même celles que tu as vendues !
+
+[Cannes de Fabien]
+Tu peux emprunter le bambou gratuitement. Les autres cannes agrandissent la cible et restent à toi.
+
+[Aquapedia]
+Pour 50 pièces, je t’installe Aquapedia. On y retrouve chaque espèce, son coin du lac et tes records de poids.
+
+[Aquapedia installée]
+Aquapedia est déjà sur ton téléphone. Tes records y restent même si tu vends tes prises.
+
+[Aquapedia trop chère]
+Il te manque {reste}. Quelques lancers au ponton et on en reparle ?
+
+[Carnet du lac]
+C’est installé ! J’ai recopié tes anciennes prises dans le carnet.
+
+[Au revoir Fabien]
+Bonne pêche, Amber. Et une petite caresse au chat de ma part !
+À la prochaine ! Si tu trouves une botte dans l’eau, c’est la mienne.

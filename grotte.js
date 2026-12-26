@@ -7,18 +7,19 @@ function AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,hooks
  const {PI,hypot,sin,cos,abs}=Math;
  let hall=null,duel=null,here='',prompt=null,lastDoor=-1,delay=.5,opening=0,returning=false;
  const entrance={x:0,z:-72.27,y:0,lift:2.223,kind:'cave'};
- let loot=null,report=null,spire=null;
+ let loot=null,report=null,spire=null,lostDoor=-1;
  const exit={x:0,z:10.047,y:0,lift:2.385,kind:'village'};
  const chest={x:0,z:0,y:0,lift:1.62,kind:'chest'};
  function set(kind){
   prompt=null;here=kind;delay=.42;
   if(!kind)report=null;
+  if(kind!=='camp'){lostDoor=-1;spire?.cancelReturn()}
   if(duel){duel.remove();duel=null}
   if(hall){hall.root.visible=false;loot.hide()}
   if(kind==='duel'){
    const create=quest.data.fight.id===5?AmberDernierService:AmberDuel;
    duel=create(T,scene,camera,quest,audio,hooks,(won,id)=>{
-    lastDoor=id;returning=won;
+    lastDoor=id;returning=won;lostDoor=won?-1:id;
     const d=quest.data;
     const complete=won&&id<5&&d.wins[id]===1&&quest.unlocked;
     report={name:AmberGardiens[id].name,line:id===5?(won?'returnSix':'returnSky'):!won?'returnLost':complete?'returnFive':
@@ -30,7 +31,8 @@ function AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,hooks
    chest.x=hall.chest.position.x;chest.z=hall.chest.position.z;
    loot??=AmberButin(T,B,hall,camera,quest,cash,toys,audio,hooks);
    spire??=AmberAscension(T,B,hall,quest,camera,audio,hooks);
-   spire.reset();loot.sync();hall.refresh(true);hall.root.visible=true;opening=returning?1.271:0;returning=false;
+   loot.sync();hall.refresh(true);spire.reset(lostDoor);lostDoor=-1;
+   hall.root.visible=true;opening=returning?1.271:0;returning=false;
   }
  }
  function resume(){
