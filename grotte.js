@@ -7,13 +7,13 @@ function AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,hooks
  const {PI,hypot,sin,cos,abs}=Math;
  let hall=null,duel=null,here='',prompt=null,lastDoor=-1,delay=.5,opening=0,returning=false;
  const entrance={x:0,z:-72.27,y:0,lift:2.223,kind:'cave'};
- let loot=null,report=null,spire=null,lostDoor=-1;
+ let loot=null,report=null,spire=null,lostDoor=-1,askFor=-1;
  const exit={x:0,z:10.047,y:0,lift:2.385,kind:'village'};
  const chest={x:0,z:0,y:0,lift:1.62,kind:'chest'};
  function set(kind){
   prompt=null;here=kind;delay=.42;
   if(!kind)report=null;
-  if(kind!=='camp'){lostDoor=-1;spire?.cancelReturn()}
+  if(kind!=='camp'){lostDoor=-1;askFor=-1;quest.declineKey();spire?.cancelReturn()}
   if(duel){duel.remove();duel=null}
   if(hall){hall.root.visible=false;loot.hide()}
   if(kind==='duel'){
@@ -31,7 +31,7 @@ function AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,hooks
    chest.x=hall.chest.position.x;chest.z=hall.chest.position.z;
    loot??=AmberButin(T,B,hall,camera,quest,cash,toys,audio,hooks);
    spire??=AmberAscension(T,B,hall,quest,camera,audio,hooks);
-   loot.sync();hall.refresh(true);spire.reset(lostDoor);lostDoor=-1;
+   loot.sync();hall.refresh(true);spire.reset(lostDoor);askFor=lostDoor;lostDoor=-1;
    hall.root.visible=true;opening=returning?1.271:0;returning=false;
   }
  }
@@ -149,6 +149,17 @@ function AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,hooks
   delay-=dt;opening-=dt;
   loot.tick(p,t,dt);
   hall.tick(p,t,dt,menus,opening>0,allowed,hall.chestOpen,hall.chestColor);
+  if(askFor>=0){
+   if(!hooks.canInsure())return;
+   const id=askFor;askFor=-1;
+   const reply=accepted=>{
+    if(!accepted){quest.declineKey();return}
+    report={name:AmberGardiens[id].name,line:'returnInsured'};
+    spire.insured();
+   };
+   if(hooks.insure(id,reply))return;
+   reply(false)
+  }
   spire.tick(t,dt,allowed&&!menus.mode&&delay<0&&!loot.opening,p);
   if(spire.busy||!allowed||delay>0||p.y>4.02)return;
   for(const d of hall.doors){
@@ -165,7 +176,7 @@ function AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,hooks
  return {set,resume,greeting,action,keep,tick,marker,
   ladder:(p,i,x,z,dt)=>here==='camp'&&spire.control(p,i,x,z,dt),
   get climbing(){return here==='camp'&&spire.climbing},
-  key:code=>here==='camp'&&spire.busy?spire.key(code):menus.key(code),openKeys:menus.ring,
+  key:code=>askFor>=0|| (here==='camp'&&spire.busy?spire.key(code):menus.key(code)),openKeys:menus.ring,
   hands:(avatar,p,t,fp)=>{if(duel)duel.hands?.(avatar,p,t,fp);else if(here==='camp')spire.hands(avatar,p)},
   camera:exhibitCamera,get active(){return !!here},get duel(){return duel},get npc(){return hall?.arthur},
   get room(){return (duel||hall).room},get fog(){return (duel||hall).fog},

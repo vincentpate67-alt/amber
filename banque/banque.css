@@ -1,0 +1,97 @@
+/* Amber — fenêtres du bureau des sinistres. Aucun élément de jeu par-dessus le lecteur. */
+#roseTest{display:none;pointer-events:auto;text-decoration:none}
+#roseTest:hover,#roseTest:focus-visible{background:#71345f;transform:translateY(-1px)}
+#roseTest span{color:#ffd980;border-left:2px solid #925072;padding-left:9px}
+@media (max-width:595px){body[data-mode="title"] #roseTest{font-size:16px;padding:5px 7px;gap:6px;max-width:45vw;flex-wrap:wrap}#roseTest span{padding:0;border:0}}
+body[data-mode="title"] #roseTest{display:flex;position:fixed;left:var(--edge);top:calc(var(--edge)*.8 + clamp(48px,5vw,76px));z-index:3;gap:8px;align-items:center;color:#fff4d8;background:#3c2948eb;border:2px solid #ffc8d3;border-radius:8px;box-shadow:0 3px #241630;font:20px/1 var(--ui);padding:6px 12px}
+#roseTest::before{content:'';width:9px;height:9px;background:#ff92aa;box-shadow:0 2px #c84766,inset 2px 2px #fff4f4}
+#roseVeil{position:fixed;inset:0;display:grid;place-items:center;z-index:121;isolation:isolate;background:#15133766;pointer-events:auto;font:23px/1.03 var(--ui);color:#28214a;--win:#1b53c7;--dark:#102a87;--mid:#347ff1;--lite:#87cfff;--sky:#d4e8ff}
+body.roseCinema #roseVeil{visibility:hidden;pointer-events:none}
+#roseWindow{position:relative;width:min(594px,96vw);max-height:97dvh;overflow:auto;scrollbar-width:thin;padding:0 5px 5px;border:2px solid var(--dark);border-radius:11px 11px 4px 4px;background:var(--win);box-shadow:inset 2px 2px var(--lite),inset -2px -2px #02094d6b,0 5px 0 #121343,0 17px 0 #1f163641,0 14px 40px #0f123961;transform-origin:50% 65%}
+#roseWindow[data-variant="1"]{--win:#7533af;--dark:#38186b;--mid:#a653df;--lite:#eebdff;--sky:#f2dfff}
+#roseWindow[data-variant="2"]{--win:#14736d;--dark:#0b394a;--mid:#1fa784;--lite:#bfffa4;--sky:#d0f0d7}
+#roseWindow[data-variant="3"]{--win:#b01c61;--dark:#621747;--mid:#e2438c;--lite:#ffb1d0;--sky:#ffdfef}
+#roseWindow[data-variant="4"]{--win:#c04e22;--dark:#793126;--mid:#ed752f;--lite:#ffda8b;--sky:#ffe5bd}
+#roseWindow[data-variant="5"]{--win:#a0294b;--dark:#6a1734;--mid:#ed5167;--lite:#ffc99a;--sky:#ffe3d7}
+#roseWindow[data-variant="6"]{--win:#268355;--dark:#114534;--mid:#4daa63;--lite:#c2f78f;--sky:#e5f5ce}
+#roseWindow[data-variant="7"]{--win:#4e48b8;--dark:#29275b;--mid:#7679ea;--lite:#c5d4ff;--sky:#e8e7ff}
+#roseWindow:not(.won) .roseStamp{animation:roseStamp .29s ease-out .19s backwards}
+#roseWindow.fold{pointer-events:none}
+.roseBar{height:44px;margin:2px -2px 0;padding:0 5px 2px 6px;display:flex;align-items:center;gap:9px;background:linear-gradient(var(--lite),var(--mid) 15%,var(--win) 72%,var(--mid) 92%,var(--win));border-radius:7px 7px 0 0;color:#fff;text-shadow:1px 2px var(--dark);touch-action:none;cursor:grab}
+.roseBar:active{cursor:grabbing}
+.roseBar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:25px}
+.roseBar i{height:21px;width:23px;background:#ff9ea9;box-shadow:inset 3px 3px #ffdee3,inset -3px -3px #c53d63,0 2px var(--dark);border:2px solid #432248;position:relative;transform:rotate(-9deg)}
+.roseBar i::before{content:'';position:absolute;top:-6px;left:2px;width:4px;height:4px;background:#ff8aa3;box-shadow:11px 0 #ff8aa3,2px 11px #4a234a,9px 11px #4a234a}
+.roseBar button{border:2px solid #fff9ec;background:linear-gradient(#ffab85,#f4513e 55%,#c43127);width:32px;height:32px;font-size:34px;color:#fff;border-radius:5px;padding:0 0 3px;box-shadow:0 2px var(--dark);text-shadow:1px 2px #9f3729}
+.rosePaper{background:#fff5da;border:2px solid #1d285a;box-shadow:inset 2px 2px white,inset -2px -2px #bea2a2;padding:12px 12px 8px}
+.roseMain{display:grid;grid-template-columns:42% 1fr;border:2px solid var(--dark);box-shadow:0 3px #d6b89d;position:relative;overflow:hidden;background:repeating-linear-gradient(135deg,#ffffff30 0px 7px,transparent 7px 14px),var(--sky)}
+.roseShot{min-height:0;aspect-ratio:1;max-width:100%;align-self:center;overflow:hidden;position:relative;border-right:3px solid var(--dark);background:var(--win)}
+.roseImage{position:absolute;inset:-1.5%;background-repeat:no-repeat;image-rendering:pixelated}
+.roseShot i{position:absolute;inset:0;box-shadow:inset 3px 3px #fff5,inset -3px -3px #27204f38}
+.roseShot i::after{content:'';position:absolute;width:18px;height:18px;top:10%;left:10%;background:white;clip-path:polygon(40% 0,60% 0,60% 36%,100% 36%,100% 64%,60% 64%,60% 100%,40% 100%,40% 64%,0 64%,0 36%,40% 36%);animation:roseBling 2s steps(6) infinite}
+.rosePitch{display:flex;align-items:flex-start;justify-content:center;gap:8px;flex-direction:column;position:relative;padding:14px 12px 14px 18px;min-width:0}
+.rosePitch::after{content:'';position:absolute;width:11px;height:11px;top:9px;right:9px;background:var(--stone);box-shadow:inset 3px 3px #fff7,2px 2px var(--dark);transform:rotate(45deg)}
+.roseFolder{border-radius:4px;background:var(--dark);padding:2px 9px 4px;color:#fff8dc;font-size:21px}
+#roseTitle{font:clamp(28px,5vw,39px)/.93 var(--ui);text-wrap:balance;color:var(--dark);text-shadow:0 2px #fff}
+.rosePitch q{font-size:22px;color:#383458;quotes:none;text-wrap:balance}
+.roseStamp{color:#51234e;transform:rotate(-3deg);border:2px solid #662b49;box-shadow:inset 0 2px #fff6bf,0 3px #793945;align-self:flex-end;padding:3px 13px 4px 30px;background:linear-gradient(#fff6a6 0 47%,#ffda67 48%);border-radius:7px;position:relative}
+.roseStamp::before{position:absolute;content:'';left:8px;top:7px;width:10px;height:10px;transform:rotate(45deg);background:var(--stone);border:2px solid #52264e;box-shadow:inset 3px 3px #fff9}
+.roseTerms{padding:17px 4px 14px;display:grid;gap:4px;text-align:center;text-wrap:balance}
+.roseTerms b{font:27px/1 var(--ui);color:#28204b}
+.roseTerms span{font-size:20px;color:#735161}
+.roseActions{display:flex;gap:12px;justify-content:center}
+.roseActions button{flex:1 1 0;min-width:0;font:24px/1 var(--ui);padding:10px 4px 12px;box-shadow:inset 2px 2px #fff,inset -3px -3px #221c6250,0 3px #776784;border:2px solid #3a3363;border-radius:6px;background:linear-gradient(#fff,#e2e4fa 46%,#c8d1f6 47%,#edf0ff)}
+.roseActions .roseWatch{background:linear-gradient(#fff7df,#ffd8dc 46%,#ffadc0 47%,#ffc3cc)}
+.roseActions button:hover:not(:disabled),.roseBar button:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+.roseActions button:focus-visible,.roseBar button:focus-visible{outline:2px dashed var(--dark);outline-offset:-6px}
+.roseActions button:disabled,.roseBar button:disabled{color:#625a73;background:#e6ded6;cursor:default;transform:none;filter:none}
+.roseSystem{display:flex;gap:6px;align-items:center;margin-top:12px;color:#594866;font-size:18px}
+.roseSystem span{box-shadow:inset 2px 2px #ac9586,1px 1px white;background:#ede2ca;padding:4px 8px}
+.roseStatus{flex:1}
+.roseMode{color:var(--dark)}
+#roseWindow.won .roseStamp{animation:roseStamp .45s both}
+#roseWindow.won .rosePitch::after{background:#47de9a}
+#roseWindow.won .roseMain{background:repeating-linear-gradient(135deg,#ffffff40 0px 7px,transparent 7px 14px),#cbf3db}
+#roseWindow.won .roseShot::after{position:absolute;inset:-34%;content:'';transform:translateX(-90%) skew(-25deg);background:linear-gradient(90deg,transparent 37%,#fff9 39% 48%,transparent 50% 53%,#fff5 54% 56%,transparent 58%);animation:roseGlare .66s ease-out .05s}
+@keyframes roseBling{0%,55%,100%{transform:scale(0)}77%{transform:scale(1.15)}}
+@keyframes roseStamp{0%{transform:rotate(-14deg) scale(1.5)}44%{transform:rotate(-2deg) scale(.92)}}
+@keyframes roseGlare{to{transform:translateX(90%) skew(-25deg)}}
+@media(max-width:540px){
+ .roseBar span{font-size:20px}.rosePaper{padding:7px}.rosePitch{padding:9px;gap:5px}.rosePitch q{font-size:18px}
+ .roseStamp,.roseFolder{font-size:17px}.roseStamp::before{top:5px}.rosePitch::after{width:7px;height:7px}
+ .roseMain{grid-template-columns:42% 1fr}.roseShot{min-height:0;border:2px solid var(--dark);border-left:none}
+ .roseActions{gap:6px}.roseActions button{font-size:20px}.roseTerms b{font-size:23px}.roseTerms span{font-size:18px}
+ .roseSystem{font-size:16px}.roseSystem span{padding:4px 5px}
+}
+@media(max-height:500px) and (min-width:540px){
+ #roseWindow{width:min(580px,95vw)}.rosePaper{padding:6px 9px}.roseMain{grid-template-columns:30% 1fr}
+ .rosePitch{gap:4px;padding:6px 16px}.rosePitch q{font-size:19px}#roseTitle{font-size:30px}
+ .roseTerms{padding:8px 0}.roseSystem{margin-top:7px}.roseActions button{padding:6px}
+}
+@media(max-height:400px) and (min-width:540px){
+ #roseWindow{width:min(540px,95vw)}
+ .roseBar{height:36px}.roseMain{grid-template-columns:26% auto}
+ .roseBar button{width:28px;height:28px;font-size:27px}
+ .roseTerms b{font-size:23px}.roseTerms span{font-size:18px}
+ .rosePitch{gap:3px;padding:4px 11px}.roseStamp{font-size:18px}
+ .roseSystem{font-size:17px}.roseActions button{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){#roseWindow *{animation:none!important}}
+.fx-off #roseWindow *{animation:none!important}
+.bankReel{color:#402242;background:#fff3dd;border:3px solid #402242;border-radius:16px;box-shadow:0 6px #402242;padding:0;width:min(460px,92vw,calc(92dvh - 112px));font:25px/1 var(--ui)}
+.bankReel::backdrop{background:#170d2be3}
+.bankReel header,.bankReel footer{position:static;pointer-events:auto;display:flex;align-items:center;justify-content:space-between;padding:8px 13px;gap:8px}
+.bankReel header{background:#ffbbcc;border-bottom:3px solid #402242}
+.bankReel b{font-weight:400}
+.bankReel button{width:34px;height:34px;border-radius:9px;font:30px/24px var(--ui);border:2px solid #402242;background:#fff7eb;color:#402242;box-shadow:0 2px #402242;cursor:pointer}
+.bankReel button:hover{background:#ffda74}
+.bankReel time{white-space:nowrap;color:#941a4b}
+.bankShots{position:relative;overflow:hidden;aspect-ratio:1;background:#55335e;border-bottom:3px solid #402242}
+.bankShots div{position:absolute;inset:-1.5%;image-rendering:pixelated;background-repeat:no-repeat}
+.bankReel progress{display:block;width:calc(100% - 24px);height:12px;appearance:none;border:2px solid #402242;border-radius:5px;margin:0 12px 12px;overflow:hidden;background:#d3abbc;accent-color:#34cfa9}
+.bankReel progress::-webkit-progress-bar{background:#d3abbc}
+.bankReel progress::-webkit-progress-value{background:#34cfa9}
+@media(prefers-reduced-motion:no-preference){
+ .bankShots div:not([hidden]){animation:bankSlide 5s ease-out both}
+ @keyframes bankSlide{0%{transform:translateY(25%) scale(.91)}8%{transform:none}100%{transform:scale(1.09)}}
+}

@@ -3,6 +3,15 @@
 [Première rencontre]
 Bonsoir, Amber ! Je suis la lueur du grand sapin. On fait quelques pas ensemble ?
 
+[La tirelire]
+Besoin de pièces ? Banque est gratuite. Ouvre ton téléphone avec ↑ ou Échap, puis touche le cochon rose.
+
+[Les offres de Banque]
+Chaque pub est une démo illustrée de 15 secondes. Appuie sur Regarder à chaque étape. Une pub rapporte 20 pièces, deux en rapportent 100 au total, trois en rapportent 250.
+
+[Les options de Banque]
+C’est facultatif ! Tu peux ranger ton téléphone entre deux pubs. Encaisse avant de quitter le site pour garder ton gain.
+
 [Objectif de la lueur]
 Suis les « ! » pour jouer au foot, au basket ou pêcher au lac derrière le panier. Je reviens quand tu as 25 pièces !
 

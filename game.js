@@ -21,7 +21,7 @@
    });
  }catch{}
  const firstVisit=AmberAccueil();
- const config={volume:54,foley:84,ambience:58,mute:false,effects:true,voice:46,music:61,score:55,sens:8,fov:66,quality:'auto',fps:false,achievementAlerts:true};
+ const config={volume:54,foley:84,ambience:58,mute:false,effects:true,voice:46,music:61,score:55,sens:8,fov:66,quality:'auto',fps:false,achievementAlerts:true,bankAds:true};
  try{const saved=JSON.parse(localStorage.getItem('amber-village-options'));if(saved?.music===0&&saved.score==null)config.score=0;for(let k in config)if(typeof saved?.[k]===typeof config[k])config[k]=saved[k]}catch{}
  if(!localStorageFlag())config.effects=true;
  function localStorageFlag(){try{return localStorage.getItem('amber-village-camera')==='1'}catch{return false}}
@@ -99,9 +99,7 @@
  const music=Aboubatify(config,toast,()=>audio.score?.silence()),playerHUD=AmberPlayerHUD(music),fieldHUD=AmberFieldHUD(i=>audio.fx('coinTick',i));
  const stat=AmberStat(toast,()=>quest.data,()=>daily.data,report,()=>cash.data.lake);
  const alerts=AmberAvisSucces(config,audio);
- const medals=AmberSucces({
-   alerts,warn:toast,
-   commit(reward){
+ function credit(reward){
      const before=player.coins;
      if(!Number.isSafeInteger(before+reward))return false;
      player.coins+=reward;
@@ -111,8 +109,8 @@
        audio.fx('coin')
      }
      return true
-   }
- });
+ }
+ const medals=AmberSucces({alerts,warn:toast,commit:credit});
  const tracker=AmberSuivi(audio);
  const daily=AmberMissions({
    balance:()=>player.coins,notify:tracker.push,
@@ -235,7 +233,58 @@
    if(kind!=='save')stat.flush();
    return true;
  });
+ const bank=(()=>{
+  let wasPlaying=null,wasFreeHere=false;
+  const store=()=>shop.save(player,true);
+  const book=AmberCompteRose({credit,restore:id=>quest.restoreKey(id),save:store});
+  function resetInput(){
+   clear();cancelPress();cameraPointer=null;last=performance.now();accum=0;skipPerf=1
+  }
+  function wake(){
+   if(document.hidden)return;
+   if(mode==='play'||!config.mute)audio.start();
+   if(wasPlaying&&music.current===wasPlaying)music.play();
+   wasPlaying=null
+  }
+  const reader=AmberPubEssai({
+   enabled:()=>config.bankAds,sound:()=>!config.mute&&config.volume>0,
+   pause(){
+    document.body.classList.add('roseCinema');
+    resetInput();wasPlaying=music.playing||music.pending?music.current:null;
+    if(wasPlaying)music.pause();
+    audio.suspend()
+   },
+   resume(){document.body.classList.remove('roseCinema');resetInput();wake()}
+  });
+  const windows=AmberAssurance({book,reader,config,audio,save:store,
+   hold(){
+    wasFreeHere=freeMouse;freeMouse=true;resetInput();
+    if(document.pointerLockElement===canvas)document.exitPointerLock()
+   },
+   release(){
+    freeMouse=wasFreeHere;resetInput();
+    canvas.focus({preventScroll:true});lockGrace=performance.now()+570;lock()
+   }
+  });
+  window.addEventListener('pagehide',()=>{reader.cancel();book.clearSession()});
+  return {book,reader,windows,wake,
+   observe:(a,b)=>book.observe(a,b,config.bankAds),
+   askKey:(id,answer)=>windows.open(id,answer),
+   zero(){
+    if(!config.bankAds||player.coins||windows.active||reader.busy)return;
+    const safe=!journey.active&&!shop.busy&&!cash.data.ticket&&!caves.menu&&!caves.duel&&!caves.climbing&&!casino.busy&&!offices.busy&&!refuge.listening&&
+      !chat.active&&!phone.active&&phone.amount<.03&&!sports.active&&!benches.active&&!photo.active&&
+      !fishing.busy&&!neige.active&&!mouseDown&&!orbit&&!player.punch&&!player.dash&&!player.smash&&!player.slide&&
+      !document.body.classList.contains('postcard')&&player.grounded;
+    if(book.zero(player.coins,config.bankAds,safe)){
+     fieldHUD.paid(0);windows.open(6)
+    }
+   }
+  }
+ })();
+
  const caves=AmberGrotte(T,scene,outside,plaza,camera,quest,cash,toys,fx,audio,{
+   insure:bank.askKey,canInsure:()=>!shop.busy,
    still:()=>{clear();cancelPress()},daily:report,travel:(enter,kind)=>shop.travel(enter,kind),start:()=>chat.begin(),end:()=>chat.end(),toast,
    freeze(){
     wasFree=freeMouse;freeMouse=true;clear();cancelPress();cameraPointer=null;
@@ -303,7 +352,7 @@
    end(){cancelPress();orbit=false;canvas.focus({preventScroll:true})}
  });
  const phone=AmberPhone(T,scene,camera,avatar,music,config,{
-   journey,daily,stat,medals,album,plantation,cash,toys,accounts,screens:offices.screens,photoAvailable:()=>!sports.active,openLens:photo.enter,coins:()=>player.coins,
+   bank,journey,daily,stat,medals,album,plantation,cash,toys,accounts,screens:offices.screens,photoAvailable:()=>!sports.active,openLens:photo.enter,coins:()=>player.coins,
    sfx:k=>audio.fx(k),open:openPhone,
    change:key=>{if(key==='quality')resize();showOpts();save()},
    closed:()=>{
@@ -396,7 +445,7 @@
  }
  const viewStore=AmberVitrine(T,wardrobe,scene,camera,renderer);
  const shop=AmberBoutique(T,decor,avatar,camera,audio,viewStore,{
-   daily,medals,player:()=>player,toast,interact,position:place,plantation,cash,casino,quest,accounts,offices,
+   bank,daily,medals,player:()=>player,toast,interact,position:place,plantation,cash,casino,quest,accounts,offices,
    paid:(balance,price,cat)=>{fieldHUD.paid(balance,price);stat.paid(cat,price);report(cat);if(price>100)report('chic')},
    spark:tier=>{fx.event('purchase',tier,player,physics);decor.sale();jacobin.thanks()},
    halt(cursor){
@@ -465,7 +514,7 @@
    {id:'camp',label:'Arthur',at:{x:0,z:-72.27},lift:3.45,far:48,porch:1.66}
  ]);
  function openPhone(){
-   if(fishing.busy)return;
+   if(fishing.busy||bank.windows.active||bank.reader.busy)return;
    if(journey.active&&!journey.canPhone)return;
    if(caves.duel){if(!shop.busy)caves.pauseDuel();return}
    if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu)return;
@@ -492,13 +541,14 @@
    document.body.classList.toggle('fx-off',!config.effects);
    for(let id of ['sens','fov','volume','foley','ambience','score','music','voice','quality'])$(id).value=config[id];
    if(!config.achievementAlerts)alerts.clear();
-   for(let id of ['effects','fps','achievementAlerts'])$(id).checked=config[id];
+   if(!config.bankAds){bank.reader.cancel();bank.book.observe(0,0,false)}
+   for(let id of ['effects','fps','achievementAlerts','bankAds'])$(id).checked=config[id];
    for(const id of ['volume','foley','ambience','score','music','voice'])$('out-'+id).textContent=config[id]+' %';$('out-sens').textContent=(config.sens/8).toFixed(2).replace('.',',')+' ×';$('out-fov').textContent=config.fov+'°';
    icon('sound',config.mute?'muted':'audio');
    $('sound').setAttribute('aria-label',config.mute?'Activer le son':'Couper le son');
    $('stats').hidden=!config.fps;audio.volume();music.sync();
  }
- for(const id of ['sens','fov','volume','foley','ambience','score','music','voice','quality','effects','fps','achievementAlerts']){
+ for(const id of ['sens','fov','volume','foley','ambience','score','music','voice','quality','effects','fps','achievementAlerts','bankAds']){
    $(id).addEventListener('input',()=>{
      const el=$(id);config[id]=el.type==='checkbox'?el.checked:id==='quality'?el.value:+el.value;
      if(id==='quality')resize();
@@ -527,7 +577,7 @@
    if(m!=='play'&&document.pointerLockElement===canvas)document.exitPointerLock();
  }
  function lock(){
-   if(phone.active||chat.active||shop.busy||caves.menu||freeMouse||touchMode()||document.pointerLockElement===canvas||!canvas.requestPointerLock)return;
+   if(bank.reader.busy||phone.active||chat.active||shop.busy||caves.menu||freeMouse||touchMode()||document.pointerLockElement===canvas||!canvas.requestPointerLock)return;
    try{const request=canvas.requestPointerLock();if(request)request.catch(()=>{})}catch{}
  }
  function play(force=false){
@@ -614,9 +664,9 @@
       if(mode!=='play'||phone.active||chat.active||shop.busy||caves.menu)document.exitPointerLock();
       awaitingFocus=false;return;
    }
-   if(mode==='play'&&!freeMouse&&!chat.active&&!shop.busy&&!phone.active&&!awaitingFocus&&(photo.active||performance.now()>lockGrace))openPhone();
+   if(!bank.windows.active&&!bank.reader.busy&&mode==='play'&&!freeMouse&&!chat.active&&!shop.busy&&!phone.active&&!awaitingFocus&&(photo.active||performance.now()>lockGrace))openPhone();
  });
- document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas||orbit)turn(e.movementX,e.movementY)});
+ document.addEventListener('mousemove',e=>{if(!bank.windows.active&&!bank.reader.busy&&(document.pointerLockElement===canvas||orbit))turn(e.movementX,e.movementY)});
  canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0||mode!=='play'||phone.active||chat.active||shop.busy||caves.menu||document.pointerLockElement===canvas)return;
    if(!journey.active&&!photo.active&&shop.hit(e.clientX,e.clientY,offices.prompt||caves.prompt||casino.prompt||garden.prompt||fishing.prompt||cesar.prompt)){e.preventDefault();e.stopImmediatePropagation()}
@@ -684,6 +734,7 @@
    return secretKeys.length>1
  }
  document.addEventListener('keydown',e=>{
+   if(bank.windows.active||bank.reader.busy)return;
    const k=inputCode(e);
    if(trophyCode(e,k)){e.preventDefault();return}
    if(mode==='pause'){
@@ -787,7 +838,7 @@
  window.addEventListener('blur',()=>{journey.release();clear();cancelPress();awaitingFocus=true});
  document.addEventListener('visibilitychange',()=>{
     if(document.hidden){medals.finish();journey.release();if(caves.duel&&!shop.busy)caves.pauseDuel();clear();cancelPress();stat.flush();audio.suspend()}
-    else if(mode==='play'||!config.mute)audio.start();
+    else if(!bank.reader.playing)bank.wake()
     last=performance.now();
  });
  window.addEventListener('resize',resize);
@@ -1077,7 +1128,7 @@
  }
  function frame(now){
    let raw=(now-last)/1000,dt=clamp(raw,.0001,.085);last=now;
-   if(document.hidden){requestAnimationFrame(frame);return}
+   if(document.hidden||bank.windows.active||bank.reader.playing){requestAnimationFrame(frame);return}
    if(mode==='pause'){
      if(now-lastPausedFrame<100){requestAnimationFrame(frame);return}
      lastPausedFrame=now;
@@ -1086,6 +1137,8 @@
    if(mode!=='pause'){
      clock+=dt;
      if(mode==='play'){
+       bank.zero();
+       if(bank.windows.active){requestAnimationFrame(frame);return}
        if(journey.waiting)journey.checkBalance(player,dt);
        if(journey.active)journey.tick(dt);
        if(!journey.active){daily.check();synchronize()}
@@ -1150,7 +1203,7 @@
  }
  // Use the browser's normal activation policy for the quiet menu chimes.
  function wakeTitle(){
-   if(mode!=='play'&&!config.mute)audio.start();
+   if(mode!=='play'&&!config.mute&&!bank.reader.playing)audio.start();
  }
  window.addEventListener('pointerdown',wakeTitle,{capture:true});
  window.addEventListener('keydown',wakeTitle,{capture:true});

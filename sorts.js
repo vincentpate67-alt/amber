@@ -95,7 +95,7 @@ function AmberServiceHUD(T,sim,camera,audio){
   flee:['ACTE IV','La fuite','Monte à bord avec E'],
   launch:['EN ORBITE','Poursuite','ZQSD  •  Clic gauche pour tirer'],
   win:['LE DERNIER SERVICE','Victoire !','Coffre cosmique'],
-  lose:['LE DERNIER SERVICE','Défaite','Clé céleste récupérée']
+  lose:['LE DERNIER SERVICE','Défaite','Retour au refuge  ·  Cosmique']
  };
  const attacks={press:'Sceau du chef',roller:'Rouleau  •  Saute !',rain:'Pluie de cacao',eyes:'Regard brûlant',cut:'Découpe',spikes:'Carrés noirs',spiral:'Éclats tournoyants',wave:'Faille terrestre',pulse:'Onde de choc',toss:'Salve pralinée'};
  function notify(k,v){

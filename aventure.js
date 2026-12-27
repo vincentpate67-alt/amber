@@ -58,9 +58,9 @@ function AmberAventure(cash,commit){
  const safe=n=>Number.isSafeInteger(n)&&n>=0?n:0;
  const row=()=>bosses.map(()=>0);
  const fresh=()=>({keys:row(),wins:row(),lost:row(),best:row(),perfect:row(),revealed:false,fight:null,prizes:[],drops:[]});
- let data=fresh(),error='';
+ let data=fresh(),error='',insurable=-1;
  function load(raw){
-  data=fresh();error='';
+  data=fresh();error='';insurable=-1;
   if(!raw)return;
   for(const field of ['keys','wins','lost','best','perfect'])data[field]=bosses.map((_,i)=>safe(raw[field]?.[i]));
   data.revealed=unlocked()&&raw.revealed===true;
@@ -142,6 +142,7 @@ function AmberAventure(cash,commit){
  }
  function start(id){
   if(!valid(id)||id===5&&!unlocked()||!data.keys[id]||data.fight)return false;
+  insurable=-1;
   return change(0,'enter',d=>{
    d.keys[id]--;
    d.fight={version:2,id,life:3,hp:bosses[id].hp,time:0,turn:0,hearts:0,timber:0,damage:0,parries:0};
@@ -160,7 +161,7 @@ function AmberAventure(cash,commit){
  function finish(win,time,damage){
   if(!data.fight)return false;
   const {id}=data.fight;
-  return change(0,win?'win':'defeat',d=>{
+  const saved=change(0,win?'win':'defeat',d=>{
    d.fight=null;
    if(win){
     d.wins[id]++;
@@ -173,6 +174,14 @@ function AmberAventure(cash,commit){
     if(id)d.keys[id-1]++;
    }
   });
+  if(saved)insurable=win?-1:id;
+  return saved
+ }
+ function restoreKey(id){
+  if(id!==insurable||!valid(id)||data.fight||(id>0&&!data.keys[id-1]))return false;
+  const saved=change(0,'save',d=>{if(id)d.keys[id-1]--;d.keys[id]++});
+  if(saved)insurable=-1;
+  return saved
  }
  function scatter(slots){
   const prize=data.prizes[0];
@@ -195,5 +204,5 @@ function AmberAventure(cash,commit){
    }
   });
  }
- return {get unlocked(){return unlocked()},testTrophies,reveal,get data(){return data},get error(){return error},load,buy,start,checkpoint,finish,scatter,claim};
+ return {get unlocked(){return unlocked()},testTrophies,reveal,restoreKey,declineKey:()=>{insurable=-1},get data(){return data},get error(){return error},load,buy,start,checkpoint,finish,scatter,claim};
 }

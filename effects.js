@@ -763,6 +763,14 @@ function SnowSounds(config){
     case 'door':
       tone(169,89,.094,.17,'triangle');rush(.248,.122,1400,308);
       crystal(1175,.084,-.18,.075);crystal(1568,.061,.14,.171);break;
+    case 'bankStep':tone(514,1028,.077,.089,'sine');tone(1028,542,.078,.035,'triangle',.065);break;
+    case 'bankStamp':
+      rush(.049,.113,3200,371);tone(126,65,.108,.13,'triangle');
+      for(let j=0;j<4;j++)rush(.035,.05,2744,1120,.1+j*.029);
+      tone(1527,1612,.121,.043,'sine',.242);break;
+    case 'bankWindow':
+      rush(.113,.071,512,2510);tone(277,434,.098,.061,'sine');
+      tone(738,618,.083,.045,'triangle',.084);tone(915,915,.121,.041,'sine',.147);break;
     case 'coinTick':{
       const f=1210*1.05946**(v%9);
       tone(f,f*1.06,.062,.032,'sine');tone(f*1.51,f*1.5,.039,.016,'triangle');break}

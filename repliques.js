@@ -40,6 +40,15 @@ const AmberDialogues={
   "greeting": [
    "Bonsoir, Amber ! Je suis la lueur du grand sapin. On fait quelques pas ensemble ?"
   ],
+  "tirelire": [
+   "Besoin de pièces ? Banque est gratuite. Ouvre ton téléphone avec ↑ ou Échap, puis touche le cochon rose."
+  ],
+  "offers": [
+   "Chaque pub est une démo illustrée de 15 secondes. Appuie sur Regarder à chaque étape. Une pub rapporte 20 pièces, deux en rapportent 100 au total, trois en rapportent 250."
+  ],
+  "choice": [
+   "C’est facultatif ! Tu peux ranger ton téléphone entre deux pubs. Encaisse avant de quitter le site pour garder ton gain."
+  ],
   "promise": [
    "Suis les « ! » pour jouer au foot, au basket ou pêcher au lac derrière le panier. Je reviens quand tu as 25 pièces !"
   ],
@@ -237,6 +246,10 @@ const AmberDialogues={
    "{boss} ? Vaincu ? Évidemment. J’avais tout prévu, sauf la partie où tu réussis.",
    "Et une victoire de plus ! Tu aurais vu ma parade au troisième coup. Comment ça, j’étais ici ?",
    "{boss} a demandé une revanche. J’ai dit que tu étais occupée. Tu me dois une soupe."
+  ],
+  "returnInsured": [
+   "Ta clé est intacte ! Je comptais la rattraper, mais ce cochon avait une longueur d’avance.",
+   "Je ne dirai à personne que {boss} a failli te coûter ta clé. Sauf à mon bouclier."
   ],
   "returnLost": [
    "Même moi, je me suis déjà fait avoir par {boss}. Une fois. Par semaine.",

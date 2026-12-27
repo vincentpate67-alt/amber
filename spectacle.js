@@ -724,7 +724,7 @@ function AmberVitrail(T,camera,b,audio,root){
   }
   title.children[0].textContent=type==='intro'?b.place:type==='won'?b.name+' vaincu':'Retour auprès d’Arthur';
   title.children[1].textContent=type==='intro'?(f.demon?'Allard infernal':b.name):type==='won'?'Victoire !':'Défaite';
-  title.children[2].textContent=type==='intro'?(f.demon?'COURS DE RATTRAPAGE':'GARDIEN '+['I','II','III','IV','V'][b.id]):type==='won'?'Coffre '+b.gem+' chez Arthur':b.id?'Clé reçue  ·  '+AmberGardiens[b.id-1].gem:'Clé brisée';
+  title.children[2].textContent=type==='intro'?(f.demon?'COURS DE RATTRAPAGE':'GARDIEN '+['I','II','III','IV','V'][b.id]):type==='won'?'Coffre '+b.gem+' chez Arthur':'Retour au refuge  ·  '+b.gem;
   if(type!=='intro'){
    const victory=type==='won';
    const mark=document.createElement('em');mark.className='tempsDuel';

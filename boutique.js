@@ -14,7 +14,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  try{
    const data=JSON.parse(localStorage.getItem(keyName));
    if(data&&Array.isArray(data.owned)){
-     hooks.medals.load(data.achievements);hooks.daily.load(data.daily);hooks.plantation.load(data.garden);hooks.cash.load(data.casino);hooks.quest.load(data.cave);hooks.accounts.load(data.business);
+     hooks.bank.book.load(data.bank);hooks.medals.load(data.achievements);hooks.daily.load(data.daily);hooks.plantation.load(data.garden);hooks.cash.load(data.casino);hooks.quest.load(data.cave);hooks.accounts.load(data.business);
      businessSaved=Number.isSafeInteger(data.business?.seed);
      upgradeBusiness=businessSaved&&!data.business.step;
      if(Number.isSafeInteger(data.coins)&&data.coins>=0)coins=data.coins;
@@ -28,7 +28,7 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }catch{unsaved=true}
  function save(p,transaction=false){
    const last=coins;coins=p.coins;
-   try{localStorage.setItem(keyName,JSON.stringify({coins,achievements:hooks.medals.data,daily:hooks.daily.data,garden:hooks.plantation.data,casino:hooks.cash.data,cave:hooks.quest.data,business:hooks.accounts.data,owned:[...owned],outfit,favorites:[...favorites]}));businessSaved=true;unsaved=false;hooks.medals.touch()}
+   try{localStorage.setItem(keyName,JSON.stringify({coins,bank:hooks.bank.book.data,achievements:hooks.medals.data,daily:hooks.daily.data,garden:hooks.plantation.data,casino:hooks.cash.data,cave:hooks.quest.data,business:hooks.accounts.data,owned:[...owned],outfit,favorites:[...favorites]}));businessSaved=true;unsaved=false;hooks.medals.touch();hooks.bank.observe(last,coins)}
    catch{unsaved=true;if(transaction)coins=last}
    return !unsaved;
  }
@@ -323,9 +323,9 @@ function AmberBoutique(T,decor,avatar,camera,audio,view,hooks){
  }
  function erase(p){
    // Settings belong to a separate store.
-   hooks.medals.load(null);hooks.daily.load(null);hooks.cash.load(null);hooks.quest.load(null);hooks.accounts.load(null);hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
+   hooks.bank.book.load(null);hooks.medals.load(null);hooks.daily.load(null);hooks.cash.load(null);hooks.quest.load(null);hooks.accounts.load(null);hooks.plantation.load(null);owned.clear();favorites.clear();Object.assign(outfit,defaults);
    for(const id of Object.values(defaults))owned.add(id);
-   p.coins=0;save(p);restore(p);sort=page=0;only=false;category='V';return !unsaved;
+   p.coins=0;save(p);hooks.bank.book.clearSession();restore(p);sort=page=0;only=false;category='V';return !unsaved;
  }
  return {reset,travel,save,restore,marker,tick,frame,action,key,owned,outfit,favorites,erase,present,racks,hit,
    get target(){return markerInfo?.slot},get busy(){return !!(trial||change||hooks.casino.busy||hooks.offices.busy)},get fitting(){return !!trial},get failed(){return unsaved}};

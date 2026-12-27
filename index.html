@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="premiers-pas.css?v=aa1fddc22035">
 <link rel="stylesheet" href="succes.css?v=04af5d2a1d19">
 <link rel="stylesheet" href="peche.css?v=f8c760f1b95b">
+<link rel="stylesheet" href="banque/banque.css?v=2fdf763f0b1d">
 </head>
 <body data-mode="title">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -55,6 +56,7 @@
 </svg>
 <canvas id="world" tabindex="0" aria-label="Village enneigé en 3D"></canvas>
 <div id="glass"></div>
+<a id="roseTest" href="Galerie.html" title="Feuilleter les illustrations de Banque" target="_blank" rel="noopener">Banque <span>Galerie ›</span></a>
 <div class="opening" id="wordmark">
  <img src="amber.png" width="2188" height="718" alt="AMBER" draggable="false">
  <canvas id="glint" aria-hidden="true"></canvas>
@@ -405,12 +407,13 @@
   <label>Effets de caméra <input id="effects" type="checkbox"></label>
   <label>Notifications de succès <input id="achievementAlerts" type="checkbox"></label>
   <label>Afficher les FPS <input id="fps" type="checkbox"></label>
+  <label>Publicités facultatives <input type="checkbox" id="bankAds"></label>
   <button type="button" class="secondary" id="replayStory"><svg aria-hidden="true"><use href="#starlet"/></svg>Rejouer le tutoriel</button>
   <div id="secretOptions" hidden>
    <button id="resetUnlock" aria-label="Étoile d’Amber" type="button"><svg viewBox="0 0 16 16"><use href="#starlet"/></svg></button>
    <button id="resetButton" type="button" hidden>Réinitialiser la progression</button>
    <div id="resetConfirm" hidden>
-    <p>Effacer les pièces, les succès et leurs primes, les quêtes, le campement, les achats, les favoris, la tenue d’Amber, le potager, les applications achetées, les PC, leurs objets et réserves, les placements, la collection, les clés, les trophées, les coffres, les parties en cours et toutes les statistiques sur ce navigateur ? Cette action est définitive.</p>
+    <p>Effacer les données de Banque, les pièces, les succès et leurs primes, les quêtes, le campement, les achats, les favoris, la tenue d’Amber, le potager, les applications achetées, les PC, leurs objets et réserves, les placements, la collection, les clés, les trophées, les coffres, les parties en cours et toutes les statistiques sur ce navigateur ? Cette action est définitive.</p>
     <div><button id="resetCancel" type="button">Annuler</button><button id="resetYes" type="button">Tout effacer</button></div>
    </div>
    <div id="resetResult" role="status" hidden></div>
@@ -422,7 +425,7 @@
 <div id="loading"><svg><use href="#fir"/></svg><span>Un instant…</span></div>
 <noscript>Active JavaScript pour jouer.</noscript>
 <script>window.addEventListener('error',function(e){let el=document.getElementById('loading');el.hidden=false;el.querySelector('span').textContent='Le jeu a rencontré un souci. '+(e.message||'Vérifie que tous les fichiers sont présents.')})</script>
-<script src="three.min.js?v=170c6789f432"></script>
+<script src="three.min.js"></script>
 <script src="motion.js?v=2b714b3ad0fd"></script>
 <script src="atelier.js?v=598c04d13ae1"></script>
 <script src="hiver.js?v=2161bfa6a928"></script>
@@ -440,24 +443,24 @@
 <script src="decor-boutique.js?v=c32ff1c50adb"></script>
 <script src="jacobin.js?v=8e6ada8d9364"></script>
 <script src="vitrine.js?v=2bf575b151b1"></script>
-<script src="boutique.js?v=9ca4473a9553"></script>
+<script src="boutique.js?v=77bd173f7fad"></script>
 <script src="avatar.js?v=3559d0c8dfa7"></script>
 <script src="poudreuse.js?v=d6fd8403a05b"></script>
 <script src="prises.js?v=1db7fa8baa0c"></script>
 <script src="partition.js?v=881bb771badf"></script>
-<script src="effects.js?v=248150f44237"></script>
+<script src="effects.js?v=92bc022b23be"></script>
 <script src="bibliotheque.js?v=7defc29b35b6"></script>
 <script src="catalogue.js?v=0990253cc97c"></script>
 <script src="wallpaper.js?v=49c4571dd754"></script>
 <script src="aboubatify.js?v=c0be89eaf1b1"></script>
 <script src="succes.js?v=4ec37b146944"></script>
 <script src="medailles.js?v=fb7467a32f19"></script>
-<script src="telephone.js?v=bf0ea95ebad4"></script>
+<script src="telephone.js?v=bb9f026714a4"></script>
 <script src="titre.js?v=149e114ce561"></script>
 <script src="hud.js?v=77487d6708c7"></script>
 <script src="porto.js?v=b8a0009ea66e"></script>
 <script src="promenade.js?v=006fe0f6b7f1"></script>
-<script src="repliques.js?v=92c6efef528b"></script>
+<script src="repliques.js?v=783455e0a036"></script>
 <script src="cadeaux.js?v=ea7b60d60154"></script>
 <script src="dialogue.js?v=ce0b5dec5075"></script>
 <script src="album.js?v=98cba514f1ff"></script>
@@ -486,22 +489,22 @@
 <script src="casino.js?v=a43e387335de"></script>
 <script src="express.js?v=c1cba4e09bb3"></script>
 <script src="biscotte.js?v=e0059674ce60"></script>
-<script src="aventure.js?v=a3ae42c534cc"></script>
+<script src="aventure.js?v=022b975495bf"></script>
 <script src="taillerie.js?v=47502ff4066a"></script>
 <script src="chevaliers.js?v=26c2b197e8c9"></script>
 <script src="refuge.js?v=de321a46366c"></script>
 <script src="arenes.js?v=039bd62c87d0"></script>
 <script src="duel.js?v=3fe0d1cb80e0"></script>
-<script src="spectacle.js?v=d655dafb19dd"></script>
+<script src="spectacle.js?v=4e775048a534"></script>
 <script src="grimoire.js?v=40a12cbd8344"></script>
 <script src="butin.js?v=5bb4fcf5546d"></script>
-<script src="ascension.js?v=6957a5345610"></script>
+<script src="ascension.js?v=92c99818875a"></script>
 <script src="service.js?v=9445146963e5"></script>
 <script src="confiserie.js?v=2043f68adb92"></script>
 <script src="cosmos.js?v=cca3bed96263"></script>
-<script src="sorts.js?v=bbbc7183a4f0"></script>
+<script src="sorts.js?v=f994e672039a"></script>
 <script src="firmament.js?v=492f207af8b4"></script>
-<script src="grotte.js?v=228166e6baa0"></script>
+<script src="grotte.js?v=0f1b19e9ef35"></script>
 <script src="cours.js?v=59dac2249fca"></script>
 <script src="comptes.js?v=1c15f000d2bf"></script>
 <script src="tailleurs.js?v=73bdfaf929c4"></script>
@@ -521,10 +524,14 @@
 <script src="campement.js?v=dd59e4161ccf"></script>
 <script src="cesar.js?v=949396b7857c"></script>
 <script src="lueur.js?v=be3289df9936"></script>
-<script src="premiers-pas.js?v=8b7f29d79df9"></script>
+<script src="premiers-pas.js?v=388f76685694"></script>
 <script src="rive.js?v=a56462aa6238"></script>
 <script src="fabien.js?v=09f4dec77809"></script>
 <script src="aquapedia.js?v=afd16c5805e3"></script>
 <script src="peche.js?v=f98cd82f5e7f"></script>
-<script src="game.js?v=0cbabfd73e52"></script>
+<script src="banque/affiches.js?v=87ca8fb74779"></script>
+<script src="banque/caisse-rose.js?v=dd3378f767af"></script>
+<script src="banque/assurance.js?v=43e26e1822b0"></script>
+<script src="banque/appli-banque.js?v=22c66efdf968"></script>
+<script src="game.js?v=b1e425bc451e"></script>
 </body></html>

@@ -147,7 +147,7 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
  const savedRotation=new T.Quaternion(),homeRotation=new T.Quaternion(),toRotation=new T.Quaternion();
  let spirit,banners,spots,route,flightCam,welcomeEye;
  let stage='',age=0,flight=0,delay=0,success=0,current=0,meters=0;
- let spoken=0,words='',next=0,touch=false,session=false,guide=false;
+ let spoken=0,words='',next=0,touch=false,session=false,guide=false,roseStep=0;
  let pressing=false,held=0,charged=false,blessed=false;
  let quiet=false,homeFov=61,glint=0,swerve=0,shy=0;
  const completed=new Set(),walkTarget=2.86;
@@ -337,6 +337,11 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
   if(stage==='welcome'){
    to('practice');flight=0;prompt()
   }else if(stage==='signs'){
+   if(roseStep>0){
+    const key=['','offers','choice','promise'][roseStep++];
+    if(key!=='promise'){say(key);return}
+    roseStep=0;say(key,'À tout à l’heure !');return
+   }
    from.copy(place);to('depart');audio.fx('starWing');firstVisit.collect()
   }else if(stage==='reunion'||stage==='tour'){
    changeShot()
@@ -380,7 +385,8 @@ function AmberInitiation(T,world,camera,star,audio,config,firstVisit,hooks){
  function close(){
   if(stage!=='guide')return;
   if(hooks.balance()>=threshold){beginTour(true);return}
-  hooks.clear();to('signs');say('promise','À tout à l’heure !');
+  hooks.clear();to('signs');roseStep=config.bankAds?1:0;
+  if(roseStep)say('tirelire');else say('promise','À tout à l’heure !');
   banners.reset(true,firstVisit.visited,true);audio.fx('starSigns')
  }
  function tick(dt){

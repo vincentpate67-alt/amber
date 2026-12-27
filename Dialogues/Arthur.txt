@@ -10,6 +10,10 @@ Silence ! Tu entends ce grondement derrière la porte dorée ? Moi non plus. Res
 Et une victoire de plus ! Tu aurais vu ma parade au troisième coup. Comment ça, j’étais ici ?
 {boss} a demandé une revanche. J’ai dit que tu étais occupée. Tu me dois une soupe.
 
+[Clé protégée]
+Ta clé est intacte ! Je comptais la rattraper, mais ce cochon avait une longueur d’avance.
+Je ne dirai à personne que {boss} a failli te coûter ta clé. Sauf à mon bouclier.
+
 [Après une défaite]
 Même moi, je me suis déjà fait avoir par {boss}. Une fois. Par semaine.
 J’ai vu ton repli héroïque. Très belle sortie. Mon conseil pour {boss} est dans le carnet, en pause.

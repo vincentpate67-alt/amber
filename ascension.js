@@ -573,7 +573,7 @@ function AmberAscension(T,B,hall,quest,camera,audio,hooks){
   if(quest.data.wins[5]&&hypot(p.x-cup.plinth.x,p.z-cup.plinth.z)<1.351)return cup.plinth
  }
  return {get watching(){return glance>0},get busy(){return !!mode},get climbing(){return !!climb||release>0},
-  tick,key,view,near,control,enter,cup,reset,hands,cancelReturn}
+  tick,key,view,near,control,enter,cup,reset,hands,cancelReturn,insured(){if(mode==='descent')descent.protect()}}
 }
 
 // Mise en scène uniquement. Le résultat du combat est déjà enregistré par
@@ -599,12 +599,12 @@ function AmberRetourCle(T,B,hall,quest,camera,audio,hooks){
   const a=j*2.4,v=1.61+rng()*2.2;
   return {o,vx:cos(a)*v,vz:sin(a)*v,vy:.82+rng()*2.53,spin:3+rng()*11}
  });
- let id,from,to,before,after,clock,tail,closeAt,ceiling,sky,spare,opened,quiet;
+ let id,from,to,before,after,clock,tail,closeAt,ceiling,sky,spare,opened,quiet,insured=false;
  const radial=(out,a,r,y)=>out.set(sin(a)*r,y,-cos(a)*r);
  const model=j=>models[j]??=B.keyModel(carrier,j);
  const css=c=>'#'+c.toString(16).padStart(6,'0');
  function start(j){
-  id=j;sky=id===5;from=doors[id];to=doors[id-1];
+  insured=false;id=j;sky=id===5;from=doors[id];to=doors[id-1];
   spare=quest.data.keys[id]>0;opened=!!to&&quest.data.keys[id-1]>1;
   clock=tail=0;closeAt=to?4.94:spare?3.62:3.16;
   quiet=!hooks.camera().effects||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -652,6 +652,26 @@ function AmberRetourCle(T,B,hall,quest,camera,audio,hooks){
    if(wipe>=.233&&root.visible)settle();
    return wipe>=.66
   }
+  // Variante protégée. La clé ressort dans la lumière puis revient
+  // au même sceau, sans passer par l'emplacement du rang inférieur.
+  if(insured){
+   const k=t(.06,.65)*(1-t(1.33,.63)),a=sky?to.a:from.a;
+   if(sky)radial(path,a,.57*k,12.42-2.66*k);
+   else radial(path,a,11.07-2.62*k,1.98+.43*k+.12*sin(5*u)*k);
+   carrier.position.copy(path);before.visible=k>.005;
+   before.scale.setScalar(k*.89);before.rotation.set(.13,-.37+k*PI*2.08,.23*sin(3*u));
+   shine.visible=k>.019;shine.scale.setScalar(2.85*k);
+   const p=t(.56,.82);
+   flare.visible=p>.015&&p<.95;flare.scale.setScalar(sin(p*PI)*.672);flare.rotation.z=u*2.3;
+   halo.visible=p>0&&p<1;halo.scale.setScalar(.074+1.433*p);halo.material.opacity=1-p;
+   if(cross(.52)){
+    caption.hidden=false;audio.fx('sparkLock');
+    sparks.burst(path.x,path.y,path.z,AmberGardiens[id].color,22,1.7)
+   }
+   if(cross(1.75)){audio.fx('bankStamp');sparks.burst(path.x,path.y,path.z,gold,16,1.13)}
+   return false
+  }
+
   const pull=t(.38,.806),close=t(1.195,.81),reopen=spare?t(2.48,.81):0;
   if(from)from.preview=u<1.195||spare&&u>=2.48;
   else{
@@ -723,7 +743,7 @@ function AmberRetourCle(T,B,hall,quest,camera,audio,hooks){
  function view(){
   const u=min(clock,closeAt);
   if(clock-closeAt>=.285)return false;
-  const move=to?ease((u-1.903)/1.753):0,sweep=sin(PI*move),approach=ease((u-.07)/1.37),wide=max(0,1-camera.aspect);
+  const move=to&&!insured?ease((u-1.903)/1.753):0,sweep=sin(PI*move),approach=ease((u-.07)/1.37),wide=max(0,1-camera.aspect);
   const base=sky?to.a:from.a;
   const a=base+(to&&!sky?(to.a-base)*move:0);
   const k=quiet?0:1;
@@ -743,5 +763,8 @@ function AmberRetourCle(T,B,hall,quest,camera,audio,hooks){
   carrier.quaternion.copy(camera.quaternion);
   return true
  }
- return {start,tick,view,finish,get canSkip(){return clock>.49},get ceiling(){return ceiling}}
+ return {start,tick,view,finish,protect(){
+  insured=true;clock=0;closeAt=2.16;arrow.hidden=true;arrival.textContent="";
+  origin.textContent='Clé '+AmberGardiens[id].gem+' conservée';
+ },get canSkip(){return clock>.49},get ceiling(){return ceiling}}
 }
